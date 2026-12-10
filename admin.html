@@ -144,4 +144,104 @@ botaoExcluirCliente.onclick = async () => {
         botaoExcluirCliente.disabled = false;
     }
 };
+const botaoSuspender = document.createElement('button');
+
+botaoSuspender.id = 'suspendercliente';
+botaoSuspender.type = 'button';
+botaoSuspender.className = 'btn danger';
+botaoSuspender.textContent = 'SUSPENDER CLIENTE';
+botaoSuspender.style.width = '100%';
+botaoSuspender.style.marginTop = '15px';
+botaoSuspender.hidden = true;
+
+$('detaildialog').insertBefore(
+    botaoSuspender,
+    $('excluircliente')
+);
+
+const abrirDetalhesOriginal = openDetail;
+
+openDetail = async function(id) {
+    botaoSuspender.hidden = true;
+
+    await abrirDetalhesOriginal(id);
+
+    if (detail && detail.id === id) {
+        botaoSuspender.hidden =
+            detail.modo_demo ||
+            detail.status === 'suspenso';
+    }
+};
+
+botaoSuspender.onclick = async () => {
+    if (!token || !detail) return;
+
+    const cliente = detail;
+    const g = generation;
+
+    if (cliente.modo_demo ||
+        cliente.status === 'suspenso') return;
+
+    const motivo = prompt(
+        'Informe o motivo da suspensão de ' +
+        cliente.nome
+    );
+
+    if (motivo === null) return;
+
+    if (motivo.trim().length < 5 ||
+        motivo.trim().length > 500) {
+        message(
+            'detailmsg',
+            'Informe um motivo entre 5 e 500 caracteres.',
+            'error'
+        );
+        return;
+    }
+
+    if (!confirm('Confirma a suspensão deste cliente?')) {
+        return;
+    }
+
+    botaoSuspender.disabled = true;
+
+    try {
+        const resultado = await rpc(
+            'admin_suspender_cliente',
+            {
+                p_cliente_id: cliente.id,
+                p_motivo: motivo.trim()
+            }
+        );
+
+        if (g !== generation) return;
+
+        if (!resultado?.sucesso) {
+            throw new Error('Suspensão não confirmada.');
+        }
+
+        $('detaildialog').close();
+
+        await loadTab();
+
+        if (g === generation) {
+            message(
+                'msg',
+                'Cliente suspenso com sucesso.',
+                'ok'
+            );
+        }
+
+    } catch (e) {
+        if (g === generation) {
+            message(
+                'detailmsg',
+                safeError(e),
+                'error'
+            );
+        }
+    } finally {
+        botaoSuspender.disabled = false;
+    }
+};  
 </script></body></html>
