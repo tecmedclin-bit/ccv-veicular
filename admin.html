@@ -59,4 +59,89 @@ $('statusform').onsubmit=async e=>{e.preventDefault();if(!detail||!token)return;
 function renderPrices(rows){$('pricerows').replaceChildren();$('priceempty').hidden=rows.length>0;for(const p of rows){const tr=el('tr');cell(tr,'Serviço',p.nome);cell(tr,'Categoria',kinds[p.tipo_acesso]||'—');cell(tr,'Situação',el('span',p.habilitado?'Habilitado':'Desativado','status'));const f=el('form',undefined,'price'),i=el('input'),b=el('button','Salvar','btn');i.type='number';i.min='0';i.max='999999.99';i.step='0.01';i.required=true;i.setAttribute('aria-label','Preço '+p.nome+' '+kinds[p.tipo_acesso]);i.value=p.preco_centavos==null?'':(Number(p.preco_centavos)/100).toFixed(2);b.type='submit';f.append(i,b);f.onsubmit=async e=>{e.preventDefault();const n=Number(i.value),g=generation;if(i.value===''||!Number.isFinite(n)||n<0||n>999999.99)return;b.disabled=true;try{const v=await rpc('admin_alterar_preco',{p_servico_id:p.id,p_preco_centavos:Math.round(n*100)});if(g===generation){i.value=(Number(v)/100).toFixed(2);message('msg','Preço salvo. A disponibilidade do serviço não foi alterada.','ok');}}catch(e){if(g===generation)message('msg',safeError(e),'error');}finally{b.disabled=false;}};cell(tr,'Preço (R$)',f);$('pricerows').append(tr);}}
 $('demoform').onsubmit=async e=>{e.preventDefault();if(!token)return;const g=generation,b=e.submitter||$('demoform').querySelector('button[type=submit]');if(b.disabled)return;b.disabled=true;$('demoresult').hidden=true;$('democredentials').textContent='';try{const email='demo-'+crypto.randomUUID().replace(/-/g,'')+'@example.com';const v=await req('/functions/v1/criar-acesso-demo','POST',{nome:$('demoname').value.trim(),email,tipo_acesso:$('demotype').value},token);if(g===generation){if(!v?.sucesso||!v.email||!v.senha)throw new Error('A função não retornou as credenciais.');$('democredentials').textContent=['CCV VEICULAR — Acesso demonstrativo','Site: '+new URL('./index.html',location.href).href,'E-mail: '+v.email,'Senha: '+v.senha,'Categoria: '+(kinds[v.tipo_acesso]||v.tipo_acesso),'Validade: 8 minutos a partir do primeiro acesso. Somente visualização.'].join('\n');$('demoresult').hidden=false;$('demoform').reset();message('msg');}}catch(e){if(g===generation)message('msg',safeError(e),'error');}finally{b.disabled=false;}};
 $('democopy').onclick=async()=>{if(!token||$('demoresult').hidden)return;try{await navigator.clipboard.writeText($('democredentials').textContent);message('msg','Dados copiados.','ok');}catch{message('msg','Selecione e copie os dados de acesso manualmente.');}};
+const botaoExcluirCliente = document.createElement('button');
+
+botaoExcluirCliente.id = 'excluircliente';
+botaoExcluirCliente.type = 'button';
+botaoExcluirCliente.className = 'btn danger';
+botaoExcluirCliente.textContent = 'EXCLUIR CLIENTE';
+botaoExcluirCliente.style.marginTop = '20px';
+botaoExcluirCliente.style.width = '100%';
+
+$('detaildialog').appendChild(botaoExcluirCliente);
+
+botaoExcluirCliente.onclick = async () => {
+    if (!token || !detail) return;
+
+    const cliente = detail;
+    const g = generation;
+
+    if (!cliente.modo_demo &&
+        cliente.status !== 'suspenso') {
+        message(
+            'detailmsg',
+            'Suspenda o cliente antes de excluir.',
+            'error'
+        );
+        return;
+    }
+
+    if (Number(cliente.saldo_centavos) !== 0) {
+        message(
+            'detailmsg',
+            'O cliente possui saldo na carteira.',
+            'error'
+        );
+        return;
+    }
+
+    const confirmacao = prompt(
+        'ATENÇÃO: Esta operação é definitiva.\n\n' +
+        'Cliente: ' + cliente.nome + '\n\n' +
+        'Digite EXCLUIR para confirmar.'
+    );
+
+    if (confirmacao !== 'EXCLUIR') return;
+
+    botaoExcluirCliente.disabled = true;
+
+    try {
+        const resultado = await rpc(
+            'admin_excluir_cliente',
+            {
+                p_cliente_id: cliente.id,
+                p_confirmacao: confirmacao
+            }
+        );
+
+        if (g !== generation) return;
+
+        if (!resultado?.sucesso) {
+            throw new Error('Exclusão não confirmada.');
+        }
+
+        $('detaildialog').close();
+
+        await loadTab();
+
+        if (g === generation) {
+            message(
+                'msg',
+                'Cliente excluído com sucesso.',
+                'ok'
+            );
+        }
+
+    } catch (e) {
+        if (g === generation) {
+            message(
+                'detailmsg',
+                safeError(e),
+                'error'
+            );
+        }
+    } finally {
+        botaoExcluirCliente.disabled = false;
+    }
+};
 </script></body></html>
