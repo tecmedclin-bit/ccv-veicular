@@ -3,22 +3,16 @@
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important} :root{color-scheme:dark;--bg:#090d12;--panel:#111b24;--line:#283945;--muted:#9eafbc;--cyan:#73d9e8;--text:#f1f5f8} body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif} a{color:var(--cyan);text-decoration:none} button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed} button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}header{border-bottom:1px solid var(--line);background:#0b1016} .wrap{max-width:1200px;margin:auto;padding:0 24px}header .wrap{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}.brand{display:flex;align-items:center;gap:12px;color:var(--text);font-weight:750;letter-spacing:.06em}.brand svg{width:40px;color:#67d8e9;flex-shrink:0}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:.13em;margin-top:4px}.btn{border:1px solid #496675;background:#172731;color:var(--text);padding:10px 14px;border-radius:8px;font-weight:650}.primary{background:var(--cyan);color:#071217;border-color:var(--cyan)}.danger{border-color:#99535b;color:#f8b7bc;background:#321f25}.subtle{background:transparent}main{padding-top:30px!important;padding-bottom:40px!important}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.04em;margin-bottom:8px}h2{font-size:21px;margin-bottom:12px}h3{font-size:15px}.muted{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);font-weight:700}.panel{border:1px solid var(--line);background:linear-gradient(130deg,#14212b,#0d151d);border-radius:13px;padding:22px;margin-bottom:16px}.login{max-width:440px;margin:45px auto}.login .btn{width:100%}label{display:grid;gap:6px;color:#c0cdd5;font-size:13px;margin-bottom:14px}input,select,textarea{border:1px solid #3d505e;background:#0b131a;color:var(--text);border-radius:8px;padding:11px;min-width:0;width:100%}textarea{resize:vertical} .password{display:flex;gap:7px}.password input{flex:1}.password button{width:auto!important}.nav{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.nav button[aria-selected=true]{background:var(--cyan);border-color:var(--cyan);color:#071217}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.kpi{background:#111b24;border:1px solid var(--line);border-radius:12px;padding:17px;min-width:0}.kpi span{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}.kpi strong{font-size:clamp(20px,3vw,29px);color:var(--cyan);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.heading h2{margin:0}.notice{padding:12px 14px;border:1px solid #405967;border-radius:8px;background:#10212a;line-height:1.5;margin:14px 0;overflow-wrap:anywhere}.notice.error{color:#ffb8bc;border-color:#9a5961;background:#301e25}.notice.ok{color:#b2ebd6;border-color:#386a59;background:#122a24}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}.toolbar input{flex:1;min-width:180px}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:12px 9px;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}th{color:var(--muted);font-size:12px;font-weight:600}td{font-size:14px}.status{display:inline-block;border:1px solid #4c5b65;border-radius:20px;padding:4px 9px;font-size:12px}.ativo{color:#a2e8c8;border-color:#387662}.pendente{color:#f6d38b;border-color:#8b6b36}.suspenso{color:#ffb8bc;border-color:#99535b}.price{display:flex;gap:8px;align-items:center}.price input{width:110px}.actions{display:flex;gap:8px;flex-wrap:wrap}.details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.detail{border-bottom:1px solid var(--line);padding-bottom:10px;overflow-wrap:anywhere}.detail span{display:block;color:var(--muted);font-size:12px;margin-bottom:3px}.check{display:flex;gap:9px;align-items:flex-start}.check input{width:18px;height:18px;flex:none;margin:0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.formgrid .wide{grid-column:1/-1} dialog{background:#111b24;color:var(--text);border:1px solid #435967;border-radius:14px;width:min(690px,calc(100% - 24px));padding:22px;max-height:calc(100dvh - 28px);overflow-y:auto}dialog::backdrop{background:#000b}footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:12px} .empty{color:var(--muted);padding:18px 0;text-align:center}.bottom{margin-top:16px}.sectionnote{font-size:13px;color:var(--muted);line-height:1.5}
 @media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.wrap{padding-left:14px;padding-right:14px}.panel{padding:15px}.brand{font-size:13px;gap:8px}.brand svg{width:32px}.brand small{font-size:8px}.login{margin:15px auto}.nav{display:grid;grid-template-columns:1fr 1fr}.nav button{font-size:13px;padding:10px 5px}.kpi{padding:12px}.kpi strong{font-size:22px}.formgrid,.details{grid-template-columns:1fr}.tablewrap{overflow:visible}table,tbody,tr,td{display:block;width:100%}thead{display:none}tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:8px}td{display:flex;justify-content:space-between;gap:10px;text-align:right;padding:8px 5px;border-bottom:1px solid #263845;min-width:0}td:last-child{border-bottom:none}td::before{content:attr(data-label);color:var(--muted);font-size:12px;text-align:left;flex-shrink:0}td .price{flex-wrap:wrap;justify-content:flex-end}.toolbar input{min-width:0}.heading .btn{font-size:13px}.actions .btn{flex:1}.login .password button{flex:none}}
-#loginform input {
-  background-color: #0b131a;
-  color: #f1f5f8;
-  caret-color: #f1f5f8;
-}
-
-#loginform input:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #0b131a inset !important;
-  -webkit-text-fill-color: #f1f5f8 !important;
-  caret-color: #f1f5f8;
-}
-
-#loginform input:autofill {
-  box-shadow: 0 0 0 1000px #0b131a inset !important;
-  color: #f1f5f8 !important;
-}
+#loginform input{background-color:#0b131a;color:#f1f5f8;caret-color:#f1f5f8}
+#loginform input:-webkit-autofill,#loginform input:-webkit-autofill:hover,#loginform input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #0b131a inset!important;-webkit-text-fill-color:#f1f5f8!important;caret-color:#f1f5f8}
+#loginform input:autofill{box-shadow:0 0 0 1000px #0b131a inset!important;color:#f1f5f8!important}
+/* Estabilidade visual: sem deslocamentos por avisos ou alterações de barra de rolagem. */
+html{scrollbar-gutter:stable}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button,.btn{transition:none!important;animation:none!important;touch-action:manipulation}
+button[aria-busy="true"]{opacity:1;cursor:progress}
+#msg{position:fixed;bottom:16px;right:16px;width:min(420px,calc(100% - 32px));margin:0;z-index:1000;overflow-wrap:anywhere}
+#app[aria-busy="true"] .nav{cursor:progress}
 </style></head><body><header><div class="wrap"><a class="brand" href="./index.html"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 13V4h9m16 0h9v9M3 27v9h9m16 0h9v-9M9 21l4-8h14l4 8v8H9zM9 21h22m-19 4h5m6 0h5"/></svg><span>CCV VEICULAR<small>CENTRAL DE CONSULTAS VEICULARES</small></span></a><div class="actions"><a class="btn subtle" href="./index.html">Voltar ao site</a><button class="btn" id="logout" hidden>Sair</button></div></div></header>
 <main class="wrap"><section class="panel login" id="loginbox"><p class="eyebrow">Acesso restrito</p><h1>Central Administrativa</h1><p class="muted">Entre com sua conta de administrador.</p><form id="loginform"><label>E-mail<input id="email" type="email" autocomplete="username" required></label><label>Senha<span class="password"><input id="password" type="password" autocomplete="current-password" required><button type="button" class="btn" id="show" aria-pressed="false">Mostrar</button></span></label><button type="submit" class="btn primary" id="loginbtn">Entrar</button></form><div class="notice error" id="loginmsg" role="alert" hidden></div></section>
 <section id="app" hidden><p class="eyebrow">Administração · CCV Veicular</p><div class="heading"><div><h1>Central Administrativa</h1><p class="muted" id="who"></p></div><button class="btn" id="refresh">Atualizar</button></div><nav class="nav" aria-label="Seções administrativas"><button class="btn" data-tab="overview" aria-selected="true">Visão geral</button><button class="btn" data-tab="clients" aria-selected="false">Clientes</button><button class="btn" data-tab="prices" aria-selected="false">Consultas e preços</button><button class="btn" data-tab="demo" aria-selected="false">Acesso demo</button><button class="btn" data-tab="finance" aria-selected="false">Financeiro</button><button class="btn" data-tab="providers" aria-selected="false">Fornecedores</button></nav><div id="msg" class="notice" role="status" hidden></div>
@@ -28,315 +22,58 @@
 <section id="demo" class="tab panel" hidden><h2>Acesso demonstrativo · 8 minutos</h2><p class="sectionnote">Crie um login exclusivo para apresentar o painel. O prazo começa no primeiro acesso. Sem consultas, pagamentos ou créditos reais.</p><form id="demoform"><div class="formgrid"><label>Nome de apresentação<input id="demoname" required minlength="3" maxlength="120"></label><label>Categoria<select id="demotype"><option value="despachante">Despachante</option><option value="concessionaria">Concessionária</option><option value="pessoa_fisica">Pessoa física</option></select></label></div><p class="sectionnote">O e-mail fictício exclusivo (@example.com) e a senha são gerados automaticamente. Os dados de acesso serão mostrados apenas nesta operação.</p><button class="btn primary" type="submit">Gerar acesso demonstrativo</button></form><div id="demoresult" class="notice ok" hidden><strong>Acesso criado</strong><pre id="democredentials" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><button id="democopy" class="btn" type="button">Copiar login e senha</button></div></section>
 <section id="finance" class="tab panel" hidden><h2>Financeiro</h2><div class="kpis" id="financekpis"></div><p class="sectionnote bottom">Recargas confirmadas são entradas de créditos, não necessariamente faturamento ou lucro. A integração com a Efí e os controles de custos ainda não estão disponíveis.</p></section>
 <section id="providers" class="tab panel" hidden><h2>Fornecedores de APIs</h2><p class="notice">O cadastro de fornecedores existe no banco, mas as funções administrativas de gerenciamento e integração ainda precisam ser desenvolvidas. Nenhum fornecedor será acionado por este painel.</p></section></section></main>
-<dialog id="detaildialog"><div class="heading"><h2>Cadastro do cliente</h2><button class="btn" id="closedetail" type="button">Fechar</button></div><div id="detailmsg" class="notice" role="status" hidden></div><div id="detailcontent" class="details"></div><form id="statusform" hidden><h3>Alterar situação</h3><label>Motivo da alteração<textarea id="reason" required minlength="5" maxlength="500" rows="2"></textarea></label><label class="check" id="verifylabel"><input type="checkbox" id="verified"> <span>Conferi os dados e, quando aplicável, as credenciais profissionais e autorizações necessárias.</span></label><button class="btn primary" id="statusbtn" type="submit"></button></form></dialog><footer><div class="wrap">© 2026 CCV Veicular · Central de Consultas Veiculares</div></footer>
+<dialog id="detaildialog"><div class="heading"><h2>Cadastro do cliente</h2><button class="btn" id="closedetail" type="button">Fechar</button></div><div id="detailmsg" class="notice" role="status" hidden></div><div id="detailcontent" class="details"></div><form id="statusform" hidden><h3>Alterar situação</h3><label>Motivo da alteração<textarea id="reason" required minlength="5" maxlength="500" rows="2"></textarea></label><label class="check" id="verifylabel"><input type="checkbox" id="verified"> <span>Conferi os dados e, quando aplicável, as credenciais profissionais e autorizações necessárias.</span></label><button class="btn primary" id="statusbtn" type="submit"></button></form><button id="suspendercliente" type="button" class="btn danger" style="width:100%;margin-top:15px" hidden>SUSPENDER CLIENTE</button><button id="excluircliente" type="button" class="btn danger" style="width:100%;margin-top:20px">EXCLUIR CLIENTE</button></dialog><footer><div class="wrap">© 2026 CCV Veicular · Central de Consultas Veiculares</div></footer>
 <script>
 'use strict';
 const URL_BASE='https://ggzxtyvtksqhxuglkgvb.supabase.co';
 const KEY='sb_publishable_EptqMoNRHUqPMyDqFrPSrQ_I3v0CSLP';
-const $=id=>document.getElementById(id);let token=null,refreshToken=null,timer=null,tab='overview',summary=null,clients=[],offset=0,detail=null,busy=false,generation=0;const PAGE=50;
-const kinds={despachante:'Despachante',concessionaria:'Concessionária',pessoa_fisica:'Pessoa física'};const statusNames={ativo:'Ativo',pendente:'Pendente',suspenso:'Suspenso'};
-const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v||0)/100);const date=v=>v?new Date(v).toLocaleString('pt-BR'):'—';
+const $=id=>document.getElementById(id);
+let token=null,refreshToken=null,timer=null,tab='overview',summary=null,clients=[],offset=0,detail=null,busy=false,generation=0;
+const PAGE=50;
+const kinds={despachante:'Despachante',concessionaria:'Concessionária',pessoa_fisica:'Pessoa física'};
+const statusNames={ativo:'Ativo',pendente:'Pendente',suspenso:'Suspenso'};
+const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v||0)/100);
+const date=v=>v?new Date(v).toLocaleString('pt-BR'):'—';
+let viewRequest=0,viewLoading=false,detailRequest=0,detailLoading=false,detailAction=false;
+let priceSignature=null,clientSignature=null;
+const loaded=new Set();
 function el(tag,txt,cls){const e=document.createElement(tag);if(txt!==undefined)e.textContent=String(txt);if(cls)e.className=cls;return e;}
-function message(id,txt='',type=''){const e=$(id);e.textContent=txt;e.hidden=!txt;e.className='notice'+(type?' '+type:'');}
+function setText(e,text){const s=String(text);if(e.textContent!==s)e.textContent=s;}
+function setHidden(e,hidden){if(e.hidden!==hidden)e.hidden=hidden;}
+function message(id,txt='',type=''){const e=$(id);setText(e,txt);setHidden(e,!txt);const cls='notice'+(type?' '+type:'');if(e.className!==cls)e.className=cls;}
+function buttonBusy(b,value){b.disabled=value;if(value)b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy');}
 async function req(path,method='GET',data=null,auth=null){const h={apikey:KEY,Accept:'application/json'};if(data!==null)h['Content-Type']='application/json';if(auth)h.Authorization='Bearer '+auth;const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),20000);try{const r=await fetch(URL_BASE+path,{method,headers:h,body:data===null?undefined:JSON.stringify(data),cache:'no-store',signal:ctl.signal});const p=await r.json().catch(()=>null);if(!r.ok){const e=new Error(typeof p?.erro==='string'?p.erro:typeof p?.message==='string'?p.message:'Não foi possível completar a operação.');e.status=r.status;e.code=p?.code||'';throw e;}return p;}finally{clearTimeout(t);}}
 function rpc(name,args={}){if(!token)throw new Error('Sessão encerrada.');return req('/rest/v1/rpc/'+name,'POST',args,token);}
 function safeError(e){if(e.name==='AbortError')return 'Tempo limite excedido. Tente novamente.';if(e instanceof TypeError)return 'Falha de conexão. Verifique sua internet.';if(e.status===401||e.status===403||e.code==='42501')return 'Acesso negado ou sessão expirada.';return String(e.message||'Falha na operação.').slice(0,300);}
-function clear(){generation++;token=null;refreshToken=null;clearTimeout(timer);timer=null;summary=null;clients=[];detail=null;offset=0;tab='overview';busy=false;for(const id of ['kpis','financekpis','clientrows','pricerows','detailcontent'])$(id).replaceChildren();$('demoform').reset();$('demoresult').hidden=true;$('democredentials').textContent='';$('search').value='';$('filter').value='';$('reason').value='';$('app').hidden=true;$('logout').hidden=true;$('loginbox').hidden=false;$('password').value='';$('password').type='password';$('show').textContent='Mostrar';$('show').setAttribute('aria-pressed','false');$('who').textContent='';message('msg');message('detailmsg');if($('detaildialog').open)$('detaildialog').close();}
+function clear(){generation++;viewRequest++;detailRequest++;viewLoading=false;detailLoading=false;detailAction=false;loaded.clear();priceSignature=null;clientSignature=null;token=null;refreshToken=null;clearTimeout(timer);timer=null;summary=null;clients=[];detail=null;offset=0;tab='overview';busy=false;$('app').removeAttribute('aria-busy');for(const id of ['kpis','financekpis','clientrows','pricerows','detailcontent'])$(id).replaceChildren();$('demoform').reset();$('demoresult').hidden=true;$('democredentials').textContent='';$('search').value='';$('filter').value='';$('reason').value='';$('app').hidden=true;$('logout').hidden=true;$('loginbox').hidden=false;$('password').value='';$('password').type='password';$('show').textContent='Mostrar';$('show').setAttribute('aria-pressed','false');$('who').textContent='';for(const id of ['refresh','loginbtn','statusbtn','excluircliente','suspendercliente'])buttonBusy($(id),false);buttonBusy($('demoform').querySelector('button[type=submit]'),false);message('msg');message('detailmsg');if($('detaildialog').open)$('detaildialog').close();}
 function schedule(seconds){clearTimeout(timer);timer=setTimeout(()=>{clear();message('loginmsg','Sessão encerrada por segurança. Entre novamente.','error');},Math.max(1000,(Math.min(Number(seconds)||3600,3600)-5)*1000));}
 $('show').onclick=()=>{const s=$('password').type==='password';$('password').type=s?'text':'password';$('show').textContent=s?'Ocultar':'Mostrar';$('show').setAttribute('aria-pressed',String(s));};
-$('loginform').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('loginbtn').disabled=true;message('loginmsg');let obtained=null;try{const a=await req('/auth/v1/token?grant_type=password','POST',{email:$('email').value.trim(),password:$('password').value});obtained=a?.access_token;if(!obtained||!a?.user?.id)throw new Error('Sessão não recebida.');token=obtained;const rows=await req('/rest/v1/perfis?select=nome,administrador,status,modo_demo&id=eq.'+encodeURIComponent(a.user.id),'GET',null,token);const p=rows?.[0];if(!p?.administrador||p.status!=='ativo'||p.modo_demo)throw new Error('Esta conta não possui acesso administrativo.');summary=await rpc('admin_resumo');$('who').textContent=p.nome||'Administrador';$('loginbox').hidden=true;$('app').hidden=false;$('logout').hidden=false;schedule(a.expires_in);selectTab('overview',false);renderSummary();}catch(e){if(obtained)req('/auth/v1/logout?scope=local','POST',null,obtained).catch(()=>{});clear();message('loginmsg',e.status===400||e.status===401?'Não foi possível entrar. Confira e-mail e senha.':safeError(e),'error');}finally{$('password').value='';$('loginbtn').disabled=false;busy=false;}};
+$('loginform').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;buttonBusy($('loginbtn'),true);message('loginmsg');let obtained=null;const g=generation;try{const a=await req('/auth/v1/token?grant_type=password','POST',{email:$('email').value.trim(),password:$('password').value});obtained=a?.access_token;if(!obtained||!a?.user?.id)throw new Error('Sessão não recebida.');if(g!==generation)return;token=obtained;const rows=await req('/rest/v1/perfis?select=nome,administrador,status,modo_demo&id=eq.'+encodeURIComponent(a.user.id),'GET',null,token);const p=rows?.[0];if(!p?.administrador||p.status!=='ativo'||p.modo_demo)throw new Error('Esta conta não possui acesso administrativo.');const data=await rpc('admin_resumo');if(g!==generation)return;summary=data;renderSummary();loaded.add('overview');loaded.add('finance');$('who').textContent=p.nome||'Administrador';selectTab('overview',false);$('loginbox').hidden=true;$('app').hidden=false;$('logout').hidden=false;schedule(a.expires_in);}catch(e){if(obtained)req('/auth/v1/logout?scope=local','POST',null,obtained).catch(()=>{});if(g===generation){clear();message('loginmsg',e.status===400||e.status===401?'Não foi possível entrar. Confira e-mail e senha.':safeError(e),'error');}}finally{if(g===generation){$('password').value='';buttonBusy($('loginbtn'),false);busy=false;}}};
 $('logout').onclick=()=>{const old=token;clear();message('loginmsg');if(old)req('/auth/v1/logout?scope=local','POST',null,old).catch(()=>{});};
-function renderSummary(){if(!summary)return;const list=[['Clientes ativos',summary.clientes_ativos],['Cadastros pendentes',summary.clientes_pendentes],['Clientes suspensos',summary.clientes_suspensos],['Acessos demo ativos',summary.demonstracoes_ativas],['Recargas confirmadas',money(summary.recargas_centavos)],['Saldo dos clientes',money(summary.saldo_clientes_centavos)],['Consultas concluídas',summary.consultas_realizadas],['Consultas com falha',summary.consultas_com_falha]];for(const [id,items] of [['kpis',list],['financekpis',list.slice(4)]]){$(id).replaceChildren(...items.map(([label,value])=>{const d=el('div',undefined,'kpi');d.append(el('span',label),el('strong',value??'—'));return d;}));}}
-function selectTab(name,load=true){tab=name;document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!==name);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===name)));message('msg');if(load)loadTab();}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));$('refresh').onclick=()=>loadTab();
-async function loadTab(){if(!token)return;const g=generation,t=tab;message('msg','Carregando…');try{if(t==='overview'||t==='finance'){const d=await rpc('admin_resumo');if(g!==generation)return;summary=d;renderSummary();}else if(t==='clients'){const d=await rpc('admin_listar_clientes',{p_limite:PAGE,p_offset:offset});if(g!==generation)return;clients=d||[];renderClients();}else if(t==='prices'){const d=await rpc('admin_listar_servicos');if(g!==generation)return;renderPrices(d||[]);}if(g===generation&&t===tab)message('msg');}catch(e){if(g===generation&&t===tab)message('msg',safeError(e),'error');}}
+function renderSummary(){if(!summary)return;const list=[['Clientes ativos',summary.clientes_ativos],['Cadastros pendentes',summary.clientes_pendentes],['Clientes suspensos',summary.clientes_suspensos],['Acessos demo ativos',summary.demonstracoes_ativas],['Recargas confirmadas',money(summary.recargas_centavos)],['Saldo dos clientes',money(summary.saldo_clientes_centavos)],['Consultas concluídas',summary.consultas_realizadas],['Consultas com falha',summary.consultas_com_falha]];for(const [id,items] of [['kpis',list],['financekpis',list.slice(4)]]){const root=$(id);if(root.children.length===items.length){items.forEach(([label,value],i)=>{setText(root.children[i].querySelector('span'),label);setText(root.children[i].querySelector('strong'),value??'—');});}else{const fragment=document.createDocumentFragment();for(const [label,value] of items){const d=el('div',undefined,'kpi');d.append(el('span',label),el('strong',value??'—'));fragment.append(d);}root.replaceChildren(fragment);}}}
+// A aba anterior permanece visível até que uma aba ainda não carregada esteja pronta.
+// Abas já carregadas abrem imediatamente e conservam os dados durante a atualização.
+function showTab(name){tab=name;document.querySelectorAll('.tab').forEach(s=>setHidden(s,s.id!==name));document.querySelectorAll('[data-tab]').forEach(b=>{const value=String(b.dataset.tab===name);if(b.getAttribute('aria-selected')!==value)b.setAttribute('aria-selected',value);});}
+function viewBusy(on){viewLoading=on;if(on)$('app').setAttribute('aria-busy','true');else $('app').removeAttribute('aria-busy');}
+function cancelView(){viewRequest++;viewBusy(false);}
+function selectTab(name,load=true){if(!document.querySelector('[data-tab="'+name+'"]'))return;cancelView();message('msg');if(!load||name==='demo'||name==='providers'){showTab(name);return;}if(loaded.has(name))showTab(name);void loadTab(name,offset);}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
+$('refresh').onclick=()=>{if(!viewLoading)void loadTab();};
+async function loadTab(name=tab,targetOffset=offset){if(!token||name==='demo'||name==='providers')return;const g=generation,request=++viewRequest;const current=()=>g===generation&&request===viewRequest&&!!token;viewBusy(true);try{if(name==='overview'||name==='finance'){const d=await rpc('admin_resumo');if(!current())return;summary=d;renderSummary();loaded.add('overview');loaded.add('finance');}else if(name==='clients'){let d=await rpc('admin_listar_clientes',{p_limite:PAGE,p_offset:targetOffset});if(!current())return;if((!d||!d.length)&&targetOffset>0){targetOffset=Math.max(0,targetOffset-PAGE);d=await rpc('admin_listar_clientes',{p_limite:PAGE,p_offset:targetOffset});if(!current())return;}clients=d||[];offset=targetOffset;renderClients();loaded.add(name);}else if(name==='prices'){const d=await rpc('admin_listar_servicos');if(!current())return;renderPrices(d||[]);loaded.add(name);}else{return;}showTab(name);}catch(e){if(current())message('msg',safeError(e),'error');}finally{if(current())viewBusy(false);}}
 function cell(tr,label,content){const td=el('td');td.dataset.label=label;td.append(content instanceof Node?content:document.createTextNode(String(content??'—')));tr.append(td);}
-function renderClients(){const search=$('search').value.toLocaleLowerCase('pt-BR'),f=$('filter').value;const shown=clients.filter(p=>(!f||(f==='demo'?p.modo_demo:p.status===f&&!p.modo_demo))&&[p.nome,p.email].some(x=>String(x||'').toLocaleLowerCase('pt-BR').includes(search)));$('clientrows').replaceChildren();for(const p of shown){const tr=el('tr'),name=el('div');name.append(el('strong',p.nome||'Cadastro incompleto'),el('div',p.email||'—','muted'));cell(tr,'Cliente',name);cell(tr,'Categoria',kinds[p.tipo_acesso]||'—');const label=p.modo_demo?((p.status==='ativo'&&Date.parse(p.demo_expira_em)>Date.now())?'Demo ativo':(!p.demo_expira_em&&p.status==='pendente'?'Aguardando primeiro acesso':'Demo expirado')):(statusNames[p.status]||p.status);cell(tr,'Situação',el('span',label,'status '+(p.modo_demo?'':p.status)));cell(tr,'Saldo',money(p.saldo_centavos));const b=el('button','Detalhes','btn');b.onclick=()=>openDetail(p.id);cell(tr,'Ação',b);$('clientrows').append(tr);}$('clientcount').textContent=clients.length?`${offset+1}–${offset+clients.length}`:'0 registros';$('clientempty').hidden=shown.length>0;$('clientempty').textContent=clients.length?'Nenhum cliente corresponde ao filtro desta página.':'Nenhum cliente nesta página.';$('prev').disabled=offset===0;$('next').disabled=clients.length<PAGE;}
-$('search').oninput=renderClients;$('filter').onchange=renderClients;$('prev').onclick=()=>{offset=Math.max(0,offset-PAGE);loadTab();};$('next').onclick=()=>{offset+=PAGE;loadTab();};
-let carregandoDetalhes = false;
-
-async function openDetail(id) {
-    if (!token || carregandoDetalhes) return;
-
-    carregandoDetalhes = true;
-    const g = generation;
-
-    try {
-        const d = await rpc(
-            'admin_detalhar_cliente',
-            {p_cliente_id: id}
-        );
-
-        if (g !== generation || !token) return;
-
-        detail = d;
-
-        $('detailcontent').replaceChildren();
-        $('statusform').hidden = true;
-
-        const fields = [
-            ['Nome', d.nome],
-            ['E-mail', d.email],
-            ['E-mail confirmado', d.email_confirmado ? 'Sim' : 'Não'],
-            ['Categoria', kinds[d.tipo_acesso]],
-            ['Situação', statusNames[d.status]],
-            ['CPF', d.cpf],
-            ['CNPJ', d.cnpj],
-            ['Telefone', d.telefone],
-            ['Razão social', d.razao_social],
-            ['Responsável', d.nome_responsavel],
-            ['Tipo de despachante', d.tipo_despachante],
-            ['Matrícula', d.matricula_profissional],
-            ['Órgão emissor', d.orgao_emissor],
-            ['UF', d.uf],
-            ['Endereço', [
-                d.endereco,
-                d.numero,
-                d.complemento,
-                d.bairro,
-                d.cidade,
-                d.cep
-            ].filter(Boolean).join(', ')],
-            ['Saldo', money(d.saldo_centavos)],
-            ['Criado em', date(d.criado_em)]
-        ];
-
-        if (d.modo_demo) {
-            fields.push([
-                'Demo expira em',
-                date(d.demo_expira_em)
-            ]);
-        }
-
-        for (const [k, v] of fields) {
-            const x = el('div', undefined, 'detail');
-            x.append(
-                el('span', k),
-                el('div', v || '—')
-            );
-            $('detailcontent').append(x);
-        }
-
-        $('reason').value = '';
-        $('verified').checked = false;
-        $('statusform').hidden = !!d.modo_demo;
-
-        const approve = d.status !== 'ativo';
-
-        $('verifylabel').hidden = !approve;
-        $('verified').required = approve;
-
-        $('statusbtn').textContent = approve
-            ? (d.status === 'suspenso'
-                ? 'Reativar cliente'
-                : 'Aprovar cadastro')
-            : 'Suspender cliente';
-
-        $('statusbtn').className =
-            'btn ' + (approve ? 'primary' : 'danger');
-
-        message('detailmsg');
-
-        if (!$('detaildialog').open) {
-            $('detaildialog').showModal();
-        }
-
-    } catch (e) {
-        if (g === generation) {
-            message('msg', safeError(e), 'error');
-        }
-    } finally {
-        carregandoDetalhes = false;
-    }
-}
-$('closedetail').onclick=()=>$('detaildialog').close();$('detaildialog').onclose=()=>{detail=null;$('detailcontent').replaceChildren();$('reason').value='';};
-$('statusform').onsubmit=async e=>{e.preventDefault();if(!detail||!token)return;const d=detail,g=generation,newStatus=d.status==='ativo'?'suspenso':'ativo';const b=$('statusbtn');b.disabled=true;try{await rpc('admin_alterar_status',{p_cliente_id:d.id,p_novo_status:newStatus,p_motivo:$('reason').value.trim(),p_verificacao_confirmada:$('verified').checked});if(g!==generation)return;$('detaildialog').close();await loadTab();if(g===generation)message('msg','Situação atualizada com sucesso.','ok');}catch(e){if(g===generation)message('detailmsg',safeError(e),'error');}finally{b.disabled=false;}};
-function renderPrices(rows){$('pricerows').replaceChildren();$('priceempty').hidden=rows.length>0;for(const p of rows){const tr=el('tr');cell(tr,'Serviço',p.nome);cell(tr,'Categoria',kinds[p.tipo_acesso]||'—');cell(tr,'Situação',el('span',p.habilitado?'Habilitado':'Desativado','status'));const f=el('form',undefined,'price'),i=el('input'),b=el('button','Salvar','btn');i.type='number';i.min='0';i.max='999999.99';i.step='0.01';i.required=true;i.setAttribute('aria-label','Preço '+p.nome+' '+kinds[p.tipo_acesso]);i.value=p.preco_centavos==null?'':(Number(p.preco_centavos)/100).toFixed(2);b.type='submit';f.append(i,b);f.onsubmit=async e=>{e.preventDefault();const n=Number(i.value),g=generation;if(i.value===''||!Number.isFinite(n)||n<0||n>999999.99)return;b.disabled=true;try{const v=await rpc('admin_alterar_preco',{p_servico_id:p.id,p_preco_centavos:Math.round(n*100)});if(g===generation){i.value=(Number(v)/100).toFixed(2);message('msg','Preço salvo. A disponibilidade do serviço não foi alterada.','ok');}}catch(e){if(g===generation)message('msg',safeError(e),'error');}finally{b.disabled=false;}};cell(tr,'Preço (R$)',f);$('pricerows').append(tr);}}
-$('demoform').onsubmit=async e=>{e.preventDefault();if(!token)return;const g=generation,b=e.submitter||$('demoform').querySelector('button[type=submit]');if(b.disabled)return;b.disabled=true;$('demoresult').hidden=true;$('democredentials').textContent='';try{const email='demo-'+crypto.randomUUID().replace(/-/g,'')+'@example.com';const v=await req('/functions/v1/criar-acesso-demo','POST',{nome:$('demoname').value.trim(),email,tipo_acesso:$('demotype').value},token);if(g===generation){if(!v?.sucesso||!v.email||!v.senha)throw new Error('A função não retornou as credenciais.');$('democredentials').textContent=['CCV VEICULAR — Acesso demonstrativo','Site: '+new URL('./index.html',location.href).href,'E-mail: '+v.email,'Senha: '+v.senha,'Categoria: '+(kinds[v.tipo_acesso]||v.tipo_acesso),'Validade: 8 minutos a partir do primeiro acesso. Somente visualização.'].join('\n');$('demoresult').hidden=false;$('demoform').reset();message('msg');}}catch(e){if(g===generation)message('msg',safeError(e),'error');}finally{b.disabled=false;}};
+function renderClients(){const search=$('search').value.toLocaleLowerCase('pt-BR'),f=$('filter').value;const shown=clients.filter(p=>(!f||(f==='demo'?p.modo_demo:p.status===f&&!p.modo_demo))&&[p.nome,p.email].some(x=>String(x||'').toLocaleLowerCase('pt-BR').includes(search)));const demoLabel=p=>p.status==='ativo'&&Date.parse(p.demo_expira_em)>Date.now()?'Demo ativo':(!p.demo_expira_em&&p.status==='pendente'?'Aguardando primeiro acesso':'Demo expirado');const signature=JSON.stringify([offset,clients,shown.map(p=>[p.id,p.modo_demo?demoLabel(p):p.status])]);if(signature!==clientSignature){const fragment=document.createDocumentFragment();for(const p of shown){const tr=el('tr'),name=el('div');name.append(el('strong',p.nome||'Cadastro incompleto'),el('div',p.email||'—','muted'));cell(tr,'Cliente',name);cell(tr,'Categoria',kinds[p.tipo_acesso]||'—');cell(tr,'Situação',el('span',p.modo_demo?demoLabel(p):(statusNames[p.status]||p.status),'status '+(p.modo_demo?'':p.status)));cell(tr,'Saldo',money(p.saldo_centavos));const b=el('button','Detalhes','btn');b.onclick=()=>openDetail(p.id);cell(tr,'Ação',b);fragment.append(tr);}$('clientrows').replaceChildren(fragment);clientSignature=signature;}setText($('clientcount'),clients.length?`${offset+1}–${offset+clients.length}`:'0 registros');setText($('clientempty'),clients.length?'Nenhum cliente corresponde ao filtro desta página.':'Nenhum cliente nesta página.');setHidden($('clientempty'),shown.length>0);$('prev').disabled=offset===0;$('next').disabled=clients.length<PAGE;}
+$('search').oninput=renderClients;$('filter').onchange=renderClients;
+$('prev').onclick=()=>{if(!viewLoading)void loadTab('clients',Math.max(0,offset-PAGE));};
+$('next').onclick=()=>{if(!viewLoading)void loadTab('clients',offset+PAGE);};
+async function openDetail(id){if(!token||detailLoading||detailAction||$('detaildialog').open)return;detailLoading=true;const g=generation,request=++detailRequest;try{const d=await rpc('admin_detalhar_cliente',{p_cliente_id:id});if(g!==generation||request!==detailRequest||!token||tab!=='clients')return;detail=d;const fields=[['Nome',d.nome],['E-mail',d.email],['E-mail confirmado',d.email_confirmado?'Sim':'Não'],['Categoria',kinds[d.tipo_acesso]],['Situação',statusNames[d.status]],['CPF',d.cpf],['CNPJ',d.cnpj],['Telefone',d.telefone],['Razão social',d.razao_social],['Responsável',d.nome_responsavel],['Tipo de despachante',d.tipo_despachante],['Matrícula',d.matricula_profissional],['Órgão emissor',d.orgao_emissor],['UF',d.uf],['Endereço',[d.endereco,d.numero,d.complemento,d.bairro,d.cidade,d.cep].filter(Boolean).join(', ')],['Saldo',money(d.saldo_centavos)],['Criado em',date(d.criado_em)]];if(d.modo_demo)fields.push(['Demo expira em',date(d.demo_expira_em)]);const fragment=document.createDocumentFragment();for(const [k,v] of fields){const x=el('div',undefined,'detail');x.append(el('span',k),el('div',v||'—'));fragment.append(x);}$('detailcontent').replaceChildren(fragment);$('reason').value='';$('verified').checked=false;$('statusform').hidden=!!d.modo_demo;const approve=d.status!=='ativo';$('verifylabel').hidden=!approve;$('verified').required=approve;$('statusbtn').textContent=approve?(d.status==='suspenso'?'Reativar cliente':'Aprovar cadastro'):'Suspender cliente';$('statusbtn').className='btn '+(approve?'primary':'danger');$('suspendercliente').hidden=!!d.modo_demo||d.status==='suspenso';message('detailmsg');$('detaildialog').showModal();}catch(e){if(g===generation&&request===detailRequest)message('msg',safeError(e),'error');}finally{if(request===detailRequest)detailLoading=false;}}
+$('closedetail').onclick=()=>{if(!detailAction)$('detaildialog').close();};
+$('detaildialog').addEventListener('cancel',e=>{if(detailAction)e.preventDefault();});
+$('detaildialog').onclose=()=>{if(!$('detaildialog').open){detail=null;$('detailcontent').replaceChildren();$('reason').value='';}};
+async function finishDetail(g,text){if(g!==generation)return;$('detaildialog').close();await loadTab();if(g===generation)message('msg',text,'ok');}
+$('statusform').onsubmit=async e=>{e.preventDefault();if(!detail||!token||detailAction||detail.modo_demo)return;const d=detail,g=generation,newStatus=d.status==='ativo'?'suspenso':'ativo';const b=$('statusbtn');detailAction=true;buttonBusy(b,true);try{if(newStatus==='suspenso'){const v=await rpc('admin_suspender_cliente',{p_cliente_id:d.id,p_motivo:$('reason').value.trim()});if(!v?.sucesso)throw new Error('Suspensão não confirmada.');}else{await rpc('admin_alterar_status',{p_cliente_id:d.id,p_novo_status:newStatus,p_motivo:$('reason').value.trim(),p_verificacao_confirmada:$('verified').checked});}await finishDetail(g,'Situação atualizada com sucesso.');}catch(e){if(g===generation)message('detailmsg',safeError(e),'error');}finally{if(g===generation){detailAction=false;buttonBusy(b,false);}}};
+function renderPrices(rows){const signature=JSON.stringify(rows);if(signature===priceSignature)return;const fragment=document.createDocumentFragment();for(const p of rows){const tr=el('tr');cell(tr,'Serviço',p.nome);cell(tr,'Categoria',kinds[p.tipo_acesso]||'—');cell(tr,'Situação',el('span',p.habilitado?'Habilitado':'Desativado','status'));const f=el('form',undefined,'price'),i=el('input'),b=el('button','Salvar','btn');i.type='number';i.min='0';i.max='999999.99';i.step='0.01';i.required=true;i.setAttribute('aria-label','Preço '+p.nome+' '+kinds[p.tipo_acesso]);i.value=p.preco_centavos==null?'':(Number(p.preco_centavos)/100).toFixed(2);b.type='submit';f.append(i,b);f.onsubmit=async e=>{e.preventDefault();const n=Number(i.value),g=generation;if(!token||b.disabled||i.value===''||!Number.isFinite(n)||n<0||n>999999.99)return;buttonBusy(b,true);try{const v=await rpc('admin_alterar_preco',{p_servico_id:p.id,p_preco_centavos:Math.round(n*100)});if(g===generation){i.value=(Number(v)/100).toFixed(2);priceSignature=null;message('msg','Preço salvo. A disponibilidade do serviço não foi alterada.','ok');}}catch(e){if(g===generation)message('msg',safeError(e),'error');}finally{if(g===generation)buttonBusy(b,false);}};cell(tr,'Preço (R$)',f);fragment.append(tr);}$('pricerows').replaceChildren(fragment);setHidden($('priceempty'),rows.length>0);priceSignature=signature;}
+$('demoform').onsubmit=async e=>{e.preventDefault();if(!token)return;const g=generation,b=e.submitter||$('demoform').querySelector('button[type=submit]');if(b.disabled)return;buttonBusy(b,true);$('demoresult').hidden=true;$('democredentials').textContent='';try{const email='demo-'+crypto.randomUUID().replace(/-/g,'')+'@example.com';const v=await req('/functions/v1/criar-acesso-demo','POST',{nome:$('demoname').value.trim(),email,tipo_acesso:$('demotype').value},token);if(g===generation){if(!v?.sucesso||!v.email||!v.senha)throw new Error('A função não retornou as credenciais.');$('democredentials').textContent=['CCV VEICULAR — Acesso demonstrativo','Site: '+new URL('./index.html',location.href).href,'E-mail: '+v.email,'Senha: '+v.senha,'Categoria: '+(kinds[v.tipo_acesso]||v.tipo_acesso),'Validade: 8 minutos a partir do primeiro acesso. Somente visualização.'].join('\n');$('demoresult').hidden=false;$('demoform').reset();message('msg');}}catch(e){if(g===generation)message('msg',safeError(e),'error');}finally{if(g===generation)buttonBusy(b,false);}};
 $('democopy').onclick=async()=>{if(!token||$('demoresult').hidden)return;try{await navigator.clipboard.writeText($('democredentials').textContent);message('msg','Dados copiados.','ok');}catch{message('msg','Selecione e copie os dados de acesso manualmente.');}};
-const botaoExcluirCliente = document.createElement('button');
-
-botaoExcluirCliente.id = 'excluircliente';
-botaoExcluirCliente.type = 'button';
-botaoExcluirCliente.className = 'btn danger';
-botaoExcluirCliente.textContent = 'EXCLUIR CLIENTE';
-botaoExcluirCliente.style.marginTop = '20px';
-botaoExcluirCliente.style.width = '100%';
-
-$('detaildialog').appendChild(botaoExcluirCliente);
-
-botaoExcluirCliente.onclick = async () => {
-    if (!token || !detail) return;
-
-    const cliente = detail;
-    const g = generation;
-
-    if (!cliente.modo_demo &&
-        cliente.status !== 'suspenso') {
-        message(
-            'detailmsg',
-            'Suspenda o cliente antes de excluir.',
-            'error'
-        );
-        return;
-    }
-
-    if (Number(cliente.saldo_centavos) !== 0) {
-        message(
-            'detailmsg',
-            'O cliente possui saldo na carteira.',
-            'error'
-        );
-        return;
-    }
-
-    const confirmacao = prompt(
-        'ATENÇÃO: Esta operação é definitiva.\n\n' +
-        'Cliente: ' + cliente.nome + '\n\n' +
-        'Digite EXCLUIR para confirmar.'
-    );
-
-    if (confirmacao !== 'EXCLUIR') return;
-
-    botaoExcluirCliente.disabled = true;
-
-    try {
-        const resultado = await rpc(
-            'admin_excluir_cliente',
-            {
-                p_cliente_id: cliente.id,
-                p_confirmacao: confirmacao
-            }
-        );
-
-        if (g !== generation) return;
-
-        if (!resultado?.sucesso) {
-            throw new Error('Exclusão não confirmada.');
-        }
-
-        $('detaildialog').close();
-
-        await loadTab();
-
-        if (g === generation) {
-            message(
-                'msg',
-                'Cliente excluído com sucesso.',
-                'ok'
-            );
-        }
-
-    } catch (e) {
-        if (g === generation) {
-            message(
-                'detailmsg',
-                safeError(e),
-                'error'
-            );
-        }
-    } finally {
-        botaoExcluirCliente.disabled = false;
-    }
-};
-const botaoSuspender = document.createElement('button');
-
-botaoSuspender.id = 'suspendercliente';
-botaoSuspender.type = 'button';
-botaoSuspender.className = 'btn danger';
-botaoSuspender.textContent = 'SUSPENDER CLIENTE';
-botaoSuspender.style.width = '100%';
-botaoSuspender.style.marginTop = '15px';
-botaoSuspender.hidden = true;
-
-$('detaildialog').insertBefore(
-    botaoSuspender,
-    $('excluircliente')
-);
-
-const abrirDetalhesOriginal = openDetail;
-
-openDetail = async function(id) {
-    botaoSuspender.hidden = true;
-
-    await abrirDetalhesOriginal(id);
-
-    if (detail && detail.id === id) {
-        botaoSuspender.hidden =
-            detail.modo_demo ||
-            detail.status === 'suspenso';
-    }
-};
-
-botaoSuspender.onclick = async () => {
-    if (!token || !detail) return;
-
-    const cliente = detail;
-    const g = generation;
-
-    if (cliente.modo_demo ||
-        cliente.status === 'suspenso') return;
-
-    const motivo = prompt(
-        'Informe o motivo da suspensão de ' +
-        cliente.nome
-    );
-
-    if (motivo === null) return;
-
-    if (motivo.trim().length < 5 ||
-        motivo.trim().length > 500) {
-        message(
-            'detailmsg',
-            'Informe um motivo entre 5 e 500 caracteres.',
-            'error'
-        );
-        return;
-    }
-
-    if (!confirm('Confirma a suspensão deste cliente?')) {
-        return;
-    }
-
-    botaoSuspender.disabled = true;
-
-    try {
-        const resultado = await rpc(
-            'admin_suspender_cliente',
-            {
-                p_cliente_id: cliente.id,
-                p_motivo: motivo.trim()
-            }
-        );
-
-        if (g !== generation) return;
-
-        if (!resultado?.sucesso) {
-            throw new Error('Suspensão não confirmada.');
-        }
-
-        $('detaildialog').close();
-
-        await loadTab();
-
-        if (g === generation) {
-            message(
-                'msg',
-                'Cliente suspenso com sucesso.',
-                'ok'
-            );
-        }
-
-    } catch (e) {
-        if (g === generation) {
-            message(
-                'detailmsg',
-                safeError(e),
-                'error'
-            );
-        }
-    } finally {
-        botaoSuspender.disabled = false;
-    }
-};  
+$('excluircliente').onclick=async()=>{if(!token||!detail||detailAction)return;const cliente=detail,g=generation;if(!cliente.modo_demo&&cliente.status!=='suspenso'){message('detailmsg','Suspenda o cliente antes de excluir.','error');return;}if(Number(cliente.saldo_centavos)!==0){message('detailmsg','O cliente possui saldo na carteira.','error');return;}const confirmacao=prompt('ATENÇÃO: Esta operação é definitiva.\n\nCliente: '+cliente.nome+'\n\nDigite EXCLUIR para confirmar.');if(confirmacao!=='EXCLUIR')return;const b=$('excluircliente');detailAction=true;buttonBusy(b,true);try{const resultado=await rpc('admin_excluir_cliente',{p_cliente_id:cliente.id,p_confirmacao:confirmacao});if(g!==generation)return;if(!resultado?.sucesso)throw new Error('Exclusão não confirmada.');await finishDetail(g,'Cliente excluído com sucesso.');}catch(e){if(g===generation)message('detailmsg',safeError(e),'error');}finally{if(g===generation){detailAction=false;buttonBusy(b,false);}}};
+$('suspendercliente').onclick=async()=>{if(!token||!detail||detailAction)return;const cliente=detail,g=generation;if(cliente.modo_demo||cliente.status==='suspenso')return;const motivo=prompt('Informe o motivo da suspensão de '+cliente.nome);if(motivo===null)return;if(motivo.trim().length<5||motivo.trim().length>500){message('detailmsg','Informe um motivo entre 5 e 500 caracteres.','error');return;}if(!confirm('Confirma a suspensão deste cliente?'))return;const b=$('suspendercliente');detailAction=true;buttonBusy(b,true);try{const resultado=await rpc('admin_suspender_cliente',{p_cliente_id:cliente.id,p_motivo:motivo.trim()});if(g!==generation)return;if(!resultado?.sucesso)throw new Error('Suspensão não confirmada.');await finishDetail(g,'Cliente suspenso com sucesso.');}catch(e){if(g===generation)message('detailmsg',safeError(e),'error');}finally{if(g===generation){detailAction=false;buttonBusy(b,false);}}};
 </script></body></html>
