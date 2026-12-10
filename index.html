@@ -61,7 +61,13 @@ by('auth-form').addEventListener('submit',async e=>{e.preventDefault();if(busy||
  try{const auth=await request('/auth/v1/token?grant_type=password','POST',{email,password});token=auth?.access_token;if(!token||!auth?.user?.id)throw new Error('Sessão não recebida');
  const rows=await request('/rest/v1/perfis?select=id,nome,tipo_acesso,status,administrador,modo_demo,demo_expira_em&id=eq.'+encodeURIComponent(auth.user.id),'GET',null,token);
  if(!Array.isArray(rows)||rows.length!==1){await revokeToken(token);token=null;feedback('Perfil não encontrado. Entre em contato com a administração.');return;}
- const p=rows[0];if(profile>=0&&!p.administrador&&p.tipo_acesso!==profileCodes[profile]){await revokeToken(token);token=null;feedback('Esta conta pertence a outra categoria. Utilize o acesso correspondente ou o botão Entrar.');return;}
+ if (rows[0].administrador === true) {
+    await revokeToken(token);
+    token = null;
+    feedback('Esta conta não pertence à área de clientes.');
+    return;
+}
+     const p=rows[0];if(profile>=0&&!p.administrador&&p.tipo_acesso!==profileCodes[profile]){await revokeToken(token);token=null;feedback('Esta conta pertence a outra categoria. Utilize o acesso correspondente ou o botão Entrar.');return;}
  if(p.modo_demo){const started=performance.now();const info=await request('/rest/v1/rpc/iniciar_acesso_demo','POST',{},token);if(!info?.permitido){await revokeToken(token);token=null;feedback('Seu acesso demonstrativo foi encerrado ou bloqueado.');return;}p.status='ativo';p.demo_expira_em=info.expira_em;session={token,perfil:p};by('auth-password').value='';showPassword(false);render();displayDemo(p,info,started);return;}
  session={token,perfil:p};scheduleExpiry(auth.expires_in);by('auth-password').value='';showPassword(false);render();
  }catch(err){if(token)await revokeToken(token);feedback(err.status===400||err.status===401?'Não foi possível entrar. Verifique o e-mail e a senha.':err.status===429?'Muitas tentativas. Tente novamente mais tarde.':'Não foi possível concluir o acesso. Verifique a conexão ou as permissões do Supabase.');}
