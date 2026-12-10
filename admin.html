@@ -58,7 +58,61 @@ function viewBusy(on){viewLoading=on;if(on)$('app').setAttribute('aria-busy','tr
 function cancelView(){viewRequest++;viewBusy(false);}
 function selectTab(name,load=true){if(!document.querySelector('[data-tab="'+name+'"]'))return;cancelView();message('msg');if(!load||name==='demo'||name==='providers'){showTab(name);return;}if(loaded.has(name))showTab(name);void loadTab(name,offset);}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
-$('refresh').onclick=()=>{if(!viewLoading)void loadTab();};
+$('refresh').onclick = async () => {
+    const botao = $('refresh');
+
+    if (!token || viewLoading || botao.disabled) return;
+
+    if (tab === 'demo' || tab === 'providers') {
+        message(
+            'msg',
+            'Esta aba não possui dados para atualizar.'
+        );
+        return;
+    }
+
+    const g = generation;
+    const aba = tab;
+
+    botao.style.minWidth = '145px';
+    botao.textContent = 'Atualizando...';
+    botao.disabled = true;
+
+    message('msg');
+
+    try {
+        const operacao = loadTab();
+        const requisicao = viewRequest;
+
+        await operacao;
+
+        if (g !== generation) return;
+
+        if (requisicao !== viewRequest || tab !== aba) return;
+
+        if ($('msg').classList.contains('error')) return;
+
+        botao.textContent = 'Atualizado ✓';
+
+        message(
+            'msg',
+            'Dados atualizados com sucesso.',
+            'ok'
+        );
+
+        await new Promise(resolve =>
+            setTimeout(resolve, 1800)
+        );
+
+    } catch (e) {
+        if (g === generation) {
+            message('msg', safeError(e), 'error');
+        }
+    } finally {
+        botao.textContent = 'Atualizar';
+        botao.disabled = false;
+    }
+};
 async function loadTab(name=tab,targetOffset=offset){if(!token||name==='demo'||name==='providers')return;const g=generation,request=++viewRequest;const current=()=>g===generation&&request===viewRequest&&!!token;viewBusy(true);try{if(name==='overview'||name==='finance'){const d=await rpc('admin_resumo');if(!current())return;summary=d;renderSummary();loaded.add('overview');loaded.add('finance');}else if(name==='clients'){let d=await rpc('admin_listar_clientes',{p_limite:PAGE,p_offset:targetOffset});if(!current())return;if((!d||!d.length)&&targetOffset>0){targetOffset=Math.max(0,targetOffset-PAGE);d=await rpc('admin_listar_clientes',{p_limite:PAGE,p_offset:targetOffset});if(!current())return;}clients=d||[];offset=targetOffset;renderClients();loaded.add(name);}else if(name==='prices'){const d=await rpc('admin_listar_servicos');if(!current())return;renderPrices(d||[]);loaded.add(name);}else{return;}showTab(name);}catch(e){if(current())message('msg',safeError(e),'error');}finally{if(current())viewBusy(false);}}
 function cell(tr,label,content){const td=el('td');td.dataset.label=label;td.append(content instanceof Node?content:document.createTextNode(String(content??'—')));tr.append(td);}
 function renderClients(){const search=$('search').value.toLocaleLowerCase('pt-BR'),f=$('filter').value;const shown=clients.filter(p=>(!f||(f==='demo'?p.modo_demo:p.status===f&&!p.modo_demo))&&[p.nome,p.email].some(x=>String(x||'').toLocaleLowerCase('pt-BR').includes(search)));const demoLabel=p=>p.status==='ativo'&&Date.parse(p.demo_expira_em)>Date.now()?'Demo ativo':(!p.demo_expira_em&&p.status==='pendente'?'Aguardando primeiro acesso':'Demo expirado');const signature=JSON.stringify([offset,clients,shown.map(p=>[p.id,p.modo_demo?demoLabel(p):p.status])]);if(signature!==clientSignature){const fragment=document.createDocumentFragment();for(const p of shown){const tr=el('tr'),name=el('div');name.append(el('strong',p.nome||'Cadastro incompleto'),el('div',p.email||'—','muted'));cell(tr,'Cliente',name);cell(tr,'Categoria',kinds[p.tipo_acesso]||'—');cell(tr,'Situação',el('span',p.modo_demo?demoLabel(p):(statusNames[p.status]||p.status),'status '+(p.modo_demo?'':p.status)));cell(tr,'Saldo',money(p.saldo_centavos));const b=el('button','Detalhes','btn');b.onclick=()=>openDetail(p.id);cell(tr,'Ação',b);fragment.append(tr);}$('clientrows').replaceChildren(fragment);clientSignature=signature;}setText($('clientcount'),clients.length?`${offset+1}–${offset+clients.length}`:'0 registros');setText($('clientempty'),clients.length?'Nenhum cliente corresponde ao filtro desta página.':'Nenhum cliente nesta página.');setHidden($('clientempty'),shown.length>0);$('prev').disabled=offset===0;$('next').disabled=clients.length<PAGE;}
