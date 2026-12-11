@@ -28,7 +28,7 @@ button[aria-busy="true"]{opacity:1;cursor:progress}
 <div class="heading"><h2>Fornecedores de APIs</h2><span class="status" id="provider-count">—</span></div>
 <p class="sectionnote">Controle de fornecedores e custos. Nenhuma consulta real é executada por este painel. Ative somente integrações testadas e autorizadas.</p>
 <div class="kpis provider-kpis"><div class="kpi"><span>Fornecedores ativos</span><strong id="provider-active">—</strong></div><div class="kpi"><span>Saldo interno pré-pago ativo</span><strong id="provider-balance">—</strong></div><div class="kpi"><span>Alertas de saldo</span><strong id="provider-alert-count">—</strong></div><div class="kpi"><span>Vínculos cadastrados</span><strong id="provider-link-count">—</strong></div></div>
-<div class="provider-nav" aria-label="Controles de fornecedores"><button class="btn" type="button" data-provider-tab="manage" aria-pressed="true">Fornecedores</button><button class="btn" type="button" data-provider-tab="links" aria-pressed="false">Serviços e custos</button><button class="btn" type="button" data-provider-tab="margins" aria-pressed="false">Rentabilidade</button><button class="btn" type="button" data-provider-tab="alerts" aria-pressed="false">Alertas</button></div>
+<div class="provider-nav" aria-label="Controles de fornecedores"><button class="btn" type="button" data-provider-tab="manage" aria-pressed="true">Fornecedores</button><button class="btn" type="button" data-provider-tab="links" aria-pressed="false">Serviços e custos</button><button class="btn" type="button" data-provider-tab="margins" aria-pressed="false">Rentabilidade</button><button class="btn" type="button" data-provider-tab="alerts" aria-pressed="false">Alertas</button><button class="btn" type="button" data-provider-tab="reconciliation" aria-pressed="false">Conciliação</button></div>
 <div id="provider-msg" class="notice" role="status" aria-live="polite" hidden></div>
 <section data-provider-page="manage">
 <details class="provider-box"><summary>Cadastrar novo fornecedor</summary><form id="provider-form" class="bottom"><div class="formgrid"><label>Nome do fornecedor<input id="provider-name" required maxlength="120"></label><label>URL base HTTPS<input id="provider-url" type="url" required maxlength="500" placeholder="https://api.exemplo.com.br"></label><label>Modalidade<select id="provider-mode"><option value="pre_pago">Pré-pago</option><option value="pos_pago">Pós-pago</option><option value="gratuito">Gratuito</option></select></label><label>Mínimo mensal (R$)<input id="provider-min" type="number" min="0" max="999999.99" step="0.01" value="0" required></label><label>Limite de alerta (R$)<input id="provider-threshold" type="number" min="0" max="999999.99" step="0.01" value="50" required></label></div><p class="sectionnote">Cadastro inicial desativado e com saldo zero. Não inclua tokens, senhas ou chaves secretas na URL.</p><button class="btn primary" type="submit">Cadastrar fornecedor</button></form></details>
@@ -40,6 +40,15 @@ button[aria-busy="true"]{opacity:1;cursor:progress}
 </section>
 <section data-provider-page="margins" hidden><h3>Comparação de custos e margens</h3><p class="sectionnote">A margem bruta corresponde ao preço de venda menos o custo informado da API. Não inclui impostos, tarifas ou outros gastos. A indicação de menor custo é baseada nos dados internos atuais, não confirma disponibilidade externa. Pós-pagos ainda não participam da seleção automática.</p><div class="tablewrap"><table><thead><tr><th>Serviço / categoria</th><th>Fornecedor</th><th>Venda</th><th>Custo</th><th>Margem bruta</th><th>Seleção estimada</th></tr></thead><tbody id="provider-margin-rows"></tbody></table></div><p id="provider-margin-empty" class="empty" hidden>Nenhum custo vinculado a um serviço.</p></section>
 <section data-provider-page="alerts" hidden><h3>Alertas de saldo baixo</h3><p class="sectionnote">Baseados no saldo interno dos fornecedores pré-pagos ativos. Os avisos automáticos no celular e a sincronização bancária/API ainda não foram integrados.</p><div class="tablewrap"><table><thead><tr><th>Fornecedor</th><th>Saldo interno</th><th>Limite</th><th>Situação</th></tr></thead><tbody id="provider-alert-rows"></tbody></table></div><p id="provider-alert-empty" class="empty" hidden>Nenhum alerta identificado nos fornecedores pré-pagos ativos.</p></section>
+<section data-provider-page="reconciliation" hidden>
+<h3>Conciliação financeira</h3>
+<p class="sectionnote">Confira o extrato do fornecedor antes de confirmar um custo. Esta operação não altera o saldo do cliente nem executa nova consulta. Consultas ainda em processamento devem aguardar a resolução. A lista exibe até 100 registros.</p>
+<div class="kpis provider-kpis"><div class="kpi"><span>Cobranças em conferência (exibidas)</span><strong id="reconciliation-count">—</strong></div><div class="kpi"><span>Valor reservado (exibido)</span><strong id="reconciliation-total">—</strong></div></div>
+<div class="actions"><button class="btn" type="button" id="reconciliation-refresh">Atualizar conciliação</button></div>
+<div class="notice error bottom" id="reconciliation-error" role="status" hidden>Não foi possível carregar a conciliação. Clique em Atualizar conciliação.</div>
+<div class="tablewrap"><table><thead><tr><th>Protocolo / data</th><th>Fornecedor / serviço</th><th>Reserva</th><th>Situação</th><th>Conferência</th></tr></thead><tbody id="reconciliation-rows"></tbody></table></div>
+<p id="reconciliation-empty" class="empty" hidden>Nenhuma cobrança pendente de conferência.</p>
+</section>
 </section></section></main>
 <dialog id="detaildialog"><div class="heading"><h2>Cadastro do cliente</h2><button class="btn" id="closedetail" type="button">Fechar</button></div><div id="detailmsg" class="notice" role="status" hidden></div><div id="detailcontent" class="details"></div><form id="statusform" hidden><h3>Alterar situação</h3><label>Motivo da alteração<textarea id="reason" required minlength="5" maxlength="500" rows="2"></textarea></label><label class="check" id="verifylabel"><input type="checkbox" id="verified"> <span>Conferi os dados e, quando aplicável, as credenciais profissionais e autorizações necessárias.</span></label><button class="btn primary" id="statusbtn" type="submit"></button></form><button id="suspendercliente" type="button" class="btn danger" style="width:100%;margin-top:15px" hidden>SUSPENDER CLIENTE</button><button id="excluircliente" type="button" class="btn danger" style="width:100%;margin-top:20px">EXCLUIR CLIENTE</button></dialog><footer><div class="wrap">© 2026 CCV Veicular · Central de Consultas Veiculares</div></footer>
 <script>
@@ -159,9 +168,9 @@ function providerField(type,label,value){const i=el('input');i.type=type;i.setAt
 function providerButton(text,action,cls='btn'){const b=el('button',text,cls);b.type='button';b.onclick=action;return b;}
 function providerSubtab(name){for(const p of document.querySelectorAll('[data-provider-page]'))p.hidden=p.dataset.providerPage!==name;for(const b of document.querySelectorAll('[data-provider-tab]'))b.setAttribute('aria-pressed',String(b.dataset.providerTab===name));}
 for(const b of document.querySelectorAll('[data-provider-tab]'))b.onclick=()=>providerSubtab(b.dataset.providerTab);
-function providerClear(){providerData=null;providerWriting=false;for(const id of ['provider-cards','provider-link-rows','provider-margin-rows','provider-alert-rows','link-provider','link-service'])$(id).replaceChildren();for(const id of ['provider-count','provider-active','provider-balance','provider-alert-count','provider-link-count'])$(id).textContent='—';for(const id of ['provider-form','provider-link-form']){$(id).reset();for(const b of $(id).querySelectorAll('button'))buttonBusy(b,false);}for(const d of $('providers').querySelectorAll('details'))d.open=false;for(const id of ['provider-link-empty','provider-margin-empty','provider-alert-empty'])$(id).hidden=true;message('provider-msg');providerSubtab('manage');}
+function providerClear(){providerData=null;providerWriting=false;for(const id of ['provider-cards','provider-link-rows','provider-margin-rows','provider-alert-rows','reconciliation-rows','link-provider','link-service'])$(id).replaceChildren();for(const id of ['provider-count','provider-active','provider-balance','provider-alert-count','provider-link-count','reconciliation-count','reconciliation-total'])$(id).textContent='—';for(const id of ['provider-form','provider-link-form']){$(id).reset();for(const b of $(id).querySelectorAll('button'))buttonBusy(b,false);}for(const d of $('providers').querySelectorAll('details'))d.open=false;for(const id of ['provider-link-empty','provider-margin-empty','provider-alert-empty','reconciliation-empty','reconciliation-error'])$(id).hidden=true;message('provider-msg');providerSubtab('manage');}
 function providerOptions(id,rows,label){const root=$(id),old=root.value;root.replaceChildren();const first=el('option','Selecione…');first.value='';root.append(first);for(const r of rows){const o=el('option',label(r));o.value=r.id;root.append(o);}if(rows.some(r=>r.id===old))root.value=old;}
-async function fetchProviders(){const [providers,services,links,margins,alerts]=await Promise.all([rpc('admin_listar_fornecedores'),rpc('admin_listar_servicos'),rpc('admin_listar_vinculos_fornecedores'),rpc('admin_comparar_custos_servicos'),rpc('admin_alertas_saldo_fornecedores')]);if(![providers,services,links,margins,alerts].every(Array.isArray))throw new Error('Resposta inesperada do banco de dados.');return {providers,services,links,margins,alerts};}
+async function fetchProviders(){const [providers,services,links,margins,alerts,reconciliations]=await Promise.all([rpc('admin_listar_fornecedores'),rpc('admin_listar_servicos'),rpc('admin_listar_vinculos_fornecedores'),rpc('admin_comparar_custos_servicos'),rpc('admin_alertas_saldo_fornecedores'),rpc('admin_listar_conciliacoes').catch(()=>null)]);if(![providers,services,links,margins,alerts].every(Array.isArray))throw new Error('Resposta inesperada do banco de dados.');return {providers,services,links,margins,alerts,reconciliations};}
 function renderProviders(data){providerData=data;const {providers,services,links,margins,alerts}=data;const pmap=new Map(providers.map(p=>[p.id,p])),smap=new Map(services.map(s=>[s.id,s]));const prepaid=providers.filter(p=>p.ativo&&p.modalidade==='pre_pago');setText($('provider-count'),providers.length+' cadastrados');setText($('provider-active'),providers.filter(p=>p.ativo).length);setText($('provider-balance'),prepaid.some(p=>p.saldo_centavos==null)?'Parcial / desconhecido':money(prepaid.reduce((a,p)=>a+Number(p.saldo_centavos),0)));setText($('provider-alert-count'),alerts.length);setText($('provider-link-count'),links.length);
 providerOptions('link-provider',providers,p=>p.nome);providerOptions('link-service',services,s=>s.nome+' — '+(kinds[s.tipo_acesso]||s.tipo_acesso));$('provider-link-form').querySelector('button[type=submit]').disabled=!providers.length||!services.length;
 const cards=document.createDocumentFragment();for(const p of providers){const box=el('article',undefined,'provider-box');const head=el('div',undefined,'heading');head.append(el('h3',p.nome),el('span',p.ativo?'Ativo':'Desativado','status '+(p.ativo?'ativo':'')));box.append(head,el('p',providerModes[p.modalidade]||p.modalidade,'sectionnote'),el('p',p.url_base,'provider-url'),el('span','Saldo interno','muted'),el('strong',providerMoney(p.saldo_centavos),'provider-amount'),el('p','Mínimo mensal: '+providerMoney(p.minimo_mensal_centavos)+' · Limite de alerta: '+providerMoney(p.alerta_saldo_centavos),'sectionnote'));const a=alerts.find(x=>x.fornecedor_id===p.id);if(a)box.append(el('p',providerStatus[a.situacao]||a.situacao,'provider-warning'));const actions=el('div',undefined,'actions');const status=providerButton(p.ativo?'Desativar':'Ativar',()=>{if(!confirm(p.ativo?'Desativar este fornecedor? A seleção automática deixará de utilizá-lo.':'Confirma que a integração foi testada e o fornecedor está autorizado para os serviços vinculados?'))return;void providerWrite(status,'admin_alterar_status_fornecedor',()=>({p_fornecedor_id:p.id,p_ativo:!p.ativo}),'Situação do fornecedor atualizada.');});actions.append(status);box.append(actions);const d=el('details');d.className='bottom';d.append(el('summary','Atualizar saldo interno'));const f=el('form',undefined,'provider-balance-form'),i=providerField('number','Novo saldo em reais',p.saldo_centavos==null?'':(Number(p.saldo_centavos)/100).toFixed(2)),reason=providerField('text','Motivo da alteração',''),b=el('button','Salvar saldo','btn');reason.maxLength=500;const li=el('label','Novo saldo (R$)');li.append(i);const lr=el('label','Motivo');lr.append(reason);b.type='submit';f.append(li,lr,b);f.onsubmit=e=>{e.preventDefault();void providerWrite(b,'admin_atualizar_saldo_fornecedor',()=>{if(!reason.value.trim())throw new Error('Informe o motivo.');return {p_fornecedor_id:p.id,p_saldo_centavos:providerCents(i),p_motivo:reason.value.trim()};},'Saldo interno atualizado.');};d.append(f);box.append(d);cards.append(box);}if(!providers.length)cards.append(el('p','Nenhum fornecedor cadastrado.','empty'));$('provider-cards').replaceChildren(cards);
@@ -169,9 +178,73 @@ const lfrag=document.createDocumentFragment();for(const l of links){const s=smap
 // Replica somente os critérios da função privada, para estimativa administrativa.
 const eligible=links.filter(l=>{const s=smap.get(l.servico_id),p=pmap.get(l.fornecedor_id),c=l.custo_centavos;return l.ativo===true&&p?.ativo===true&&s?.habilitado===true&&s.preco_centavos!=null&&c!=null&&Number(c)>=0&&Number(c)<=Number(s.preco_centavos)&&String(l.endpoint||'').trim()&&((p.modalidade==='gratuito'&&Number(c)===0)||(p.modalidade==='pre_pago'&&p.saldo_centavos!=null&&Number(p.saldo_centavos)>=Number(c)));}).sort((a,b)=>Number(a.custo_centavos)-Number(b.custo_centavos)||(a.prioridade==null?Infinity:Number(a.prioridade))-(b.prioridade==null?Infinity:Number(b.prioridade))||a.fornecedor_id.localeCompare(b.fornecedor_id));const best=new Map();for(const l of eligible)if(!best.has(l.servico_id))best.set(l.servico_id,l.fornecedor_id);
 const mfrag=document.createDocumentFragment();for(const m of margins){const tr=el('tr');cell(tr,'Serviço',m.servico+' — '+(kinds[m.tipo_acesso]||m.tipo_acesso));cell(tr,'Fornecedor',m.fornecedor);cell(tr,'Venda',providerMoney(m.preco_venda_centavos));cell(tr,'Custo',providerMoney(m.custo_centavos));cell(tr,'Margem bruta',el('span',providerMoney(m.margem_centavos),m.margem_centavos!=null&&Number(m.margem_centavos)<0?'provider-warning':''));const selected=best.get(m.servico_id)===m.fornecedor_id;cell(tr,'Seleção estimada',selected?el('span','Menor custo elegível','status ativo'):eligible.some(l=>l.servico_id===m.servico_id&&l.fornecedor_id===m.fornecedor_id)?'Alternativa elegível':'Não elegível');mfrag.append(tr);}$('provider-margin-rows').replaceChildren(mfrag);$('provider-margin-empty').hidden=margins.length>0;
-const afrag=document.createDocumentFragment();for(const a of alerts){const tr=el('tr');cell(tr,'Fornecedor',a.fornecedor);cell(tr,'Saldo interno',providerMoney(a.saldo_centavos));cell(tr,'Limite',providerMoney(a.limite_alerta_centavos));cell(tr,'Situação',el('span',providerStatus[a.situacao]||a.situacao,'status pendente'));afrag.append(tr);}$('provider-alert-rows').replaceChildren(afrag);$('provider-alert-empty').hidden=alerts.length>0;
+const afrag=document.createDocumentFragment();for(const a of alerts){const tr=el('tr');cell(tr,'Fornecedor',a.fornecedor);cell(tr,'Saldo interno',providerMoney(a.saldo_centavos));cell(tr,'Limite',providerMoney(a.limite_alerta_centavos));cell(tr,'Situação',el('span',providerStatus[a.situacao]||a.situacao,'status pendente'));afrag.append(tr);}$('provider-alert-rows').replaceChildren(afrag);$('provider-alert-empty').hidden=alerts.length>0;renderReconciliations(data.reconciliations);
 }
 async function providerWrite(b,name,args,success,onSaved){if(!token||providerWriting||viewLoading||b.disabled)return;const g=generation;let saved=false;providerWriting=true;buttonBusy(b,true);message('provider-msg');try{await rpc(name,args());saved=true;if(g!==generation||!token)return;if(onSaved)onSaved();if(tab==='providers'){await loadTab('providers');if(g!==generation||!token)return;if(tab==='providers')message('provider-msg',$('msg').classList.contains('error')?success+' Não foi possível atualizar a listagem; clique em Atualizar.':success,'ok');}else{loaded.delete('providers');message('msg',success,'ok');}}catch(e){if(g===generation&&token)message(tab==='providers'?'provider-msg':'msg',saved?success+' Atualize a listagem para conferir.':safeError(e),saved?'ok':'error');}finally{if(g===generation){providerWriting=false;buttonBusy(b,false);}}}
+
+// Conciliação de custos: operação administrativa com confirmação explícita.
+function reconciliationMillis(input){
+  const value=String(input.value).trim();
+  if(!/^\d+(?:[.,]\d{1,3})?$/.test(value))throw new Error('Informe um valor com até três casas decimais.');
+  const [whole,fraction='']=value.replace(',','.').split('.');
+  const n=Number(whole)*1000+Number(fraction.padEnd(3,'0'));
+  if(!Number.isSafeInteger(n)||n<0||n>999999999)throw new Error('Valor fora do limite.');
+  return n;
+}
+function reconciliationMoney(n){
+  return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:3,maximumFractionDigits:3}).format(n/1000);
+}
+function renderReconciliations(rows){
+  const root=$('reconciliation-rows');
+  root.replaceChildren();
+  const valid=Array.isArray(rows)&&rows.every(r=>r&&typeof r.consulta_id==='string'&&r.custo_reservado_centavos!=null&&Number.isSafeInteger(Number(r.custo_reservado_centavos))&&Number(r.custo_reservado_centavos)>=0);
+  $('reconciliation-error').hidden=valid;
+  $('reconciliation-empty').hidden=!valid||rows.length!==0;
+  setText($('reconciliation-count'),valid?rows.length:'—');
+  setText($('reconciliation-total'),valid?money(rows.reduce((sum,r)=>sum+Number(r.custo_reservado_centavos),0)):'—');
+  if(!valid)return;
+  const fragment=document.createDocumentFragment();
+  for(const r of rows){
+    const tr=el('tr'),ref=el('div'),description=el('div');
+    ref.append(el('strong',r.protocolo),el('div',date(r.criado_em),'sectionnote'));
+    description.append(el('strong',r.fornecedor),el('div',r.servico,'sectionnote'));
+    cell(tr,'Protocolo / data',ref);
+    cell(tr,'Fornecedor / serviço',description);
+    cell(tr,'Reserva',providerMoney(r.custo_reservado_centavos));
+    cell(tr,'Situação',el('span',r.status_consulta==='estornada'?'Cliente estornado':r.status_consulta==='processando'?'Em processamento':r.status_consulta,'status pendente'));
+    if(r.status_consulta!=='estornada'||r.status_reserva!=='em_conferencia'){
+      cell(tr,'Conferência','Aguardando resolução da consulta');
+    }else{
+      const details=el('details');
+      details.append(el('summary','Conferir cobrança'));
+      const form=el('form',undefined,'provider-balance-form');
+      const amount=providerField('text','Custo confirmado em reais','');
+      amount.inputMode='decimal';amount.maxLength=14;amount.placeholder='Ex.: 0,000 ou 1,400';
+      const reason=el('textarea');reason.required=true;reason.maxLength=500;reason.rows=2;reason.placeholder='Referência do extrato e motivo';
+      const amountLabel=el('label','Custo efetivo (R$) — use zero se não cobrou');amountLabel.append(amount);
+      const reasonLabel=el('label','Motivo / evidência da conferência');reasonLabel.append(reason);
+      const b=el('button','Confirmar conciliação','btn primary');b.type='submit';
+      form.append(amountLabel,reasonLabel,b);details.append(form);
+      form.onsubmit=e=>{
+        e.preventDefault();
+        if(!token||providerWriting||viewLoading||b.disabled)return;
+        let cost;const motive=reason.value.trim();
+        try{
+          cost=reconciliationMillis(amount);
+          if(!motive||motive.length>500)throw new Error('Informe o motivo da conferência.');
+          if(cost>Number(r.custo_reservado_centavos)*10)throw new Error('Custo superior à reserva. Não confirme até resolver a divergência.');
+        }catch(err){message('provider-msg',safeError(err),'error');return;}
+        if(!confirm('Confirma a conciliação deste protocolo pelo custo de '+reconciliationMoney(cost)+'? Confira o extrato do fornecedor. O saldo do cliente não será alterado.'))return;
+        void providerWrite(b,'admin_confirmar_conciliacao',()=>({p_consulta_id:r.consulta_id,p_custo_real_milesimos:cost,p_motivo:motive}),'Conciliação registrada. Saldo do cliente preservado.');
+      };
+      cell(tr,'Conferência',details);
+    }
+    fragment.append(tr);
+  }
+  root.replaceChildren(fragment);
+}
+$('reconciliation-refresh').onclick=()=>{if(token&&!viewLoading&&!providerWriting)void loadTab('providers');};
+
 $('provider-form').onsubmit=e=>{e.preventDefault();const f=$('provider-form'),b=e.submitter||f.querySelector('button');void providerWrite(b,'admin_cadastrar_fornecedor',()=>({p_nome:$('provider-name').value.trim(),p_url_base:$('provider-url').value.trim(),p_modalidade:$('provider-mode').value,p_minimo_mensal_centavos:providerCents($('provider-min')),p_alerta_saldo_centavos:providerCents($('provider-threshold'))}),'Fornecedor cadastrado como desativado.',()=>f.reset());};
 $('provider-link-form').onsubmit=e=>{e.preventDefault();const f=$('provider-link-form'),b=e.submitter||f.querySelector('button');void providerWrite(b,'admin_vincular_servico_fornecedor',()=>{const n=Number($('link-priority').value);if(!Number.isInteger(n)||n<0||n>2147483647)throw new Error('Prioridade inválida.');return {p_fornecedor_id:$('link-provider').value,p_servico_id:$('link-service').value,p_endpoint:$('link-endpoint').value.trim(),p_custo_centavos:providerCents($('link-cost')),p_prioridade:n};},'Vínculo cadastrado como desativado.',()=>f.reset());};
 
