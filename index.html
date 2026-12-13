@@ -101,30 +101,33 @@
 @media(prefers-reduced-motion:reduce){.ccv-query-card .ccv-query-action,.ccv-report-action{transition:none}.ccv-query-action[aria-busy=true]::before{animation:none}}
 @media print{@page{size:A4;margin:12mm}body.ccv-print-report{background:white!important;color:#172c3a!important}body.ccv-print-report>*{display:none!important}body.ccv-print-report>#client-view{display:block!important;margin:0;padding:0;max-width:none}body.ccv-print-report .cv-layout,body.ccv-print-report .cv-content,body.ccv-print-report [data-cv-page=services]{display:block!important;margin:0!important;padding:0!important;border:0!important;background:white!important;box-shadow:none!important}body.ccv-print-report .cv-layout>aside,body.ccv-print-report .cv-content>*:not([data-cv-page=services]),body.ccv-print-report [data-cv-page=services]>*:not(#cv-query-result),body.ccv-print-report .ccv-report-actions{display:none!important}body.ccv-print-report #cv-query-result{display:block!important;margin:0!important;padding:0!important;border:0!important;background:white!important}body.ccv-print-report .ccv-report{max-width:none;border:1px solid #cbd7dd;background:white!important;color:#172c3a!important;box-shadow:none;margin:0;padding:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact}body.ccv-print-report .ccv-report-brand svg{color:#215b71}body.ccv-print-report .ccv-report-brand small,body.ccv-print-report .ccv-report-meta,body.ccv-print-report .ccv-report-title>span,body.ccv-print-report .ccv-report-foot small{color:#455966}body.ccv-print-report .ccv-report-ok{color:#235c45}body.ccv-print-report .ccv-report-head{border-color:#cbd7dd}body.ccv-print-report .ccv-report-section h4{background:#263b49!important;color:white!important;break-after:avoid}body.ccv-print-report .ccv-report-table{border-color:#cbd7dd;grid-template-columns:repeat(2,minmax(0,1fr))}body.ccv-print-report .ccv-report-table .ccv-report-cell{background:#f4f7f9!important;border-color:#cbd7dd;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);break-inside:avoid}body.ccv-print-report .ccv-report-cell dt,body.ccv-print-report .ccv-report-cell dd{color:#172c3a!important}body.ccv-print-report .ccv-report-cell:nth-child(4n+3),body.ccv-print-report .ccv-report-cell:nth-child(4n+4){background:#fff!important}body.ccv-print-report .ccv-plate{box-shadow:none}body.ccv-print-report .ccv-report-foot{break-inside:avoid}}
 .ccv-query-field .ccv-query-uf{display:block;margin:4px auto 0}.ccv-query-field label+label{margin-top:8px}
-/* CCV: todos os cartões seguem a altura da Base Estadual, com UF abaixo do campo principal. */
-#client-view #cv-services.ccv-query-grid {
- display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:226px;
- width:100%; max-width:900px; gap:9px; align-items:stretch; justify-content:start; box-sizing:border-box;
+/* CCV: grade integral e altura unica baseada no quadro com UF. */
+#client-view{box-sizing:border-box;width:100%;max-width:none;margin-left:0;margin-right:0;padding-left:clamp(12px,2vw,28px);padding-right:clamp(12px,2vw,28px)}
+#client-view .cv-layout{width:100%;min-width:0}
+#client-view .cv-content,#client-view .cv-catalog-page{box-sizing:border-box;width:100%;min-width:0;max-width:none}
+#client-view #cv-services.ccv-query-grid{
+ display:grid;box-sizing:border-box;width:100%;max-width:none;min-width:0;
+ grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:244px;gap:10px;
+ margin:12px 0 0;padding:0;justify-content:stretch;justify-items:stretch;align-items:stretch;
 }
-#client-view #cv-services > article.ccv-query-card {
- box-sizing:border-box; width:100%; min-width:0; height:226px; min-height:226px; max-height:226px;
- margin:0; padding:9px 7px; border-radius:9px; display:grid;
- grid-template-columns:minmax(0,1fr); grid-template-rows:27px 32px 21px 78px 30px;
- gap:4px; align-content:center; align-items:center; justify-items:center;
+#client-view #cv-services > article.ccv-query-card{
+ box-sizing:border-box;display:grid;width:100%;min-width:0;max-width:none;
+ height:244px;min-height:244px;max-height:244px;margin:0;padding:10px 8px;
+ grid-template-columns:minmax(0,1fr);grid-template-rows:28px 36px 22px 86px 32px;
+ gap:4px;align-content:space-between;align-items:center;justify-items:center;border-radius:9px;
 }
-#client-view #cv-services .ccv-query-icon{width:27px;height:27px;min-width:0;margin:0}
-#client-view #cv-services .ccv-query-icon svg{width:27px;height:27px}
-#client-view #cv-services .ccv-query-card h3{box-sizing:border-box;width:100%;height:32px;min-height:32px;max-height:32px;margin:0;font-size:13px;line-height:1.15;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
-#client-view #cv-services .ccv-query-card .ccv-query-price{font-size:16px;line-height:21px;height:21px;margin:0;white-space:nowrap}
-#client-view #cv-services .ccv-query-field{box-sizing:border-box;width:100%;max-width:138px;height:78px;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:flex-start;margin:0}
-#client-view #cv-services .ccv-query-card .ccv-query-label{box-sizing:border-box;width:100%;min-width:0;flex:none;display:block;font-size:9px;line-height:11px;text-align:center;margin:0;white-space:nowrap}
-#client-view #cv-services .ccv-query-card .ccv-query-input{box-sizing:border-box;display:block;width:100%;max-width:100%;height:25px;min-height:25px;max-height:25px;margin:1px 0 0;padding:2px 3px;font-size:11px;line-height:18px}
-#client-view #cv-services .ccv-query-card .ccv-query-action{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:106px;min-width:106px;max-width:106px;height:30px;min-height:30px;max-height:30px;margin:0;padding:0 2px;font-size:11px;line-height:1;white-space:nowrap;border-radius:6px}
+#client-view #cv-services .ccv-query-icon{width:28px;height:28px;min-width:0;margin:0}
+#client-view #cv-services .ccv-query-icon svg{width:28px;height:28px}
+#client-view #cv-services .ccv-query-card h3{box-sizing:border-box;width:100%;height:36px;min-height:36px;max-height:36px;margin:0;font-size:13px;line-height:1.15;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
+#client-view #cv-services .ccv-query-card .ccv-query-price{font-size:16px;line-height:22px;height:22px;margin:0;white-space:nowrap}
+#client-view #cv-services .ccv-query-field{box-sizing:border-box;width:100%;max-width:154px;height:86px;display:grid;grid-template-rows:40px 40px;gap:4px;align-items:start;justify-items:stretch;margin:0}
+#client-view #cv-services .ccv-query-card .ccv-query-label{box-sizing:border-box;width:100%;min-width:0;display:block;font-size:9px;line-height:12px;text-align:center;margin:0;white-space:nowrap}
+#client-view #cv-services .ccv-query-card .ccv-query-input{box-sizing:border-box;display:block;width:100%;max-width:100%;height:27px;min-height:27px;max-height:27px;margin:1px 0 0;padding:2px 3px;font-size:11px;line-height:18px}
+#client-view #cv-services .ccv-query-card .ccv-query-action{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:116px;min-width:0;max-width:100%;height:32px;min-height:32px;max-height:32px;margin:0;padding:0 2px;font-size:12px;line-height:1;white-space:nowrap;border-radius:6px}
 #client-view #cv-services .ccv-query-action:not(:disabled){box-shadow:0 0 10px #68d9ea55,inset 0 -2px 0 #337e8c}
 #client-view #cv-services .ccv-query-action:active{transform:translateY(1px)}
 #client-view #cv-query-notice{font-size:11px;line-height:1.45;margin:7px 0 0;color:#a8b8c4}
 #client-view #cv-services .cv-empty{grid-column:1/-1}
-#client-view .cv-content{min-width:0}
 @media(max-width:1000px){#client-view .cv-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){#client-view #cv-services.ccv-query-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 @media(max-width:350px){#client-view #cv-services.ccv-query-grid{grid-template-columns:minmax(0,1fr)}}
