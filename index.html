@@ -384,7 +384,7 @@ function cvConfigurarBotaoConsulta(row,input,button,autorizado,cents,consultar){
   }
   return;
  }
- input.disabled=false;button.disabled=false;button.textContent=row.cortesia_interna===true?'Consultar (cortesia)':'Consultar';button.title=row.cortesia_interna===true?'Cortesia interna; custo do fornecedor mantido':'Digite a placa e consulte';
+ input.disabled=false;button.disabled=false;button.textContent='Consultar';button.title=row.cortesia_interna===true?'Cortesia interna; custo do fornecedor mantido':'Digite a placa e consulte';
  const iniciar=()=>{if(!cvValidPlate(input.value)){input.focus();notice.hidden=false;notice.textContent='Digite uma placa válida (ABC1234 ou ABC1D23) para continuar.';return;}void consultar();};
  button.addEventListener('click',iniciar);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();iniciar();}});
