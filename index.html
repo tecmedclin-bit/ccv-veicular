@@ -393,6 +393,101 @@ function cvRenderServices(){const root=by('cv-services');root.replaceChildren();
  const cents=cvConsultaPreco;
  const autorizado=cvConsultaAutorizada&&r.habilitado===true;
  cvConfigurarBotaoConsulta(r,input,button,autorizado,cents,()=>cvConsultarVeiculo(input.value));
+}else if(
+ session?.perfil?.id ===
+ 'efd24800-fcc5-4984-83fe-38e1e92dd28c' &&
+ session?.perfil?.tipo_acesso === 'despachante' &&
+ [
+  'cnh_foto',
+  'comunicacao_venda',
+  'renavam_frota',
+  'consulta_chassi',
+  'consulta_motor',
+  'score_credito',
+  'consulta_telefone',
+  'score_empresarial',
+  'historico_atpv',
+  'historico_crlv',
+  'historico_gravames',
+  'historico_proprietarios'
+ ].includes(r.codigo)
+){
+ input.disabled = false;
+ input.readOnly = true;
+ input.value = 'DADOS FICTICIOS';
+ button.disabled = !cvReady || cvLoading ||
+                   cvConsultaOcupada;
+ button.textContent = 'Consultar';
+ button.title = 'Teste simulado sem cobrança';
+
+ button.onclick = async () => {
+  if(cvConsultaOcupada || cvLoading || !cvReady)
+   return;
+
+  const active = session;
+  cvClearReport();
+
+  const root = by('cv-query-result');
+
+  cvConsultaOcupada = true;
+  button.disabled = true;
+  by('cv-refresh').disabled = true;
+  root.hidden = false;
+  root.textContent = 'Realizando teste simulado...';
+
+  try {
+   const res = await fetch(
+    SUPABASE_URL +
+    '/functions/v1/consulta-veicular-lote',
+    {
+     method: 'POST',
+     headers: {
+      apikey: SUPABASE_PUBLIC_KEY,
+      Authorization: 'Bearer ' + active.token,
+      'Content-Type': 'application/json'
+     },
+     body: JSON.stringify({
+      codigo: r.codigo,
+      simulacao: true
+     }),
+     cache: 'no-store'
+    }
+   );
+
+   const dados = await res.json();
+
+   if(session !== active) return;
+
+   if(res.ok &&
+      dados.sucesso === true &&
+      dados.simulacao === true &&
+      dados.valor_debitado === 0 &&
+      dados.custo_fornecedor === 0){
+    root.textContent =
+     r.nome +
+     ' — TESTE SIMULADO CONCLUÍDO. ' +
+     'Carteira: R$ 0,00. ' +
+     'Fornecedor: R$ 0,00.';
+   }else{
+    root.textContent =
+     'Não foi possível concluir o teste.';
+   }
+  }catch{
+   if(session === active)
+    root.textContent = 'Falha de comunicação.';
+  }finally{
+   if(session === active){
+    cvConsultaOcupada = false;
+    by('cv-refresh').disabled = false;
+    cvRenderServices();
+    root.scrollIntoView({
+     behavior: 'smooth',
+     block: 'center'
+    });
+   }
+  }
+ };
+
 }else if(cvLoteCodes.has(r.codigo)){
  const cents=Number(r.preco_centavos);
  const autorizado=r.habilitado===true&&!r.uf_documento&&Number.isSafeInteger(cents)&&cents>0;
