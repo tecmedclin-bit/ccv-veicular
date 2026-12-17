@@ -440,7 +440,7 @@ function cvBuildReportPdf(v,protocol,stamp,groups=cvReportGroups,reportName="Con
  for(const ch of String(t)){if(ch==='\n'){out.push(row);row='';continue;}if(row&&ctx.measureText(row+ch).width>max){out.push(row);row=ch;}else row+=ch;}if(row||!out.length)out.push(row);return out;}
  function plate(x,yy){const w=190,h=62,modern=cvMercosul(v.placa);const grad=ctx.createLinearGradient(x,yy,x,yy+h);grad.addColorStop(0,modern?'#ffffff':'#e7e9e9');grad.addColorStop(1,modern?'#e8edf0':'#b4b9bb');ctx.save();ctx.beginPath();ctx.roundRect(x,yy,w,h,5);ctx.clip();rect(x,yy,w,h,grad);if(modern){rect(x,yy,w,19,'#124b92');ctx.textAlign='center';txt('BRASIL',x+w/2,yy+13,10,true,'#ffffff');ctx.textAlign='left';rect(x+w-25,yy+5,16,10,'#13984e');ctx.fillStyle='#ffdf32';ctx.beginPath();ctx.moveTo(x+w-23,yy+10);ctx.lineTo(x+w-17,yy+6);ctx.lineTo(x+w-11,yy+10);ctx.lineTo(x+w-17,yy+14);ctx.closePath();ctx.fill();ctx.fillStyle='#17468e';ctx.beginPath();ctx.arc(x+w-17,yy+10,2.7,0,Math.PI*2);ctx.fill();txt('BR',x+5,yy+h-5,8,true);}ctx.textAlign='center';txt(cvPlateText(v.placa),x+w/2,yy+(modern?49:43),29,true,'#111820');ctx.textAlign='left';ctx.restore();ctx.strokeStyle='#85929a';ctx.beginPath();ctx.roundRect(x+.5,yy+.5,w-1,h-1,5);ctx.stroke();}
  function page(){canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;ctx=canvas.getContext('2d');ctx.scale(scale,scale);rect(0,0,W,H,'#ffffff');rect(34,32,5,56,'#3196a8');txt('CCV VEICULAR',49,56,23,true);txt('CENTRAL DE CONSULTAS VEICULARES',49,76,10,false,muted);plate(W-224,32);rect(34,106,W-68,1,line);txt(reportName.toUpperCase(),34,132,12,true,accent);const name=wrap([v.marca||v.fabricante,v.modelo,v.versao].filter(Boolean).join(' · '),W-68,19,true);name.forEach((r,i)=>txt(r,34,157+i*23,19,true));y=157+(name.length-1)*23+24;txt('Protocolo: '+protocol,34,y,11,false,muted);txt('Data/hora: '+cvDateOnly(stamp)+' às '+cvTimeOnly(stamp)+' (Brasília)',34,y+17,11,false,muted);y+=33;}
- function finish(){rect(34,H-58,W-68,1,line);txt('Relatório informativo. Não substitui documento oficial do veículo.',34,H-39,11,false,muted);txt('CCV VEICULAR  •  '+(pages.length+1),34,H-24,10,true,accent);const b64=canvas.toDataURL('image/jpeg',.94).split(',')[1];pages.push(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));}
+ function finish(){rect(34,H-58,W-68,1,line);txt(reportName==='Histórico de Leilão'?'Relatório informativo. Não substitui documento oficial. *** = dado não informado pela fonte.':'Relatório informativo. Não substitui documento oficial do veículo.',34,H-39,11,false,muted);txt('CCV VEICULAR  •  '+(pages.length+1),34,H-24,10,true,accent);const b64=canvas.toDataURL('image/jpeg',.94).split(',')[1];pages.push(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));}
  function heading(h){rect(34,y,W-68,26,accent);txt(h.toUpperCase(),44,y+17,11,true,'#ffffff');y+=26;}
  page();for(const [h,fields] of groups){if(y+85>H-75){finish();page();}heading(h);for(let i=0;i<fields.length;i+=2){const pair=fields.slice(i,i+2);const cw=(W-68)/2;const entries=pair.map(([k,label])=>({label,lines:wrap(cvReportValue(v,k),cw-22,14,true)}));const rh=Math.max(45,...entries.map(e=>29+17*e.lines.length));if(y+rh>H-75){finish();page();heading(h+' (continuação)');}for(let j=0;j<2;j++){const x=34+j*cw;rect(x,y,cw,rh,i%4===0?'#f5f8fa':'#ffffff',line);const e=entries[j];if(!e)continue;txt(e.label,x+10,y+15,10,false,muted);e.lines.forEach((l,n)=>txt(l,x+10,y+33+n*17,14,true));}y+=rh;}y+=12;}
  finish();
@@ -457,14 +457,27 @@ const cvLoteLabels={codigo_seguranca_crv:'Código de segurança do CRV',marca_mo
 function cvLoteLabel(k){return cvLoteLabels[k]||k.replaceAll('_',' ').replace(/^./,x=>x.toUpperCase());}
 const cvLoteFields=new Set(('codigo_seguranca_crv placa marca_modelo marca modelo cor combustivel ano_fabricacao ano_modelo tipo especie categoria municipio uf potencia cilindradas lotacao eixos pbt carga cmt carroceria atualizacao restricao_1 restricao_2 restricao_3 restricao_4 total_registros registros_exibidos lista_parcial total_restricoes ativas inativas nivel score leilao remarketing_seguradora uso_policial ex_frota_publica ex_locadora remarketing_banco restricao_seguro roubo_furto indenizacao_integral sinistro_recuperado recuperado_sinistro acidente acidente_detalhado atendimento_sinistro danos_avarias chassi_adulterado uso_em_crime taxi_pcd laudo_cautelar quilometragem grande_frotista frota_empresa_privada demanda_judicial salvados exposicao_sinistro fipe_valor fipe_mes renajud alienacao_fiduciaria gravame_registrado recall comunicacao_venda_ativa pendencia_crv vistoria_nao_conforme licenciamento_ano_atual total_multas total_gravames gravames_ativos gravames_baixados total_titulares total_proprietarios licenciamento_validade situacao chassi_remarcado restricoes_total restricoes_administrativas restricoes_renajud indicador_ipva_licenciamento indicador_multas data_pre_cadastro nome_proprietario cpf_proprietario').split(' '));
 const cvLoteItemFields=new Set('tipo data hora retirada situacao uf municipio motivo via descricao codigo orgao gravidade pontos valor_referencia exigivel artigo ano empresa tribunal lote'.split(' '));
-function cvLoteReportData(r,codigo=''){if(r?.formato!=='ccv_lote_v1'||!cvValidPlate(r.placa)||!r.campos||typeof r.campos!=='object'||Array.isArray(r.campos)||!Array.isArray(r.itens)||r.itens.length>200)throw Error('Relatório inválido');const v={placa:r.placa},groups=[];let n=0;function addGroup(label,o,allowed){if(!o||typeof o!=='object'||Array.isArray(o))throw Error('Item inválido');const fields=[];for(const [k,x] of Object.entries(o)){if(!allowed.has(k))continue;if(k==='nome_proprietario'&&x!=='********'||k==='cpf_proprietario'&&x!=='***.***.***-**')continue;if(typeof x!=='string'&&typeof x!=='number'&&typeof x!=='boolean')continue;const key='campo_'+(++n);v[key]=typeof x==='boolean'?(k==='lista_parcial'?(x?'Sim — cobertura não integral confirmada':'Não indicado'):x?'Sim':'Não informado como presente'):String(x);fields.push([key,codigo==='consulta_completa'&&k==='atualizacao'?'Data de cadastro':cvLoteLabel(k)]);}if(fields.length)groups.push([label,fields]);}
- const camposRelatorio=codigo==='consulta_completa'?{...r.campos}:r.campos;
+function cvLoteReportData(r,codigo=''){if(r?.formato!=='ccv_lote_v1'||!cvValidPlate(r.placa)||!r.campos||typeof r.campos!=='object'||Array.isArray(r.campos)||!Array.isArray(r.itens)||r.itens.length>200)throw Error('Relatório inválido');const v={placa:r.placa},groups=[];let n=0;const leilao=codigo==='historico_veicular_premium';const textoIndicador=x=>x?'Sim':(leilao?'Não consta na base consultada':'Não informado como presente');function addGroup(label,o,allowed){if(!o||typeof o!=='object'||Array.isArray(o))throw Error('Item inválido');const fields=[];for(const [k,x] of Object.entries(o)){if(!allowed.has(k))continue;if(k==='nome_proprietario'&&x!=='********'||k==='cpf_proprietario'&&x!=='***.***.***-**')continue;if(typeof x!=='string'&&typeof x!=='number'&&typeof x!=='boolean')continue;const key='campo_'+(++n);v[key]=typeof x==='boolean'?(k==='lista_parcial'?(x?'Sim — cobertura não integral confirmada':'Não indicado'):textoIndicador(x)):String(x);fields.push([key,codigo==='consulta_completa'&&k==='atualizacao'?'Data de cadastro':cvLoteLabel(k)]);}if(fields.length)groups.push([label,fields]);}
+ const camposRelatorio=codigo==='consulta_completa'||leilao?{...r.campos}:r.campos;
+ const detalheValido=x=>(typeof x==='number'&&Number.isFinite(x)||typeof x==='boolean'||typeof x==='string'&&x.trim()&&!/^(?:nada consta|não consta|nao consta|não informado|nao informado|n\/a|\*+|-)$/i.test(x.trim()));
+ const itemHistoricoValido=i=>i&&typeof i.tipo==='string'&&i.tipo.trim()&&Object.entries(i).some(([k,x])=>k!=='tipo'&&cvLoteItemFields.has(k)&&detalheValido(x));
+ if(leilao){
+  // Um indicador ausente não pode ser apresentado como negativo.
+  for(const k of ['leilao','salvados','indenizacao_integral','sinistro_recuperado','recuperado_sinistro','remarketing_seguradora','danos_avarias','acidente','atendimento_sinistro']){
+   if(typeof camposRelatorio[k]!=='boolean')camposRelatorio[k]='***';
+  }
+  // Se os próprios detalhes contradizem um indicador, informar a divergência
+  // em vez de afirmar ausência ou inventar confirmação.
+  for(const [k,tipo] of [['leilao','Leilão'],['indenizacao_integral','Indenização integral'],['salvados','Salvados'],['remarketing_seguradora','Remarketing de seguradora']]){
+   if(camposRelatorio[k]===false&&r.itens.some(i=>i?.tipo===tipo&&itemHistoricoValido(i)))camposRelatorio[k]='Divergência na fonte: há detalhes';
+  }
+ }
  if(codigo==='consulta_completa'){
   for(const campo of ['potencia','pbt','atualizacao']){
    if(camposRelatorio[campo]==null||String(camposRelatorio[campo]).trim()==='')camposRelatorio[campo]='***';
   }
  }
- addGroup('Informações da consulta',camposRelatorio,cvLoteFields);if(codigo==='consulta_completa'){
+ addGroup(leilao?'Indicadores da base consultada':'Informações da consulta',camposRelatorio,cvLoteFields);if(codigo==='consulta_completa'){
  const extras={
   'Identificação veicular':{placa_anterior:'Placa anterior',chassi:'Chassi',renavam:'RENAVAM',motor:'Número do motor'},
   'Características':{grupo:'Grupo',montagem:'Montagem',nacional:'Fabricação nacional'},
@@ -506,17 +519,27 @@ function cvLoteReportData(r,codigo=''){if(r?.formato!=='ccv_lote_v1'||!cvValidPl
    'Alteração cadastral':{codigo:'Informação',descricao:'Descrição'},
    'Flagrantes':{codigo:'Informação',descricao:'Quantidade'}
   };
+  const detalhesObrigatorios={'Leilão':[['ano','Ano'],['empresa','Leiloeiro'],['lote','Lote']],'Indenização integral':[['ano','Ano'],['empresa','Seguradora']]};
+  const gruposComDetalhe=new Set();
+  const adicionarCampo=(fields,label,x)=>{const key='campo_'+(++n);v[key]=detalheValido(x)?(typeof x==='boolean'?textoIndicador(x):String(x)):'***';fields.push([key,label]);};
   for(const i of r.itens){
-   if(!i||typeof i.tipo!=='string'||!i.tipo.trim())continue;
-   const fields=[];
+   // Ignora objetos vazios do histórico, inclusive os gravados em versões anteriores.
+   if(!itemHistoricoValido(i))continue;
+   const fields=[],padrao=detalhesObrigatorios[i.tipo]||[];
+   for(const [k,label] of padrao)adicionarCampo(fields,label,i[k]);
    for(const [k,x] of Object.entries(i)){
-    if(k==='tipo'||!cvLoteItemFields.has(k)||(typeof x!=='string'&&typeof x!=='number'&&typeof x!=='boolean')||String(x).trim()==='')continue;
-    const key='campo_'+(++n);
-    v[key]=typeof x==='boolean'?(x?'Sim':'Não informado como presente'):String(x);
-    fields.push([key,titulos[i.tipo]?.[k]||cvLoteLabel(k)]);
+    if(k==='tipo'||!cvLoteItemFields.has(k)||padrao.some(([campo])=>campo===k)||!detalheValido(x))continue;
+    adicionarCampo(fields,titulos[i.tipo]?.[k]||cvLoteLabel(k),x);
    }
-   // Corrige também a exibição de registros vazios já gravados no histórico.
-   if(fields.length)groups.push([i.tipo,fields]);
+   if(fields.length){groups.push([i.tipo,fields]);gruposComDetalhe.add(i.tipo);}
+  }
+  // Se o indicador é afirmativo, mas a fonte não forneceu detalhes, mantenha
+  // o indicador positivo e indique a ausência dos campos sem criar uma ocorrência fictícia.
+  for(const [k,tipo] of [['leilao','Leilão'],['indenizacao_integral','Indenização integral']]){
+   if(r.campos[k]!==true||gruposComDetalhe.has(tipo))continue;
+   const fields=[];
+   for(const [,label] of detalhesObrigatorios[tipo])adicionarCampo(fields,label,null);
+   groups.push([tipo+' - detalhes não fornecidos',fields]);
   }
  }else r.itens.forEach((i,n)=>addGroup('Registro '+(n+1),i,cvLoteItemFields));if(!groups.length)throw Error('Relatório vazio');return {v,groups};}
 // Limpa apenas a placa da consulta concluída, sem tocar nos outros quadros.
