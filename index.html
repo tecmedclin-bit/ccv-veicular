@@ -758,7 +758,8 @@ async function cvConsultarChassiReal(row,valor){
 }
 async function cvConsultarVeiculo(placa){
  const active=session;placa=cvNormalizePlate(placa);
- if(!active||!cvConsultaAutorizada||cvConsultaOcupada||cvLoading||cvPendenteServico('consulta_simples',active)||!cvValidPlate(placa)||cvConsultaPreco===null||cvSaldoCentavos===null||cvSaldoCentavos<cvConsultaPreco)return;
+ const cortesia=active?.perfil?.tipo_acesso==='despachante'&&cvRows.some(r=>r.codigo==='consulta_simples'&&r.tipo_acesso===active.perfil.tipo_acesso&&r.habilitado===true&&r.cortesia_interna===true);
+ if(!active||!cvConsultaAutorizada||cvConsultaOcupada||cvLoading||cvPendenteServico('consulta_simples',active)||!cvValidPlate(placa)||cvConsultaPreco===null||(!cortesia&&(cvSaldoCentavos===null||cvSaldoCentavos<cvConsultaPreco)))return;
  if(!globalThis.crypto?.randomUUID){cvMostrarErroConsulta('Utilize um navegador atualizado e uma conexão HTTPS.');return;}
  const chave=crypto.randomUUID();const pendingKey=cvChavePendente(active,'consulta_simples');
  // Guardar apenas a chave opaca enquanto a confirmação está pendente, nunca os dados do veículo.
