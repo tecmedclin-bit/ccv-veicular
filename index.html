@@ -423,7 +423,21 @@ function cvBuildReportPdf(v,protocol,stamp,groups=cvReportGroups,reportName="Con
  const ink='#182b39',muted='#51636e',line='#d5dfe4',accent='#203a4b';
  function txt(t,x,yy,size=13,bold=false,color=ink){ctx.fillStyle=color;ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';ctx.textBaseline='alphabetic';ctx.fillText(String(t),x,yy);}
  function rect(x,yy,w,h,fill,stroke){if(fill){ctx.fillStyle=fill;ctx.fillRect(x,yy,w,h);}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.strokeRect(x+.5,yy+.5,w-1,h-1);}}
- function wrap(t,max,size=13,bold=false){ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';const out=[];let row='';for(const ch of String(t)){if(ch==='\n'){out.push(row);row='';continue;}if(row&&ctx.measureText(row+ch).width>max){out.push(row);row=ch;}else row+=ch;}if(row||!out.length)out.push(row);return out;}
+ function wrap(t,max,size=13,bold=false){ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';const out=[];let row='';
+ if(reportName==='Histórico de Leilão'){
+  for(const paragraph of String(t).split('\n')){
+   row='';
+   for(const word of paragraph.split(/\s+/).filter(Boolean)){
+    const next=row?row+' '+word:word;
+    if(ctx.measureText(next).width<=max){row=next;continue;}
+    if(row){out.push(row);row='';}
+    for(const ch of word){if(row&&ctx.measureText(row+ch).width>max){out.push(row);row=ch;}else row+=ch;}
+   }
+   out.push(row);
+  }
+  return out;
+ }
+ for(const ch of String(t)){if(ch==='\n'){out.push(row);row='';continue;}if(row&&ctx.measureText(row+ch).width>max){out.push(row);row=ch;}else row+=ch;}if(row||!out.length)out.push(row);return out;}
  function plate(x,yy){const w=190,h=62,modern=cvMercosul(v.placa);const grad=ctx.createLinearGradient(x,yy,x,yy+h);grad.addColorStop(0,modern?'#ffffff':'#e7e9e9');grad.addColorStop(1,modern?'#e8edf0':'#b4b9bb');ctx.save();ctx.beginPath();ctx.roundRect(x,yy,w,h,5);ctx.clip();rect(x,yy,w,h,grad);if(modern){rect(x,yy,w,19,'#124b92');ctx.textAlign='center';txt('BRASIL',x+w/2,yy+13,10,true,'#ffffff');ctx.textAlign='left';rect(x+w-25,yy+5,16,10,'#13984e');ctx.fillStyle='#ffdf32';ctx.beginPath();ctx.moveTo(x+w-23,yy+10);ctx.lineTo(x+w-17,yy+6);ctx.lineTo(x+w-11,yy+10);ctx.lineTo(x+w-17,yy+14);ctx.closePath();ctx.fill();ctx.fillStyle='#17468e';ctx.beginPath();ctx.arc(x+w-17,yy+10,2.7,0,Math.PI*2);ctx.fill();txt('BR',x+5,yy+h-5,8,true);}ctx.textAlign='center';txt(cvPlateText(v.placa),x+w/2,yy+(modern?49:43),29,true,'#111820');ctx.textAlign='left';ctx.restore();ctx.strokeStyle='#85929a';ctx.beginPath();ctx.roundRect(x+.5,yy+.5,w-1,h-1,5);ctx.stroke();}
  function page(){canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;ctx=canvas.getContext('2d');ctx.scale(scale,scale);rect(0,0,W,H,'#ffffff');rect(34,32,5,56,'#3196a8');txt('CCV VEICULAR',49,56,23,true);txt('CENTRAL DE CONSULTAS VEICULARES',49,76,10,false,muted);plate(W-224,32);rect(34,106,W-68,1,line);txt(reportName.toUpperCase(),34,132,12,true,accent);const name=wrap([v.marca||v.fabricante,v.modelo,v.versao].filter(Boolean).join(' · '),W-68,19,true);name.forEach((r,i)=>txt(r,34,157+i*23,19,true));y=157+(name.length-1)*23+24;txt('Protocolo: '+protocol,34,y,11,false,muted);txt('Data/hora: '+cvDateOnly(stamp)+' às '+cvTimeOnly(stamp)+' (Brasília)',34,y+17,11,false,muted);y+=33;}
  function finish(){rect(34,H-58,W-68,1,line);txt('Relatório informativo. Não substitui documento oficial do veículo.',34,H-39,11,false,muted);txt('CCV VEICULAR  •  '+(pages.length+1),34,H-24,10,true,accent);const b64=canvas.toDataURL('image/jpeg',.94).split(',')[1];pages.push(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));}
@@ -475,8 +489,47 @@ function cvLoteReportData(r,codigo=''){if(r?.formato!=='ccv_lote_v1'||!cvValidPl
  const permitidos=new Set(['Identificação veicular','Documentação','Situação cadastral','Registro de venda','Atualização documental']);
  const rotulos=new Set(['RENAVAM','Chassi','Motor','Número do CRV','Via','CRV-e','CRLV-e','Procedência','Pendência de emplacamento','Detentor','Comunicação ativa','Data de registro','Intenção de venda (código)','Intenção de venda','UF','Data','Hora']);
  for(const i of r.itens){if(!i||!permitidos.has(i.tipo)||typeof i.descricao!=='string'||i.descricao.length>180)continue;const fields=[];for(const parte of i.descricao.split(' | ')){const idx=parte.indexOf(': ');if(idx<1)continue;const rotulo=parte.slice(0,idx),valor=parte.slice(idx+2);if(!rotulos.has(rotulo)||!valor)continue;const key='campo_'+(++n);v[key]=valor;fields.push([key,rotulo]);}if(fields.length)groups.push([i.tipo,fields]);}
+ }else if(codigo==='historico_veicular_premium'){
+  const titulos={
+   'Leilão':{empresa:'Leiloeiro'},
+   'Indenização integral':{empresa:'Seguradora'},
+   'Remarketing de seguradora':{empresa:'Seguradora'},
+   'Referência FIPE':{codigo:'Código FIPE',data:'Data da consulta FIPE'},
+   'Grande frotista':{motivo:'Canal de negociação',descricao:'Quantidade de veículos',data:'Data da compra'},
+   'Quilometragem':{data:'Referência',descricao:'Quilometragem'},
+   'Atendimento de sinistro':{municipio:'Local',situacao:'Classificação'},
+   'Acidente detalhado':{municipio:'Local',situacao:'Tipo de sinistro'},
+   'Roubo ou furto':{municipio:'Local'},
+   'Registro judicial':{municipio:'Comarca'},
+   'Registro judicial detalhado':{municipio:'Comarca'},
+   'Circulação':{codigo:'Informação',descricao:'Descrição'},
+   'Alteração cadastral':{codigo:'Informação',descricao:'Descrição'},
+   'Flagrantes':{codigo:'Informação',descricao:'Quantidade'}
+  };
+  for(const i of r.itens){
+   if(!i||typeof i.tipo!=='string'||!i.tipo.trim())continue;
+   const fields=[];
+   for(const [k,x] of Object.entries(i)){
+    if(k==='tipo'||!cvLoteItemFields.has(k)||(typeof x!=='string'&&typeof x!=='number'&&typeof x!=='boolean')||String(x).trim()==='')continue;
+    const key='campo_'+(++n);
+    v[key]=typeof x==='boolean'?(x?'Sim':'Não informado como presente'):String(x);
+    fields.push([key,titulos[i.tipo]?.[k]||cvLoteLabel(k)]);
+   }
+   // Corrige também a exibição de registros vazios já gravados no histórico.
+   if(fields.length)groups.push([i.tipo,fields]);
+  }
  }else r.itens.forEach((i,n)=>addGroup('Registro '+(n+1),i,cvLoteItemFields));if(!groups.length)throw Error('Relatório vazio');return {v,groups};}
-async function cvConsultarLote(row,placa){const active=session;placa=cvNormalizePlate(placa);const preco=Number(row.preco_centavos);if(!active||!cvLoteCodes.has(row.codigo)||row.habilitado!==true||row.tipo_acesso!==active.perfil.tipo_acesso||!cvValidPlate(placa)||cvConsultaOcupada||cvLoading||cvPendenteServico(row.codigo,active)||!Number.isSafeInteger(preco)||preco<=0||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;if(!globalThis.crypto?.randomUUID){cvMostrarErroConsulta('Utilize HTTPS e um navegador atualizado.');return;}const chave=crypto.randomUUID(),pendingKey=cvChavePendente(active,row.codigo);try{if(localStorage.getItem(pendingKey)){cvPendenciasServico.add(row.codigo);cvAtualizarBotoesConsulta();cvMostrarErroConsulta('Consulta indisponível no momento. Aguarde a confirmação do saldo.');return;}localStorage.setItem(pendingKey,chave);}catch{cvMostrarErroConsulta('Não foi possível proteger a solicitação contra repetição.');return;}const clear=()=>{try{if(localStorage.getItem(pendingKey)===chave)localStorage.removeItem(pendingKey);}catch{}};const root=by('cv-query-result');cvClearReport();cvRequest++;cvConsultaCodigoAtivo=row.codigo;cvConsultaOcupada=true;by('cv-refresh').disabled=true;cvAtualizarBotoesConsulta();root.hidden=true;let httpConsulta=0;try{const res=await fetch(SUPABASE_URL+'/functions/v1/'+(row.codigo==='base_estadual'?'consulta-base-estadual':row.codigo==='renavam_placa_completo'?'consulta-veicular-ampliada':'consulta-veicular-lote'),{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({codigo:row.codigo,placa,preco_centavos:preco,confirmar:true,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(row.codigo==='renavam_placa_completo'?85000:45000)});httpConsulta=res.status;const r=await res.json().catch(()=>null);if(res.ok&&r?.sucesso===true&&r.resultado?.placa===placa&&typeof r.protocolo==='string'){cvLoteReportData(r.resultado,row.codigo);clear();if(session===active)cvRenderLoteReport(root,r.resultado,r.protocolo,new Date(),active,row.nome,true,row.codigo);}else if([400,401,403,409,503].includes(res.status)&&['Solicitacao invalida','Sessao invalida','Servico indisponivel','Saldo insuficiente','Autorizacao documental pendente','Preco alterado'].includes(r?.mensagem)){clear();if(session===active)cvFalhaConsulta(root,cvMensagemErroConsulta(r.mensagem));}else if(res.status===502&&r?.mensagem==='Consulta estornada; custo externo em conferencia'){clear();if(session===active)cvFalhaConsulta(root,'Consulta indisponível no momento.\nSaldo estornado.');}else throw Error('Consulta não confirmada');}catch{if(session===active){cvPendenciasServico.add(row.codigo);cvFalhaConsulta(root,cvErroAConfirmar(httpConsulta,chave));}}finally{if(session===active){try{await cvLoadBalance(active,()=>session===active);}finally{if(session===active){cvConsultaOcupada=false;cvConsultaCodigoAtivo='';by('cv-refresh').disabled=false;cvAtualizarBotoesConsulta();}}}}}
+// Limpa apenas a placa da consulta concluída, sem tocar nos outros quadros.
+function cvLimparPlacaConsultada(codigo,placa){
+ const normal=cvNormalizePlate(placa);
+ if(!cvValidPlate(normal))return;
+ if(codigo==='consulta_simples'&&cvNormalizePlate(cvPlacaDigitada)===normal)cvPlacaDigitada='';
+ const card=Array.from(by('cv-services').querySelectorAll('[data-service-code]')).find(el=>el.dataset.serviceCode===codigo);
+ const input=card?.querySelector('input.ccv-query-input');
+ if(!input||(codigo==='atpv'&&input.dataset.atpvModo!=='placa'))return;
+ if(cvNormalizePlate(input.value)===normal)input.value='';
+}
+async function cvConsultarLote(row,placa){const active=session;placa=cvNormalizePlate(placa);const preco=Number(row.preco_centavos);if(!active||!cvLoteCodes.has(row.codigo)||row.habilitado!==true||row.tipo_acesso!==active.perfil.tipo_acesso||!cvValidPlate(placa)||cvConsultaOcupada||cvLoading||cvPendenteServico(row.codigo,active)||!Number.isSafeInteger(preco)||preco<=0||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;if(!globalThis.crypto?.randomUUID){cvMostrarErroConsulta('Utilize HTTPS e um navegador atualizado.');return;}const chave=crypto.randomUUID(),pendingKey=cvChavePendente(active,row.codigo);try{if(localStorage.getItem(pendingKey)){cvPendenciasServico.add(row.codigo);cvAtualizarBotoesConsulta();cvMostrarErroConsulta('Consulta indisponível no momento. Aguarde a confirmação do saldo.');return;}localStorage.setItem(pendingKey,chave);}catch{cvMostrarErroConsulta('Não foi possível proteger a solicitação contra repetição.');return;}const clear=()=>{try{if(localStorage.getItem(pendingKey)===chave)localStorage.removeItem(pendingKey);}catch{}};const root=by('cv-query-result');cvClearReport();cvRequest++;cvConsultaCodigoAtivo=row.codigo;cvConsultaOcupada=true;by('cv-refresh').disabled=true;cvAtualizarBotoesConsulta();root.hidden=true;let httpConsulta=0;try{const res=await fetch(SUPABASE_URL+'/functions/v1/'+(row.codigo==='base_estadual'?'consulta-base-estadual':row.codigo==='renavam_placa_completo'?'consulta-veicular-ampliada':'consulta-veicular-lote'),{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({codigo:row.codigo,placa,preco_centavos:preco,confirmar:true,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(row.codigo==='renavam_placa_completo'?85000:45000)});httpConsulta=res.status;const r=await res.json().catch(()=>null);if(res.ok&&r?.sucesso===true&&r.resultado?.placa===placa&&typeof r.protocolo==='string'){cvLoteReportData(r.resultado,row.codigo);clear();if(session===active){cvLimparPlacaConsultada(row.codigo,placa);cvRenderLoteReport(root,r.resultado,r.protocolo,new Date(),active,row.nome,true,row.codigo);}}else if([400,401,403,409,503].includes(res.status)&&['Solicitacao invalida','Sessao invalida','Servico indisponivel','Saldo insuficiente','Autorizacao documental pendente','Preco alterado'].includes(r?.mensagem)){clear();if(session===active)cvFalhaConsulta(root,cvMensagemErroConsulta(r.mensagem));}else if(res.status===502&&r?.mensagem==='Consulta estornada; custo externo em conferencia'){clear();if(session===active)cvFalhaConsulta(root,'Consulta indisponível no momento.\nSaldo estornado.');}else throw Error('Consulta não confirmada');}catch{if(session===active){cvPendenciasServico.add(row.codigo);cvFalhaConsulta(root,cvErroAConfirmar(httpConsulta,chave));}}finally{if(session===active){try{await cvLoadBalance(active,()=>session===active);}finally{if(session===active){cvConsultaOcupada=false;cvConsultaCodigoAtivo='';by('cv-refresh').disabled=false;cvAtualizarBotoesConsulta();}}}}}
 function cvRenderLoteReport(root,r,protocol,stamp,active,name,abrirAutomaticamente=true,codigo=''){
  const {v,groups}=cvLoteReportData(r,codigo);let doc=null;
  const summary=cvEl('div','ccv-pdf-result');const valid=()=>session===active&&root.isConnected&&!root.hidden&&!by('client-view').hidden&&root.contains(summary);
@@ -519,7 +572,7 @@ async function cvConsultarCrlvRJ(row,placa){
   httpConsulta=res.status;const r=await res.json().catch(()=>null);
   if(res.ok&&r?.sucesso===true&&r.resultado?.placa===placa&&typeof r.protocolo==='string'){
    const doc=cvCrlvOriginalDoc(r.resultado,placa);
-   clear();if(session===active)cvRenderCrlvOriginal(root,doc,active,r.protocolo);
+   clear();if(session===active){cvLimparPlacaConsultada(row.codigo,placa);cvRenderCrlvOriginal(root,doc,active,r.protocolo);}
   }else if([400,401,403,409,503].includes(res.status)&&['Solicitacao invalida','Sessao invalida','Servico indisponivel','Saldo insuficiente','Autorizacao documental pendente','Preco alterado','Profissional nao verificado'].includes(r?.mensagem)){
    clear();if(session===active){cvFalhaConsulta(root,cvMensagemErroConsulta(r.mensagem));}
   }else if(res.status===502&&r?.mensagem==='Consulta estornada; custo externo em conferencia'){
@@ -545,7 +598,7 @@ async function cvConsultarCodigoCrvPortal(row,placa){
   if(res.ok&&r?.sucesso===true&&r.resultado?.placa===placa&&typeof r.protocolo==='string'){
    const original=cvCrlvOriginalDoc(r.resultado,placa);
    const doc={...original,filename:'Codigo-Seguranca-CRV-'+placa+'.pdf',title:'Código de Segurança do CRV — '+cvPlateText(placa)};
-   clear();if(session===active)cvRenderCrlvOriginal(root,doc,active,r.protocolo);
+   clear();if(session===active){cvLimparPlacaConsultada(row.codigo,placa);cvRenderCrlvOriginal(root,doc,active,r.protocolo);}
   }else if([400,401,403,409,503].includes(res.status)&&['Solicitacao invalida','Sessao invalida','Servico indisponivel','Saldo insuficiente','Autorizacao documental pendente','Preco alterado','Profissional nao verificado'].includes(r?.mensagem)){
    clear();if(session===active){cvFalhaConsulta(root,cvMensagemErroConsulta(r.mensagem));}
   }else if(res.status===502&&r?.mensagem==='Consulta estornada; custo externo em conferencia'){
@@ -579,7 +632,7 @@ async function cvConsultarAtpvPortal(row,valor,modo){
   httpConsulta=res.status;const r=await res.json().catch(()=>null);
   if(res.ok&&r?.sucesso===true&&r.resultado&&typeof r.protocolo==='string'){
    const doc=cvAtpvOriginalDoc(r.resultado,ident);
-   clear();if(session===active)cvRenderCrlvOriginal(root,doc,active,r.protocolo);
+   clear();if(session===active){if(ident.placa)cvLimparPlacaConsultada(row.codigo,ident.placa);cvRenderCrlvOriginal(root,doc,active,r.protocolo);}
   }else if([400,401,403,409,503].includes(res.status)&&['Solicitacao invalida','Sessao invalida','Servico indisponivel','Saldo insuficiente','Autorizacao documental pendente','Preco alterado','Profissional nao verificado'].includes(r?.mensagem)){
    clear();if(session===active){cvFalhaConsulta(root,cvMensagemErroConsulta(r.mensagem));}
   }else if(res.status===502&&r?.mensagem==='Consulta estornada; custo externo em conferencia'){
@@ -862,7 +915,7 @@ async function cvConsultarVeiculo(placa){
   const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-veicular-comercial',{method:'POST',headers:{'apikey':SUPABASE_PUBLIC_KEY,'Authorization':'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({placa,confirmar:true,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(45000)});
   httpConsulta=res.status;const r=await res.json().catch(()=>null);
   if(res.ok&&r?.sucesso===true&&r.veiculo?.placa===placa&&typeof r.protocolo==='string'){
-   clearPending();if(session!==active)return;cvPlacaDigitada='';const campoSimples=by('cv-services').querySelector('[data-service-code="consulta_simples"] .ccv-plate-input');if(campoSimples)campoSimples.value='';cvRenderReport(root,r.veiculo,r.protocolo,new Date(),active);
+   clearPending();if(session!==active)return;cvLimparPlacaConsultada('consulta_simples',placa);cvRenderReport(root,r.veiculo,r.protocolo,new Date(),active);
   }else if([400,401,403,409,503].includes(res.status)&&['Solicitacao invalida','Sessao invalida','Acesso negado','Cliente nao autorizado.','Saldo insuficiente. Realize uma recarga.','Servico temporariamente indisponivel.','Servico indisponivel'].includes(r?.mensagem)){
    clearPending();if(session!==active)return;cvFalhaConsulta(root,cvMensagemErroConsulta(r.mensagem,'Consulta não autorizada. Confira seu acesso.'));
   }else if(res.status===502&&r?.mensagem==='Consulta estornada; custo externo em conferencia'){
