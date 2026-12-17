@@ -305,6 +305,25 @@ let cvConsultaAutorizada=false,cvConsultaOcupada=false,cvConsultaCodigoAtivo='',
 const cvAtualizadoresBotoesConsulta=new Map();
 const cvPendenciasServico=new Set();
 const cvChavePendente=(active,codigo)=>'ccv_consulta_pendente_'+active.perfil.id+'_'+codigo;
+const cvBoaVistaInicioKey=active=>'ccv_boavista_inicio_'+active.perfil.id;
+async function cvReconciliarBoaVista(active,chave){
+ if(!active||!cvUuidPendente(chave))return null;
+ try{
+  const estado=await request('/rest/v1/rpc/ccv_reconciliar_boavista_cpf','POST',{p_chave_requisicao:chave},active.token);
+  return typeof estado==='string'?estado:null;
+ }catch{return null;}
+}
+function cvLimparBoaVistaPendente(active,chave){
+ if(session!==active)return false;
+ try{
+  const k=cvChavePendente(active,'score_credito');
+  if(localStorage.getItem(k)!==chave)return false;
+  localStorage.removeItem(k);
+  localStorage.removeItem(cvBoaVistaInicioKey(active));
+  cvPendenciasServico.delete('score_credito');
+  return true;
+ }catch{return false;}
+}
 let cvConciliacaoSessao=null;
 const cvUuidPendente=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const cvCodigoPendente=v=>typeof v==='string'&&/^[a-z0-9_]{1,90}$/.test(v);
@@ -351,7 +370,17 @@ async function cvConciliarPendencias(){
    for(const e of lote){
     if(!atual()||localStorage.getItem(e.key)!==e.chave)continue;
     const r=porChave.get(e.chave.toLowerCase());
-    // Se não há confirmação no banco ou a chave pertence a outro serviço, preservar a pendência.
+    // Para Boa Vista, a RPC invalida atomicamente a chave que não iniciou.
+    // Respeita uma consulta que acabou de começar em outra aba.
+    if(!r&&e.codigo==='score_credito'){
+     const inicio=Number(localStorage.getItem(cvBoaVistaInicioKey(active))||0);
+     if(inicio>0&&Date.now()-inicio<60000)continue;
+     const estado=await cvReconciliarBoaVista(active,e.chave);
+     if(!atual()||localStorage.getItem(e.key)!==e.chave)continue;
+     if(['nao_iniciada','concluida','estornada'].includes(estado)&&cvLimparBoaVistaPendente(active,e.chave))mudou=true;
+     continue;
+    }
+    // As demais consultas conservam a conciliação anterior.
     if(!r||(e.codigo!==null&&e.codigo!==r.codigo))continue;
     if(r.status==='concluida'||r.status==='estornada'){
      localStorage.removeItem(e.key);
@@ -930,9 +959,10 @@ async function cvConsultarBoaVista(row,cpfRaw){
  const chave=crypto.randomUUID(),pendingKey=cvChavePendente(active,codigo);
  try{
   if(localStorage.getItem(pendingKey)){cvPendenciasServico.add(codigo);cvAtualizarBotoesConsulta();cvMostrarErroConsulta('Consulta indisponível no momento. Aguarde a confirmação do saldo.');return;}
+  localStorage.setItem(cvBoaVistaInicioKey(active),String(Date.now()));
   localStorage.setItem(pendingKey,chave);
  }catch{cvMostrarErroConsulta('Não foi possível iniciar a consulta com segurança.');return;}
- const clear=()=>{try{if(localStorage.getItem(pendingKey)===chave)localStorage.removeItem(pendingKey);cvPendenciasServico.delete(codigo);}catch{}};
+ const clear=()=>cvLimparBoaVistaPendente(active,chave);
  cvClearReport();cvRequest++;cvConsultaOcupada=true;cvConsultaCodigoAtivo=codigo;by('cv-refresh').disabled=true;cvAtualizarBotoesConsulta();root.hidden=true;
  let httpConsulta=0;
  try{
@@ -958,7 +988,21 @@ async function cvConsultarBoaVista(row,cpfRaw){
    clear();if(session===active)cvFalhaConsulta(root,r.mensagem);
   }else throw Error('Consulta não confirmada');
  }catch{
-  if(session===active){cvPendenciasServico.add(codigo);cvFalhaConsulta(root,cvErroAConfirmar(httpConsulta,chave));}
+  if(session===active){
+   // Esta checagem não chama o fornecedor. Ausência de registro só libera
+   // o botão depois que o banco invalida a chave, evitando uma cobrança tardia.
+   const estado=await cvReconciliarBoaVista(active,chave);
+   if(session===active){
+    if(['nao_iniciada','estornada','concluida'].includes(estado)){
+     clear();
+     const mensagem=estado==='estornada'?'Consulta indisponível no momento.\nSaldo estornado.':estado==='concluida'?'Consulta concluída. Abra o PDF no Histórico de consultas.':'Consulta indisponível no momento. Nenhum saldo debitado.';
+     cvFalhaConsulta(root,mensagem);
+    }else{
+     cvPendenciasServico.add(codigo);
+     cvFalhaConsulta(root,cvErroAConfirmar(httpConsulta,chave));
+    }
+   }
+  }
  }finally{
   if(session===active){try{await cvLoadBalance(active,()=>session===active);}finally{if(session===active){cvConsultaOcupada=false;cvConsultaCodigoAtivo='';by('cv-refresh').disabled=false;cvAtualizarBotoesConsulta();void cvConciliarPendencias();}}}
  }
