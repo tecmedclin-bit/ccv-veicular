@@ -380,7 +380,7 @@ async function cvConsultarCrlvRJ(row,placa){
  const active=session,preco=Number(row.preco_centavos);placa=cvNormalizePlate(placa);
  if(!active||active.perfil.tipo_acesso!=='despachante'||active.perfil.status!=='ativo'||active.perfil.administrador||active.perfil.modo_demo||active.cadastro?.matricula_validada!==true||row.codigo!=='crlv'||row.habilitado!==true||row.tipo_acesso!=='despachante'||(row.uf_documento&&row.uf_documento!=='RJ')||!cvValidPlate(placa)||cvConsultaOcupada||cvLoading||cvConsultaIncerta||!Number.isSafeInteger(preco)||preco<=0||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
  if(!globalThis.crypto?.randomUUID){alert('Utilize HTTPS e um navegador atualizado.');return;}
- if(!confirm('Confirmar CRLV RJ, por '+new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(preco/100)+'? Esta emissão exige autorização documental válida.'))return;
+ 
  const chave=crypto.randomUUID(),pendingKey='ccv_consulta_pendente_'+active.perfil.id;
  try{if(localStorage.getItem(pendingKey)){cvConsultaIncerta=true;cvRenderServices();alert('Consulta anterior pendente de conferência.');return;}localStorage.setItem(pendingKey,chave);}catch{alert('Não foi possível proteger a solicitação contra repetição.');return;}
  const clear=()=>{try{if(localStorage.getItem(pendingKey)===chave)localStorage.removeItem(pendingKey);}catch{}};
