@@ -514,10 +514,14 @@ async function cvBuildCnhFotoPdf(cpf,dados,fotoRaw,protocol,stamp){
  txt('Protocolo: '+protocol,34,180,11,false,muted);
  txt('Data/hora: '+cvDateOnly(stamp)+' às '+cvTimeOnly(stamp)+' (Brasília)',34,197,11,false,muted);
 
- const imgSrc=fotoRaw.startsWith('data:')?fotoRaw:'data:image/jpeg;base64,'+fotoRaw;
+ if(typeof fotoRaw!=='string'||fotoRaw.length>4194450||!/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(fotoRaw))throw Error('Foto inválida');
+ const imgSrc=fotoRaw;
  const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=imgSrc;});
  rect(W-194,120,160,195,'#f5f8fa',line);
- ctx.drawImage(img,W-190,124,152,187);
+ const fator=Math.min(152/img.naturalWidth,187/img.naturalHeight);
+ if(!Number.isFinite(fator)||fator<=0||img.naturalWidth>2048||img.naturalHeight>2048)throw Error('Foto inválida');
+ const fw=img.naturalWidth*fator,fh=img.naturalHeight*fator;
+ ctx.drawImage(img,W-190+(152-fw)/2,124+(187-fh)/2,fw,fh);
 
  let y=335;
  rect(34,y,W-68,26,accent);
@@ -528,9 +532,8 @@ async function cvBuildCnhFotoPdf(cpf,dados,fotoRaw,protocol,stamp){
   ['Número de Registro',dados.registro||dados.numero_registro||dados.n_registro],
   ['Categoria',dados.categoria||dados.categoria_cnh],
   ['Validade',dados.validade||dados.data_validade],
-  ['Data de Nascimento',dados.data_nascimento||dados.nascimento],
-  ['1ª Habilitação',dados.primeira_habilitacao||dados.data_primeira_habilitacao],
-  ['Situação',dados.situacao||dados.status_cnh||'Ativa'],
+  ['Emissão',dados.data_emissao],
+  ['Situação',dados.situacao||dados.status_cnh],
   ['UF Emissão',dados.uf||dados.uf_emissao]
  ];
  for(let i=0;i<campos.length;i+=2){
@@ -562,54 +565,48 @@ async function cvBuildCnhFotoPdf(cpf,dados,fotoRaw,protocol,stamp){
  const xref=pos;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
  for(let i=1;i<offsets.length;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
  add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
- return {blob:new Blob(chunks,{type:'application/pdf'}),pages,filename:'CCV-CNH-Foto-'+cpf+'.pdf',title:'CNH com Foto — '+cpf};
+ return {blob:new Blob(chunks,{type:'application/pdf'}),pages,filename:'CCV-CNH-Foto.pdf',title:'CNH com Foto'};
 }
 
 async function cvConsultarCnhFoto(row,cpfRaw){
- const active=session,cpf=cpfRaw.replace(/\D/g,''),preco=Number(row.preco_centavos);
+ const active=session,cpf=String(cpfRaw||'').replace(/\D/g,''),preco=Number(row.preco_centavos),codigo='cnh_foto';
  const root=by('cv-query-result');
- if(!active||active.perfil.tipo_acesso!=='despachante'||row.habilitado!==true||cvConsultaOcupada||cvLoading||cvConsultaIncerta||!Number.isSafeInteger(preco)||preco<=0||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
- if(!globalThis.crypto?.randomUUID){cvClearReport();root.hidden=false;root.textContent='Utilize HTTPS e um navegador atualizado.';return;}
- const chave=crypto.randomUUID(),pendingKey='ccv_consulta_pendente_'+active.perfil.id;
+ if(!active||active.perfil.tipo_acesso!=='despachante'||active.perfil.status!=='ativo'||active.perfil.administrador||active.perfil.modo_demo||active.cadastro?.matricula_validada!==true||row.codigo!==codigo||row.habilitado!==true||!regCPF(cpf)||cvConsultaOcupada||cvLoading||cvPendenteServico(codigo,active)||!Number.isSafeInteger(preco)||preco<=0||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
+ if(!globalThis.crypto?.randomUUID){cvMostrarErroConsulta('Utilize HTTPS e um navegador atualizado.');return;}
+ const chave=crypto.randomUUID(),pendingKey=cvChavePendente(active,codigo);
  try{
-  if(localStorage.getItem(pendingKey)){cvConsultaIncerta=true;cvRenderServices();cvClearReport();root.hidden=false;root.textContent='Existe uma consulta anterior em processamento. Aguarde antes de repetir.';return;}
+  if(localStorage.getItem(pendingKey)){cvPendenciasServico.add(codigo);cvAtualizarBotoesConsulta();cvMostrarErroConsulta('Consulta indisponível no momento. Aguarde a confirmação do saldo.');return;}
   localStorage.setItem(pendingKey,chave);
- }catch{cvClearReport();root.hidden=false;root.textContent='Não foi possível iniciar a consulta com segurança.';return;}
+ }catch{cvMostrarErroConsulta('Não foi possível iniciar a consulta com segurança.');return;}
  const clear=()=>{try{if(localStorage.getItem(pendingKey)===chave)localStorage.removeItem(pendingKey);}catch{}};
- cvClearReport();cvRequest++;cvConsultaOcupada=true;cvConsultaCodigoAtivo='cnh_foto';by('cv-refresh').disabled=true;cvRenderServices();
- root.hidden=false;root.textContent='Consultando CNH com foto…';
+ cvClearReport();cvRequest++;cvConsultaOcupada=true;cvConsultaCodigoAtivo=codigo;by('cv-refresh').disabled=true;cvAtualizarBotoesConsulta();root.hidden=true;
+ let httpConsulta=0;
  try{
-  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-cnh-foto',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({codigo:'cnh_foto',cpf,preco_centavos:preco,confirmar:true,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(45000)});
+  // O servidor exige autorização individual verificada; nunca a cria usando o CPF.
+  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-cnh-foto',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({codigo,cpf,preco_centavos:preco,confirmar:true,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(55000)});
+  httpConsulta=res.status;
   const r=await res.json().catch(()=>null);
-  clear();
-  if(session!==active)return;
-  if(res.ok&&r?.sucesso===true){
-   if(r.estado==='SEM_CNH'){
-    root.textContent=r.mensagem||'CPF não possui CNH.';
-   }else if(r.estado==='ENCONTRADA'&&r.resultado?.foto_base64){
-    const doc=await cvBuildCnhFotoPdf(cpf,r.resultado.dados||{},r.resultado.foto_base64,r.protocolo,new Date());
-    const summary=cvEl('div','ccv-pdf-result');
-    const valid=()=>session===active&&root.isConnected&&!root.hidden&&!by('client-view').hidden&&root.contains(summary);
-    const info=cvEl('div');info.append(cvEl('h3','',doc.title),cvEl('p','','Consulta concluída. Documento disponível para visualização e download.'));
-    const buttons=cvEl('div','ccv-pdf-buttons');
-    buttons.append(cvPdfButton('Ver PDF','view',true,()=>cvOpenPdfViewer(doc,valid)),cvPdfButton('Baixar PDF','pdf',false,()=>cvSavePdf(doc)));
-    summary.append(info,buttons);root.replaceChildren(summary);root.classList.add('ccv-query-result','ccv-report-ready');
-    cvOpenPdfViewer(doc,valid);
-   }else{
-    root.textContent='Serviço indisponível no momento. O valor da consulta foi estornado para o seu saldo.';
-   }
-  }else{
-   root.textContent=r?.mensagem||'Serviço indisponível no momento. O valor da consulta foi estornado para o seu saldo.';
-  }
- }catch{
-  clear();
-  if(session===active)root.textContent='Serviço indisponível no momento. Caso tenha havido reserva, o valor será estornado.';
- }finally{
-  if(session===active){
-   await cvLoadBalance(active,()=>session===active);
-   if(session===active){cvConsultaOcupada=false;cvConsultaCodigoAtivo='';by('cv-refresh').disabled=false;cvRenderServices();}
-  }
- }
+  if(res.ok&&r?.sucesso===true&&r.estado==='SEM_CNH'&&r.estorno_confirmado===true){
+   clear();if(session===active)cvFalhaConsulta(root,'CPF não possui CNH.\nSaldo estornado.');
+  }else if(res.ok&&r?.sucesso===true&&r.estado==='ENCONTRADA'&&typeof r.protocolo==='string'&&r.resultado?.dados&&typeof r.resultado.foto_base64==='string'){
+   // O servidor concluiu a consulta; erros locais do PDF não devem repetir o débito.
+   clear();if(session!==active)return;
+   const summary=cvEl('div','ccv-pdf-result');const valid=()=>session===active&&root.isConnected&&!root.hidden&&!by('client-view').hidden&&root.contains(summary);
+   let docPromise=null;
+   const getDoc=()=>docPromise||(docPromise=cvBuildCnhFotoPdf(cpf,r.resultado.dados,r.resultado.foto_base64,r.protocolo,new Date()).catch(e=>{docPromise=null;throw e;}));
+   const safe=action=>async()=>{if(!valid())return;try{const doc=await getDoc();if(valid())action(doc);}catch{if(valid())cvMostrarErroConsulta('Não foi possível preparar o PDF. Use Ver PDF novamente, sem repetir a consulta.');}};
+   const info=cvEl('div');info.append(cvEl('h3','','CNH com Foto'),cvEl('p','','Consulta concluída. Documento disponível para visualização e download.'));
+   const buttons=cvEl('div','ccv-pdf-buttons');
+   buttons.append(cvPdfButton('Ver PDF','view',true,safe(d=>cvOpenPdfViewer(d,valid))),cvPdfButton('Baixar PDF','pdf',false,safe(cvSavePdf)));
+   summary.append(info,buttons);root.replaceChildren(summary);root.classList.add('ccv-query-result','ccv-report-ready');root.hidden=false;
+   await safe(d=>cvOpenPdfViewer(d,valid))();
+  }else if(r?.estorno_confirmado===true&&[502,503].includes(res.status)){
+   clear();if(session===active)cvFalhaConsulta(root,'Consulta indisponível no momento.\nSaldo estornado.');
+  }else if([400,401,403,409,503].includes(res.status)&&['Solicitacao invalida','Sessao invalida','Servico indisponivel','Servico temporariamente indisponivel','Consulta nao autorizada','Saldo insuficiente','Preco alterado'].includes(r?.mensagem)){
+   clear();if(session===active)cvFalhaConsulta(root,cvMensagemErroConsulta(r.mensagem));
+  }else{throw Error('Consulta não confirmada');}
+ }catch{if(session===active){cvPendenciasServico.add(codigo);cvFalhaConsulta(root,cvErroAConfirmar(httpConsulta,chave));}}
+ finally{if(session===active){try{await cvLoadBalance(active,()=>session===active);}finally{if(session===active){cvConsultaOcupada=false;cvConsultaCodigoAtivo='';by('cv-refresh').disabled=false;cvAtualizarBotoesConsulta();}}}}
 }
 
 let cvLoteHistorySeq=0;
@@ -625,7 +622,7 @@ function cvCatalogoVisivel(){
  return [{...simples,nome:'Consulta Veicular Simples',campo:'placa'},...cvCatalogoPrevisto.filter(r=>(r.ambos||profissional)&&(profissional||cvRows.some(v=>v.codigo===r.codigo&&v.tipo_acesso===p.tipo_acesso))).map(r=>{
   const registros=cvRows.filter(v=>v.codigo===r.codigo&&v.tipo_acesso===p.tipo_acesso);
   const registro=r.codigo==='crlv'?(registros.find(v=>v.uf_documento==='RJ')||registros.find(v=>!v.uf_documento)):(registros.find(v=>!v.uf_documento)||(registros.length&&registros.every(v=>v.preco_centavos===registros[0].preco_centavos)?registros[0]:null));
-  return {...r,nome:r.codigo==='crlv'?r.nome:(registro?.nome||r.nome),tipo_acesso:p.tipo_acesso,preco_centavos:registro?.preco_centavos??null,uf_documento:registro?.uf_documento??null,habilitado:registro?.habilitado===true&&(r.codigo==='crlv'?profissional&&(!registro?.uf_documento||registro.uf_documento==='RJ'):((cvLoteCodes.has(r.codigo)||(r.codigo==='consulta_chassi'&&cvChassiTestePermitido())||(['codigo_crv_portal','atpv'].includes(r.codigo)&&profissional))&&!registro?.uf_documento)),previa:!registro,planejado:true,cortesia_interna:registro?.cortesia_interna===true};
+  return {...r,nome:r.codigo==='crlv'?r.nome:(registro?.nome||r.nome),tipo_acesso:p.tipo_acesso,preco_centavos:registro?.preco_centavos??null,uf_documento:registro?.uf_documento??null,habilitado:registro?.habilitado===true&&(r.codigo==='crlv'?profissional&&(!registro?.uf_documento||registro.uf_documento==='RJ'):((cvLoteCodes.has(r.codigo)||(r.codigo==='consulta_chassi'&&cvChassiTestePermitido())||(['codigo_crv_portal','atpv','cnh_foto'].includes(r.codigo)&&profissional))&&!registro?.uf_documento)),previa:!registro,planejado:true,cortesia_interna:registro?.cortesia_interna===true};
  })];
 }
 // Apresentação da disponibilidade: não confundir placa vazia com serviço desativado.
@@ -709,19 +706,22 @@ function cvRenderServices(){cvAtualizadoresBotoesConsulta.clear();const root=by(
   const d=input.value.replace(/\D/g,'').slice(0,11);
   input.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
  });
- const motivo=cvLoading?'Carregando catálogo':!cvReady?'Catálogo não carregado':r.habilitado!==true?'Serviço indisponível':cvConsultaOcupada?(cvConsultaCodigoAtivo==='cnh_foto'?'Consulta em andamento':'Consultar'):cvConsultaIncerta?'Consulta pendente':r.cortesia_interna===true?'':cvSaldoCentavos===null?'Saldo não confirmado':cvSaldoCentavos<cents?'Saldo insuficiente':'';
- input.disabled=!!motivo&&!cvConsultaOcupada;
- button.disabled=!!motivo;
- button.textContent=motivo||'Consultar';
+ const autorizado=r.habilitado===true&&r.tipo_acesso==='despachante'&&session?.cadastro?.matricula_validada===true&&Number.isSafeInteger(cents)&&cents>0;
+ const atualizar=()=>{
+  const selecionado=cvConsultaOcupada&&cvConsultaCodigoAtivo===r.codigo;
+  const outroOcupado=cvConsultaOcupada&&!selecionado;
+  const pendente=cvPendenteServico(r.codigo);
+  const motivo=cvLoading?'Carregando catálogo':!cvReady?'Catálogo não carregado':!autorizado?'Serviço indisponível':selecionado?'Consulta em andamento':pendente?'Consulta pendente':r.cortesia_interna===true?'':cvSaldoCentavos===null?'Saldo não confirmado':cvSaldoCentavos<cents?'Saldo insuficiente':'';
+  cvAplicarEstadoBotaoConsulta(input,button,motivo,!!motivo&&(!autorizado||cvLoading||selecionado),motivo||(outroOcupado?'Aguarde a consulta em andamento.':'Digite o CPF e consulte'),outroOcupado);
+ };
+ cvAtualizadoresBotoesConsulta.set(r.codigo,atualizar);atualizar();
  const iniciar=()=>{
-  const root=by('cv-query-result');
-  if(!regCPF(input.value.replace(/\D/g,''))){
-   input.focus();cvClearReport();root.hidden=false;root.textContent='Informe um CPF válido para consultar a CNH com foto.';return;
-  }
+  if(button.disabled||cvAvisarConsultaOcupada())return;
+  if(!regCPF(input.value.replace(/\D/g,''))){input.focus();cvMostrarErroConsulta('Informe um CPF válido.');return;}
   void cvConsultarCnhFoto(r,input.value);
  };
  button.addEventListener('click',iniciar);
- input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!button.disabled)iniciar();}});
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();iniciar();}});
 }else if(cvLoteCodes.has(r.codigo)){
  const cents=Number(r.preco_centavos);
  const autorizado=r.habilitado===true&&!r.uf_documento&&Number.isSafeInteger(cents)&&cents>0;
