@@ -21,11 +21,11 @@ button[aria-busy="true"]{opacity:1;cursor:progress}
 
 /* Manter o controle de ativação legível e o aviso de preço fora da tabela. */
 #app[data-current-tab="prices"] #msg{position:static;width:100%;margin:0 0 14px;z-index:auto}
-#prices td[data-label="Ação"]{min-width:146px}
+#prices td[data-label="Disponibilidade"]{min-width:146px}
 #prices .regional-availability{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:124px}
 #prices .regional-activation:disabled{opacity:1;color:#d4e3eb;background:#243740;border-color:#526c79;cursor:not-allowed;white-space:nowrap;min-width:92px}
 #prices .regional-activation-note{display:block;color:var(--muted);font-size:11px;line-height:1.45;max-width:160px}
-@media(max-width:600px){#prices .regional-availability{align-items:flex-end;text-align:right}#prices td[data-label="Ação"]{min-width:0}}
+@media(max-width:600px){#prices .regional-availability{align-items:flex-end;text-align:right}#prices td[data-label="Disponibilidade"]{min-width:0}}
 #reasonlabel[hidden]{display:none!important}
 
 /* Quadros de consulta: largura compacta e campo de dados curto */
@@ -54,10 +54,11 @@ button[aria-busy="true"]{opacity:1;cursor:progress}
 
 </style></head><body><header><div class="wrap"><a class="brand" href="./index.html"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 13V4h9m16 0h9v9M3 27v9h9m16 0h9v-9" stroke-width="1.25" stroke-linecap="square"/><g stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25"><path d="M7.4 22.4 10 19l3.3-6.2q.6-1.2 2.2-1.2h9q1.6 0 2.2 1.2L30 19l2.6 3.4v6.2q0 1-1.2 1h-4.7l-1.6-1.1H14.9l-1.6 1.1H8.6q-1.2 0-1.2-1zM10 19h20M10 18H7.3M30 18h2.7"/><path d="m8.7 22 6.6 1.6 1.1 2-6.3-1.2zM31.3 22l-6.6 1.6-1.1 2 6.3-1.2z" fill="currentColor" stroke="none"/><path d="m16.7 25.9 1.3.7h4l1.3-.7M9.4 29.6v1.2h4.2v-1.2m12.8 0v1.2h4.2v-1.2"/></g></svg><span>CCV VEICULAR<small>CENTRAL DE CONSULTAS VEICULARES</small></span></a><div class="actions"><a class="btn subtle" href="./index.html">Voltar ao site</a><button class="btn" id="logout" hidden>Sair</button></div></div></header>
 <main class="wrap"><section class="panel login" id="loginbox"><p class="eyebrow">Acesso restrito</p><h1>Central Administrativa</h1><p class="muted">Entre com sua conta de administrador.</p><form id="loginform"><label>E-mail<input id="email" type="email" autocomplete="username" required></label><label>Senha<span class="password"><input id="password" type="password" autocomplete="current-password" required><button type="button" class="btn" id="show" aria-pressed="false">Mostrar</button></span></label><button type="submit" class="btn primary" id="loginbtn">Entrar</button></form><div class="notice error" id="loginmsg" role="alert" hidden></div></section>
-<section id="app" hidden><p class="eyebrow">Administração · CCV Veicular</p><div class="heading"><div><h1>Central Administrativa</h1><p class="muted" id="who"></p></div><button class="btn" id="refresh">Atualizar</button></div><nav class="nav" aria-label="Seções administrativas"><button class="btn" data-tab="overview" aria-selected="true">Visão geral</button><button class="btn" data-tab="clients" aria-selected="false">Clientes</button><button class="btn" data-tab="professional" aria-selected="false">Despachantes pendentes</button><button class="btn" data-tab="prices" aria-selected="false">Consultas e preços</button><button class="btn" data-tab="demo" aria-selected="false">Acesso demo</button><button class="btn" data-tab="finance" aria-selected="false">Financeiro</button><button class="btn" data-tab="providers" aria-selected="false">Fornecedores</button></nav><div id="msg" class="notice" role="status" hidden></div>
+<section id="app" hidden><p class="eyebrow">Administração · CCV Veicular</p><div class="heading"><div><h1>Central Administrativa</h1><p class="muted" id="who"></p></div><button class="btn" id="refresh">Atualizar</button></div><nav class="nav" aria-label="Seções administrativas"><button class="btn" data-tab="overview" aria-selected="true">Visão geral</button><button class="btn" data-tab="clients" aria-selected="false">Clientes</button><button class="btn" data-tab="professional" aria-selected="false">Despachantes pendentes</button><button class="btn" data-tab="prices" aria-selected="false">Consultas e preços</button><button class="btn" data-tab="demo" aria-selected="false">Acesso demo</button><button class="btn" data-tab="finance" aria-selected="false">Financeiro</button><button class="btn" data-tab="providers" aria-selected="false">Fornecedores</button><button class="btn" data-tab="ccv-testes" aria-selected="false">Testes de consultas</button></nav><div id="msg" class="notice" role="status" hidden></div>
 <section id="overview" class="tab"><div class="kpis" id="kpis"></div><div class="panel bottom"><h2>Operação da plataforma</h2><p class="sectionnote">Acompanhe os clientes e os preços. Consultas reais e recargas PIX ainda não estão disponíveis. Os indicadores são lidos do banco de dados, não são valores simulados.</p></div></section>
+<section id="ccv-testes" class="tab panel" hidden><h2>Testes de consultas</h2><p class="sectionnote">Ambiente de teste administrativo. As oito simulações usam exclusivamente dados fictícios, não acessam fornecedores, não registram consultas comerciais nem descontam saldo. A homologação APIBrasil é uma operação separada, com confirmação.</p><div class="toolbar"><label for="ccv-test-select">Consulta</label><select id="ccv-test-select"></select><button class="btn primary" id="ccv-test-one" type="button">Testar consulta</button><button class="btn" id="ccv-test-all" type="button">Testar as oito</button></div><p id="ccv-test-status" role="status" class="sectionnote"></p><div id="ccv-test-results"></div><button class="btn" id="ccv-test-print" type="button" disabled>Imprimir resultado de teste / salvar PDF</button><hr><h3>Homologação APIBrasil — Veículo Agregados</h3><p class="sectionnote">Usa uma placa demonstrativa fixa e homolog:true. Não debita a carteira CCV; o fornecedor precisa confirmar custo zero. Exige a Edge Function consulta-teste-ccv implantada.</p><button class="btn" id="ccv-test-live" type="button">Testar homologação APIBrasil</button><p id="ccv-test-live-status" role="status" class="sectionnote"></p><pre id="ccv-test-live-result" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></section>
 <section id="clients" class="tab panel" hidden><div class="heading"><h2>Clientes cadastrados</h2><span id="clientcount" class="muted"></span></div><div class="toolbar"><input id="search" placeholder="Buscar nesta página por nome ou e-mail" aria-label="Buscar clientes"><select id="filter" aria-label="Filtrar situação" style="width:auto"><option value="">Todas as situações</option><option value="pendente">Pendentes</option><option value="ativo">Ativos</option><option value="suspenso">Suspensos</option><option value="demo">Demonstrativos</option></select></div><div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Categoria</th><th>Situação</th><th>Saldo</th><th>Ação</th></tr></thead><tbody id="clientrows"></tbody></table></div><p class="empty" id="clientempty" hidden></p><div class="actions bottom"><button class="btn" id="prev">Anterior</button><button class="btn" id="next">Próxima</button></div></section>
-<section id="professional" class="tab panel" hidden><div class="heading"><h2>Despachantes pendentes</h2><span id="pro-count" class="muted"></span></div><p class="sectionnote">Confira a identidade, a matrícula e a UF em fonte confiável antes de aprovar. O acesso profissional só será liberado após sua decisão. A aprovação não substitui autorizações exigidas para consultas restritas.</p><div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Tipo</th><th>Matrícula / UF</th><th>Ação</th></tr></thead><tbody id="pro-rows"></tbody></table></div><p id="pro-empty" class="empty" hidden>Nenhum despachante pendente nesta página.</p><div class="actions bottom"><button class="btn" id="pro-prev" type="button">Anterior</button><button class="btn" id="pro-next" type="button">Próxima</button></div></section><section id="prices" class="tab panel" hidden><h2>Consultas e preços</h2><p class="sectionnote">Defina o preço de venda de cada categoria. CRLV-e, ATPV-e e código de segurança começam com preços específicos para documentos do RJ, conforme a UF da matrícula profissional verificada. Salvar preços não ativa serviços. A coluna Situação mostra o estado atual; o botão na coluna Ação indica a alteração que será realizada. A ativação dos documentos regionais permanece bloqueada nesta tela até a validação da integração. Edite os custos da API em Fornecedores.</p><div id="crv-test-tools"><button class="btn primary" id="crv-test-run" type="button">Testar PDF do CRV</button><small>Teste administrativo com dados fictícios, sem consumo de créditos.</small></div><div class="tablewrap"><table><thead><tr><th>Serviço</th><th>Categoria</th><th>Situação</th><th>Preço (R$)</th><th>Ação</th></tr></thead><tbody id="pricerows"></tbody></table></div><p class="empty" id="priceempty" hidden>Nenhum serviço cadastrado.</p></section>
+<section id="professional" class="tab panel" hidden><div class="heading"><h2>Despachantes pendentes</h2><span id="pro-count" class="muted"></span></div><p class="sectionnote">Confira a identidade, a matrícula e a UF em fonte confiável antes de aprovar. O acesso profissional só será liberado após sua decisão. A aprovação não substitui autorizações exigidas para consultas restritas.</p><div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Tipo</th><th>Matrícula / UF</th><th>Ação</th></tr></thead><tbody id="pro-rows"></tbody></table></div><p id="pro-empty" class="empty" hidden>Nenhum despachante pendente nesta página.</p><div class="actions bottom"><button class="btn" id="pro-prev" type="button">Anterior</button><button class="btn" id="pro-next" type="button">Próxima</button></div></section><section id="prices" class="tab panel" hidden><h2>Consultas e preços</h2><p class="sectionnote">Defina o preço de venda de cada categoria. CRLV-e, ATPV-e e código de segurança começam com preços específicos para documentos do RJ, conforme a UF da matrícula profissional verificada. Salvar preços não ativa serviços. A ativação dos documentos regionais permanece bloqueada nesta tela até a validação da integração. Edite os custos da API em Fornecedores.</p><div id="crv-test-tools"><button class="btn primary" id="crv-test-run" type="button">Testar PDF do CRV</button><small>Teste administrativo com dados fictícios, sem consumo de créditos.</small></div><div class="tablewrap"><table><thead><tr><th>Serviço</th><th>Categoria</th><th>Situação</th><th>Preço (R$)</th><th>Disponibilidade</th></tr></thead><tbody id="pricerows"></tbody></table></div><p class="empty" id="priceempty" hidden>Nenhum serviço cadastrado.</p></section>
 <section id="demo" class="tab panel" hidden><h2>Acesso demonstrativo · 8 minutos</h2><p class="sectionnote">Crie um login exclusivo para apresentar o painel. O prazo começa no primeiro acesso. Sem consultas, pagamentos ou créditos reais.</p><form id="demoform"><div class="formgrid"><label>Nome de apresentação<input id="demoname" required minlength="3" maxlength="120"></label><label>Categoria<select id="demotype"><option value="despachante">Despachante</option><option value="pessoa_fisica">Pessoa física</option></select></label></div><p class="sectionnote">O e-mail fictício exclusivo (@example.com) e a senha são gerados automaticamente. Os dados de acesso serão mostrados apenas nesta operação.</p><button class="btn primary" type="submit">Gerar acesso demonstrativo</button></form><div id="demoresult" class="notice ok" hidden><strong>Acesso criado</strong><pre id="democredentials" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><button id="democopy" class="btn" type="button">Copiar login e senha</button></div></section>
 <section id="finance" class="tab panel" hidden><h2>Financeiro</h2><div class="kpis" id="financekpis"></div><p class="sectionnote bottom">Recargas confirmadas são entradas de créditos, não necessariamente faturamento ou lucro. A integração com a Efí ainda não está disponível. Consulte a aba Fornecedores para acompanhar custos e margens brutas.</p></section>
 <section id="providers" class="tab panel" hidden>
@@ -86,7 +87,7 @@ button[aria-busy="true"]{opacity:1;cursor:progress}
 <p id="reconciliation-empty" class="empty" hidden>Nenhuma cobrança pendente de conferência.</p>
 </section>
 </section></section></main>
-<dialog id="detaildialog"><div class="heading"><h2>Cadastro do cliente</h2><button class="btn" id="closedetail" type="button">Fechar</button></div><div id="detailmsg" class="notice" role="status" hidden></div><div id="detailcontent" class="details"></div><form id="statusform" hidden><h3>Alterar situação</h3><label id="reasonlabel" hidden>Motivo da suspensão<textarea id="reason" minlength="5" maxlength="500" rows="2"></textarea></label><label class="check" id="verifylabel"><input type="checkbox" id="verified"> <span>Conferi os dados e, quando aplicável, as credenciais profissionais e autorizações necessárias.</span></label><button class="btn primary" id="statusbtn" type="submit"></button></form><section id="doc-auth-panel" hidden style="margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:10px"><h3>Autorizações documentais</h3><p class="sectionnote">Código de Segurança do CRV · somente para despachante verificado. Registre apenas após conferir a autorização real do titular. Não informe CPF, código de segurança ou cópias de documentos na referência.</p><form id="doc-auth-form" class="formgrid"><label>Placa<input id="doc-auth-plate" required maxlength="8" autocomplete="off" style="text-transform:uppercase" placeholder="ABC1D23"></label><label>Validade (horas)<input id="doc-auth-hours" type="number" min="1" max="24" value="24" required></label><label>Referência da verificação<input id="doc-auth-ref" required minlength="8" maxlength="150" autocomplete="off" placeholder="Protocolo interno da autorização"></label><label class="check"><input id="doc-auth-verified" type="checkbox" required><span>Conferi a autorização documental específica do veículo e do serviço.</span></label><button class="btn primary" id="doc-auth-submit" type="submit">Registrar autorização</button></form><p class="sectionnote">A renovação exige nova conferência. Nenhuma consulta será disparada por este formulário.</p><div id="doc-auth-list"></div></section><button id="suspendercliente" type="button" class="btn danger" style="width:100%;margin-top:15px" hidden>SUSPENDER CLIENTE</button><button id="excluircliente" type="button" class="btn danger" style="width:100%;margin-top:20px">EXCLUIR CLIENTE</button></dialog><dialog id="crv-test-dialog" aria-labelledby="crv-test-title"><div class="crv-test-head"><h2 id="crv-test-title">Código de Segurança do CRV — teste</h2><button class="btn subtle" id="crv-test-x" type="button" aria-label="Fechar visualizador">✕</button></div><p class="crv-test-label">AMOSTRA FICTÍCIA — sem validade. Para impressão, utilize o leitor de PDF do navegador.</p><iframe id="crv-test-frame" title="PDF fictício da CCV"></iframe><div class="crv-test-foot"><a class="btn subtle" id="crv-test-open" target="_blank" rel="noopener noreferrer">Abrir no leitor de PDF</a><a class="btn primary" id="crv-test-download" download="CCV-CRV-TESTE.pdf">Baixar PDF</a><button class="btn" id="crv-test-close" type="button">Fechar</button></div></dialog><footer><div class="wrap">© 2026 CCV Veicular · Central de Consultas Veiculares</div></footer>
+<dialog id="detaildialog"><div class="heading"><h2>Cadastro do cliente</h2><button class="btn" id="closedetail" type="button">Fechar</button></div><div id="detailmsg" class="notice" role="status" hidden></div><div id="detailcontent" class="details"></div><form id="statusform" hidden><h3>Alterar situação</h3><label id="reasonlabel" hidden>Motivo da suspensão<textarea id="reason" minlength="5" maxlength="500" rows="2"></textarea></label><label class="check" id="verifylabel"><input type="checkbox" id="verified"> <span>Conferi os dados e, quando aplicável, as credenciais profissionais e autorizações necessárias.</span></label><button class="btn primary" id="statusbtn" type="submit"></button></form><button id="suspendercliente" type="button" class="btn danger" style="width:100%;margin-top:15px" hidden>SUSPENDER CLIENTE</button><button id="excluircliente" type="button" class="btn danger" style="width:100%;margin-top:20px">EXCLUIR CLIENTE</button></dialog><dialog id="crv-test-dialog" aria-labelledby="crv-test-title"><div class="crv-test-head"><h2 id="crv-test-title">Código de Segurança do CRV — teste</h2><button class="btn subtle" id="crv-test-x" type="button" aria-label="Fechar visualizador">✕</button></div><p class="crv-test-label">AMOSTRA FICTÍCIA — sem validade. Para impressão, utilize o leitor de PDF do navegador.</p><iframe id="crv-test-frame" title="PDF fictício da CCV"></iframe><div class="crv-test-foot"><a class="btn subtle" id="crv-test-open" target="_blank" rel="noopener noreferrer">Abrir no leitor de PDF</a><a class="btn primary" id="crv-test-download" download="CCV-CRV-TESTE.pdf">Baixar PDF</a><button class="btn" id="crv-test-close" type="button">Fechar</button></div></dialog><footer><div class="wrap">© 2026 CCV Veicular · Central de Consultas Veiculares</div></footer>
 <script>
 'use strict';
 const URL_BASE='https://ggzxtyvtksqhxuglkgvb.supabase.co';
@@ -110,7 +111,7 @@ function buttonBusy(b,value){b.disabled=value;if(value)b.setAttribute('aria-busy
 async function req(path,method='GET',data=null,auth=null){const h={apikey:KEY,Accept:'application/json'};if(data!==null)h['Content-Type']='application/json';if(auth)h.Authorization='Bearer '+auth;const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),path==='/functions/v1/integracao-apibrasil'?35000:20000);try{const r=await fetch(URL_BASE+path,{method,headers:h,body:data===null?undefined:JSON.stringify(data),cache:'no-store',signal:ctl.signal});const p=await r.json().catch(()=>null);if(!r.ok){const e=new Error(typeof p?.erro==='string'?p.erro:typeof p?.message==='string'?p.message:'Não foi possível completar a operação.');e.status=r.status;e.code=p?.code||'';throw e;}return p;}finally{clearTimeout(t);}}
 function rpc(name,args={}){if(!token)throw new Error('Sessão encerrada.');return req('/rest/v1/rpc/'+name,'POST',args,token);}
 function safeError(e){if(e.name==='AbortError')return 'Tempo limite excedido. Tente novamente.';if(e instanceof TypeError)return 'Falha de conexão. Verifique sua internet.';if(e.status===401||e.status===403||e.code==='42501')return 'Acesso negado ou sessão expirada.';return String(e.message||'Falha na operação.').slice(0,300);}
-function clear(){docAuthReset();crvTestReset();proOffset=0;$('pro-rows').replaceChildren();$('pro-count').textContent='';providerClear();generation++;viewRequest++;detailRequest++;viewLoading=false;detailLoading=false;detailAction=false;loaded.clear();priceSignature=null;clientSignature=null;token=null;refreshToken=null;clearTimeout(timer);timer=null;summary=null;clients=[];detail=null;offset=0;tab='overview';busy=false;$('app').removeAttribute('aria-busy');for(const id of ['kpis','financekpis','clientrows','pricerows','detailcontent'])$(id).replaceChildren();$('demoform').reset();$('demoresult').hidden=true;$('democredentials').textContent='';$('search').value='';$('filter').value='';$('reason').value='';$('app').hidden=true;$('logout').hidden=true;$('loginbox').hidden=false;$('password').value='';$('password').type='password';$('show').textContent='Mostrar';$('show').setAttribute('aria-pressed','false');$('who').textContent='';for(const id of ['refresh','loginbtn','statusbtn','excluircliente','suspendercliente'])buttonBusy($(id),false);buttonBusy($('demoform').querySelector('button[type=submit]'),false);message('msg');message('detailmsg');if($('detaildialog').open)$('detaildialog').close();}
+function clear(){ccvResetTests();crvTestReset();proOffset=0;$('pro-rows').replaceChildren();$('pro-count').textContent='';providerClear();generation++;viewRequest++;detailRequest++;viewLoading=false;detailLoading=false;detailAction=false;loaded.clear();priceSignature=null;clientSignature=null;token=null;refreshToken=null;clearTimeout(timer);timer=null;summary=null;clients=[];detail=null;offset=0;tab='overview';busy=false;$('app').removeAttribute('aria-busy');for(const id of ['kpis','financekpis','clientrows','pricerows','detailcontent'])$(id).replaceChildren();$('demoform').reset();$('demoresult').hidden=true;$('democredentials').textContent='';$('search').value='';$('filter').value='';$('reason').value='';$('app').hidden=true;$('logout').hidden=true;$('loginbox').hidden=false;$('password').value='';$('password').type='password';$('show').textContent='Mostrar';$('show').setAttribute('aria-pressed','false');$('who').textContent='';for(const id of ['refresh','loginbtn','statusbtn','excluircliente','suspendercliente'])buttonBusy($(id),false);buttonBusy($('demoform').querySelector('button[type=submit]'),false);message('msg');message('detailmsg');if($('detaildialog').open)$('detaildialog').close();}
 function schedule(seconds){clearTimeout(timer);timer=setTimeout(()=>{clear();message('loginmsg','Sessão encerrada por segurança. Entre novamente.','error');},Math.max(1000,(Math.min(Number(seconds)||3600,3600)-5)*1000));}
 $('show').onclick=()=>{const s=$('password').type==='password';$('password').type=s?'text':'password';$('show').textContent=s?'Ocultar':'Mostrar';$('show').setAttribute('aria-pressed',String(s));};
 $('loginform').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;buttonBusy($('loginbtn'),true);message('loginmsg');let obtained=null;const g=generation;try{const a=await req('/auth/v1/token?grant_type=password','POST',{email:$('email').value.trim(),password:$('password').value});obtained=a?.access_token;if(!obtained||!a?.user?.id)throw new Error('Sessão não recebida.');if(g!==generation)return;token=obtained;const rows=await req('/rest/v1/perfis?select=nome,administrador,status,modo_demo&id=eq.'+encodeURIComponent(a.user.id),'GET',null,token);const p=rows?.[0];if(!p?.administrador||p.status!=='ativo'||p.modo_demo)throw new Error('Esta conta não possui acesso administrativo.');const data=await rpc('admin_resumo');if(g!==generation)return;summary=data;renderSummary();loaded.add('overview');loaded.add('finance');$('who').textContent=p.nome||'Administrador';selectTab('overview',false);$('loginbox').hidden=true;$('app').hidden=false;$('logout').hidden=false;schedule(a.expires_in);}catch(e){if(obtained)req('/auth/v1/logout?scope=local','POST',null,obtained).catch(()=>{});if(g===generation){clear();message('loginmsg',e.status===400||e.status===401?'Não foi possível entrar. Confira e-mail e senha.':safeError(e),'error');}}finally{if(g===generation){$('password').value='';buttonBusy($('loginbtn'),false);busy=false;}}};
@@ -121,14 +122,14 @@ function renderSummary(){if(!summary)return;const list=[['Clientes ativos',summa
 function showTab(name){tab=name;$('app').dataset.currentTab=name;document.querySelectorAll('.tab').forEach(s=>setHidden(s,s.id!==name));document.querySelectorAll('[data-tab]').forEach(b=>{const value=String(b.dataset.tab===name);if(b.getAttribute('aria-selected')!==value)b.setAttribute('aria-selected',value);});}
 function viewBusy(on){viewLoading=on;if(on)$('app').setAttribute('aria-busy','true');else $('app').removeAttribute('aria-busy');}
 function cancelView(){viewRequest++;viewBusy(false);}
-function selectTab(name,load=true){if(!document.querySelector('[data-tab="'+name+'"]'))return;cancelView();message('msg');if(!load||name==='demo'){showTab(name);return;}if(loaded.has(name))showTab(name);void loadTab(name,offset);}
+function selectTab(name,load=true){if(!document.querySelector('[data-tab="'+name+'"]'))return;cancelView();message('msg');if(!load||name==='demo'||name==='ccv-testes'){showTab(name);return;}if(loaded.has(name))showTab(name);void loadTab(name,offset);}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 $('refresh').onclick = async () => {
     const botao = $('refresh');
 
     if (!token || viewLoading || botao.disabled) return;
 
-    if (tab === 'demo') {
+    if (tab === 'demo' || tab === 'ccv-testes') {
         message(
             'msg',
             'Esta aba não possui dados para atualizar.'
@@ -188,13 +189,12 @@ function renderClients(){const search=$('search').value.toLocaleLowerCase('pt-BR
 $('search').oninput=renderClients;$('filter').onchange=renderClients;
 $('prev').onclick=()=>{if(!viewLoading)void loadTab('clients',Math.max(0,offset-PAGE));};
 $('next').onclick=()=>{if(!viewLoading)void loadTab('clients',offset+PAGE);};
-async function openDetail(id){if(!token||detailLoading||detailAction||$('detaildialog').open)return;detailLoading=true;const g=generation,request=++detailRequest;try{const d=await rpc('admin_detalhar_cliente',{p_cliente_id:id});if(g!==generation||request!==detailRequest||!token||!['clients','professional'].includes(tab))return;detail=d;const fields=[['Nome',d.nome],['E-mail',d.email],['E-mail confirmado',d.email_confirmado?'Sim':'Não'],['Categoria',kinds[d.tipo_acesso]],['Situação',statusNames[d.status]],['CPF',d.cpf],['CNPJ',d.cnpj],['Telefone',d.telefone],['Razão social',d.razao_social],['Responsável',d.nome_responsavel],['Tipo de despachante',d.tipo_despachante],['Matrícula',d.matricula_profissional],['Órgão emissor',d.orgao_emissor],['UF',d.uf],['Endereço',[d.endereco,d.numero,d.complemento,d.bairro,d.cidade,d.cep].filter(Boolean).join(', ')],['Saldo',money(d.saldo_centavos)],['Criado em',date(d.criado_em)]];if(d.modo_demo)fields.push(['Demo expira em',date(d.demo_expira_em)]);const fragment=document.createDocumentFragment();for(const [k,v] of fields){const x=el('div',undefined,'detail');x.append(el('span',k),el('div',v||'—'));fragment.append(x);}$('detailcontent').replaceChildren(fragment);$('reason').value='';$('verified').checked=false;$('statusform').hidden=!!d.modo_demo||tab==='professional';const approve=d.status!=='ativo';$('reasonlabel').hidden=approve;$('reason').required=!approve;$('verifylabel').hidden=!approve;$('verified').required=approve;$('statusbtn').textContent=approve?(d.status==='suspenso'?'Reativar cliente':'Aprovar cadastro'):'Suspender cliente';$('statusbtn').className='btn '+(approve?'primary':'danger');$('suspendercliente').hidden=!!d.modo_demo||d.status==='suspenso'||tab==='professional';$('excluircliente').hidden=tab==='professional';message('detailmsg');$('detaildialog').showModal();docAuthOpen(d);}catch(e){if(g===generation&&request===detailRequest)message('msg',safeError(e),'error');}finally{if(request===detailRequest)detailLoading=false;}}
+async function openDetail(id){if(!token||detailLoading||detailAction||$('detaildialog').open)return;detailLoading=true;const g=generation,request=++detailRequest;try{const d=await rpc('admin_detalhar_cliente',{p_cliente_id:id});if(g!==generation||request!==detailRequest||!token||!['clients','professional'].includes(tab))return;detail=d;const fields=[['Nome',d.nome],['E-mail',d.email],['E-mail confirmado',d.email_confirmado?'Sim':'Não'],['Categoria',kinds[d.tipo_acesso]],['Situação',statusNames[d.status]],['CPF',d.cpf],['CNPJ',d.cnpj],['Telefone',d.telefone],['Razão social',d.razao_social],['Responsável',d.nome_responsavel],['Tipo de despachante',d.tipo_despachante],['Matrícula',d.matricula_profissional],['Órgão emissor',d.orgao_emissor],['UF',d.uf],['Endereço',[d.endereco,d.numero,d.complemento,d.bairro,d.cidade,d.cep].filter(Boolean).join(', ')],['Saldo',money(d.saldo_centavos)],['Criado em',date(d.criado_em)]];if(d.modo_demo)fields.push(['Demo expira em',date(d.demo_expira_em)]);const fragment=document.createDocumentFragment();for(const [k,v] of fields){const x=el('div',undefined,'detail');x.append(el('span',k),el('div',v||'—'));fragment.append(x);}$('detailcontent').replaceChildren(fragment);$('reason').value='';$('verified').checked=false;$('statusform').hidden=!!d.modo_demo||tab==='professional';const approve=d.status!=='ativo';$('reasonlabel').hidden=approve;$('reason').required=!approve;$('verifylabel').hidden=!approve;$('verified').required=approve;$('statusbtn').textContent=approve?(d.status==='suspenso'?'Reativar cliente':'Aprovar cadastro'):'Suspender cliente';$('statusbtn').className='btn '+(approve?'primary':'danger');$('suspendercliente').hidden=!!d.modo_demo||d.status==='suspenso'||tab==='professional';$('excluircliente').hidden=tab==='professional';message('detailmsg');$('detaildialog').showModal();}catch(e){if(g===generation&&request===detailRequest)message('msg',safeError(e),'error');}finally{if(request===detailRequest)detailLoading=false;}}
 $('closedetail').onclick=()=>{if(!detailAction)$('detaildialog').close();};
 $('detaildialog').addEventListener('cancel',e=>{if(detailAction)e.preventDefault();});
-$('detaildialog').onclose=()=>{if(!$('detaildialog').open){detail=null;$('detailcontent').replaceChildren();$('reason').value='';docAuthReset();}};
+$('detaildialog').onclose=()=>{if(!$('detaildialog').open){detail=null;$('detailcontent').replaceChildren();$('reason').value='';}};
 async function finishDetail(g,text){if(g!==generation)return;$('detaildialog').close();await loadTab();if(g===generation)message('msg',text,'ok');}
 $('statusform').onsubmit=async e=>{e.preventDefault();if(!detail||!token||detailAction||detail.modo_demo)return;const d=detail,g=generation,newStatus=d.status==='ativo'?'suspenso':'ativo';const b=$('statusbtn');detailAction=true;buttonBusy(b,true);try{if(newStatus==='suspenso'){const v=await rpc('admin_suspender_cliente',{p_cliente_id:d.id,p_motivo:$('reason').value.trim()});if(!v?.sucesso)throw new Error('Suspensão não confirmada.');}else{await rpc('admin_alterar_status',{p_cliente_id:d.id,p_novo_status:newStatus,p_motivo:'Ativação manual pelo administrador após conferência dos dados.',p_verificacao_confirmada:$('verified').checked});}await finishDetail(g,'Situação atualizada com sucesso.');}catch(e){if(g===generation)message('detailmsg',safeError(e),'error');}finally{if(g===generation){detailAction=false;buttonBusy(b,false);}}};
-const regionalCodes=new Set(['crlv','atpv']);
 function regionalPriceForm(p,entries){
  const uf=p.uf_documento||'RJ',saved=entries.find(r=>r.servico_id===p.id&&r.uf_documento===uf);
  const f=el('form',undefined,'regional-price');
@@ -212,7 +212,38 @@ function regionalPriceForm(p,entries){
  finally{if(g===generation){providerWriting=false;buttonBusy(b,false);}}
  };return f;
 }
-function renderPrices(rows,regional){const signature=JSON.stringify([rows,regional]);if(signature===priceSignature)return;const fragment=document.createDocumentFragment();for(const p of rows){const regionalService=p.tipo_acesso==='despachante'&&(regionalCodes.has(p.codigo)||!!p.uf_documento);const tr=el('tr');const statusKnown=typeof p.habilitado==='boolean',active=p.habilitado===true;cell(tr,'Serviço',p.nome);cell(tr,'Categoria',kinds[p.tipo_acesso]||'—');cell(tr,'Situação',el('span',statusKnown?(active?'ATIVADO':'DESATIVADO'):'NÃO CONFIRMADO','status '+(statusKnown?(active?'ativo':'suspenso'):'pendente')));if(regionalService){cell(tr,'Preço (R$)',regionalPriceForm(p,regional));}else{const f=el('form',undefined,'price'),i=el('input'),b=el('button','Salvar','btn');i.type='number';i.min='0';i.max='999999.99';i.step='0.01';i.required=true;i.setAttribute('aria-label','Preço '+p.nome+' '+kinds[p.tipo_acesso]);i.value=p.preco_centavos==null?'':(Number(p.preco_centavos)/100).toFixed(2);b.type='submit';f.append(i,b);f.onsubmit=async e=>{e.preventDefault();const n=Number(i.value),g=generation;if(!token||b.disabled||providerWriting||viewLoading||i.value===''||!Number.isFinite(n)||n<0||n>999999.99)return;providerWriting=true;buttonBusy(b,true);try{const v=await rpc('admin_alterar_preco',{p_servico_id:p.id,p_preco_centavos:Math.round(n*100)});if(g===generation){i.value=(Number(v)/100).toFixed(2);priceSignature=null;loaded.delete('providers');message('msg','Preço salvo. A disponibilidade do serviço não foi alterada.','ok');}}catch(e){if(g===generation)message('msg',safeError(e),'error');}finally{if(g===generation){providerWriting=false;buttonBusy(b,false);}}};cell(tr,'Preço (R$)',f);}const toggle=providerButton(statusKnown?(active?'Desativar serviço':'Ativar serviço'):'Indisponível',async()=>{if(!statusKnown||!token||toggle.disabled||viewLoading||providerWriting)return;if(!confirm(active?'Desativar este serviço?':'Confirma que o serviço possui integração testada e autorização aplicável?'))return;const g=generation;providerWriting=true;buttonBusy(toggle,true);try{await rpc('admin_alterar_status_servico',{p_servico_id:p.id,p_habilitado:!active});if(g!==generation||!token)return;priceSignature=null;loaded.delete('providers');if(tab==='prices')await loadTab('prices');if(g===generation&&!$('msg').classList.contains('error'))message('msg','Disponibilidade atualizada.','ok');}catch(e){if(g===generation)message('msg',safeError(e),'error');}finally{if(g===generation){providerWriting=false;buttonBusy(toggle,false);}}},'btn '+(active?'danger':'primary'));if(!statusKnown){toggle.disabled=true;toggle.title='O banco não confirmou a situação deste serviço. Atualize a listagem.';cell(tr,'Ação',toggle);}else if(regionalService&&!active){toggle.disabled=true;toggle.classList.add('regional-activation');toggle.title='Aguarda validação da UF do documento e integração real.';const availability=el('div',undefined,'regional-availability');availability.append(toggle,el('small','Bloqueado até a validação da integração.','regional-activation-note'));cell(tr,'Ação',availability);}else{cell(tr,'Ação',toggle);}fragment.append(tr);}$('pricerows').replaceChildren(fragment);setHidden($('priceempty'),rows.length>0);priceSignature=signature;}
+function renderPrices(rows,regional){const signature=JSON.stringify([rows,regional]);if(signature===priceSignature)return;const fragment=document.createDocumentFragment();for(const p of rows){const regionalService=p.tipo_acesso==='despachante'&&!!p.uf_documento;const tr=el('tr');cell(tr,'Serviço',p.nome);cell(tr,'Categoria',kinds[p.tipo_acesso]||'—');const statusServico=el('span',p.habilitado?'Habilitado':'Desativado','status');cell(tr,'Situação',statusServico);if(regionalService){cell(tr,'Preço (R$)',regionalPriceForm(p,regional));}else{const f=el('form',undefined,'price'),i=el('input'),b=el('button','Salvar','btn');i.type='number';i.min='0';i.max='999999.99';i.step='0.01';i.required=true;i.setAttribute('aria-label','Preço '+p.nome+' '+kinds[p.tipo_acesso]);i.value=p.preco_centavos==null?'':(Number(p.preco_centavos)/100).toFixed(2);b.type='submit';f.append(i,b);f.onsubmit=async e=>{e.preventDefault();const n=Number(i.value),g=generation;if(!token||b.disabled||providerWriting||viewLoading||i.value===''||!Number.isFinite(n)||n<0||n>999999.99)return;providerWriting=true;buttonBusy(b,true);try{const v=await rpc('admin_alterar_preco',{p_servico_id:p.id,p_preco_centavos:Math.round(n*100)});if(g===generation){i.value=(Number(v)/100).toFixed(2);priceSignature=null;loaded.delete('providers');message('msg','Preço salvo. A disponibilidade do serviço não foi alterada.','ok');}}catch(e){if(g===generation)message('msg',safeError(e),'error');}finally{if(g===generation){providerWriting=false;buttonBusy(b,false);}}};cell(tr,'Preço (R$)',f);}const retorno=el('small','','regional-activation-note');retorno.hidden=true;
+const mostrarRetorno=(txt,erro=false)=>{retorno.textContent=txt;retorno.hidden=!txt;retorno.style.color=erro?'var(--danger, #ff9a9a)':'';};
+const nomeServico=p.nome+' — '+(kinds[p.tipo_acesso]||p.tipo_acesso);
+const toggle=providerButton(p.habilitado?'Desativar':'Ativar',async()=>{
+ if(!token){mostrarRetorno('Sessão encerrada. Entre novamente.',true);return;}
+ if(toggle.disabled||viewLoading||providerWriting){mostrarRetorno('Aguarde a operação em andamento.');return;}
+ const desejado=p.habilitado!==true;
+ if(!confirm((desejado?'Ativar ':'Desativar ')+nomeServico+'?'))return;
+ const g=generation;providerWriting=true;buttonBusy(toggle,true);message('msg');mostrarRetorno('Atualizando…');
+ try{
+  const resultado=await rpc('admin_alterar_status_servico',{p_servico_id:p.id,p_habilitado:desejado});
+  if(g!==generation||!token)return;
+  if(resultado!==desejado)throw new Error('Status não confirmado. Atualize a listagem.');
+  p.habilitado=resultado;
+  statusServico.textContent=resultado?'Habilitado':'Desativado';
+  toggle.textContent=resultado?'Desativar':'Ativar';
+  toggle.className='btn '+(resultado?'danger':'primary');toggle.setAttribute('aria-label',(resultado?'Desativar ':'Ativar ')+nomeServico);
+  priceSignature=null;loaded.delete('prices');loaded.delete('providers');
+  mostrarRetorno(resultado?'Ativado.':'Desativado.');
+  if(tab==='prices')await loadTab('prices');
+  if(g===generation&&token)message('msg',nomeServico+': '+(resultado?'ativado.':'desativado.')+($('msg').classList.contains('error')?' Atualize a listagem para conferir.':''),'ok');
+ }catch(e){
+  if(g===generation&&token){
+   const original=safeError(e);
+   const motivos={'Consulta aguardando fornecedor configurado':'Fornecedor não configurado ou inativo. Configure o vínculo na aba Fornecedores.','Selecione o fornecedor desta consulta':'Há mais de um fornecedor disponível. Ative o vínculo desejado na aba Fornecedores.','Defina o preco antes de ativar':'Defina o preço antes de ativar.','Nao foi possivel ativar o vinculo':'Não foi possível ativar o vínculo. Confira o fornecedor.'};
+   const motivo=motivos[original]||original;mostrarRetorno(motivo,true);message('msg',nomeServico+': '+motivo,'error');
+  }
+ }finally{if(g===generation){providerWriting=false;buttonBusy(toggle,false);}}
+},'btn '+(p.habilitado?'danger':'primary'));
+toggle.setAttribute('aria-label',(p.habilitado?'Desativar ':'Ativar ')+nomeServico);
+const availability=el('div',undefined,'regional-availability');availability.append(toggle,retorno);cell(tr,'Disponibilidade',availability);
+fragment.append(tr);}$('pricerows').replaceChildren(fragment);setHidden($('priceempty'),rows.length>0);priceSignature=signature;}
 $('demoform').onsubmit=async e=>{e.preventDefault();if(!token)return;const g=generation,b=e.submitter||$('demoform').querySelector('button[type=submit]');if(b.disabled)return;buttonBusy(b,true);$('demoresult').hidden=true;$('democredentials').textContent='';try{const email='demo-'+crypto.randomUUID().replace(/-/g,'')+'@example.com';const v=await req('/functions/v1/criar-acesso-demo','POST',{nome:$('demoname').value.trim(),email,tipo_acesso:$('demotype').value},token);if(g===generation){if(!v?.sucesso||!v.email||!v.senha)throw new Error('A função não retornou as credenciais.');$('democredentials').textContent=['CCV VEICULAR — Acesso demonstrativo','Site: '+new URL('./index.html',location.href).href,'E-mail: '+v.email,'Senha: '+v.senha,'Categoria: '+(kinds[v.tipo_acesso]||v.tipo_acesso),'Validade: 8 minutos a partir do primeiro acesso. Somente visualização.'].join('\n');$('demoresult').hidden=false;$('demoform').reset();message('msg');}}catch(e){if(g===generation)message('msg',safeError(e),'error');}finally{if(g===generation)buttonBusy(b,false);}};
 $('democopy').onclick=async()=>{if(!token||$('demoresult').hidden)return;try{await navigator.clipboard.writeText($('democredentials').textContent);message('msg','Dados copiados.','ok');}catch{message('msg','Selecione e copie os dados de acesso manualmente.');}};
 $('excluircliente').onclick=async()=>{if(!token||!detail||detailAction)return;const cliente=detail,g=generation;if(Number(cliente.saldo_centavos)!==0){message('detailmsg','O cliente possui saldo na carteira.','error');return;}const confirmacao=prompt('ATENÇÃO: Esta operação é definitiva.\n\nCliente: '+cliente.nome+'\n\nDigite EXCLUIR para confirmar.');if(confirmacao!=='EXCLUIR')return;const b=$('excluircliente');detailAction=true;buttonBusy(b,true);try{const resultado=await rpc('admin_excluir_cliente',{p_cliente_id:cliente.id,p_confirmacao:confirmacao});if(g!==generation)return;if(!resultado?.sucesso)throw new Error('Exclusão não confirmada.');await finishDetail(g,'Cliente excluído com sucesso.');}catch(e){if(g===generation)message('detailmsg',safeError(e),'error');}finally{if(g===generation){detailAction=false;buttonBusy(b,false);}}};
@@ -356,9 +387,208 @@ $('crv-test-run').onclick=async()=>{
 };
 
 
-let docAuthSeq=0;
-function docAuthReset(){docAuthSeq++;$('doc-auth-panel').hidden=true;$('doc-auth-form').reset();$('doc-auth-list').replaceChildren();buttonBusy($('doc-auth-submit'),false);}
-function docAuthOpen(d){docAuthReset();if(tab!=='clients'||d.modo_demo||d.tipo_acesso!=='despachante'||d.status!=='ativo'||!d.id)return;$('doc-auth-panel').hidden=false;void docAuthLoad(d.id);}
-async function docAuthLoad(id){const seq=++docAuthSeq,g=generation;const active=()=>seq===docAuthSeq&&g===generation&&token&&detail?.id===id&&$('detaildialog').open;const root=$('doc-auth-list');root.replaceChildren(el('p','Carregando autorizações…','muted'));try{const rows=await rpc('admin_listar_autorizacoes_documentais',{p_cliente_id:id});if(!active())return;if(!Array.isArray(rows))throw new Error('Resposta inesperada.');const frag=document.createDocumentFragment();if(!rows.length)frag.append(el('p','Nenhuma autorização registrada.','muted'));for(const row of rows){const d=el('div',undefined,'provider-box');d.style.margin='8px 0';const vigente=!row.revogada&&Date.parse(row.validade)>Date.now();d.append(el('strong',row.placa+' · '+(row.revogada?'Revogada':vigente?'Vigente':'Expirada')),el('p','Validade: '+date(row.validade),'muted'),el('p','Referência: '+row.referencia_verificacao,'muted'));if(!row.revogada){const f=el('form',undefined,'formgrid'),input=el('input'),b=el('button','Revogar','btn danger');input.required=true;input.minLength=8;input.maxLength=150;input.placeholder='Motivo da revogação';input.setAttribute('aria-label','Motivo da revogação');b.type='submit';f.append(input,b);f.onsubmit=async e=>{e.preventDefault();if(!active()||detailAction)return;detailAction=true;buttonBusy(b,true);try{const ok=await rpc('admin_revogar_autorizacao_documental',{p_cliente_id:id,p_placa:row.placa,p_motivo:input.value.trim()});if(active()){message('detailmsg',ok?'Autorização revogada.':'Autorização já revogada.','ok');await docAuthLoad(id);}}catch(err){if(active())message('detailmsg',safeError(err),'error');}finally{if(g===generation){detailAction=false;buttonBusy(b,false);}}};d.append(f);}frag.append(d);}root.replaceChildren(frag);}catch(e){if(active())root.replaceChildren(el('p',safeError(e),'muted'));}}
-$('doc-auth-form').onsubmit=async e=>{e.preventDefault();if(!token||!detail||detailAction||$('doc-auth-panel').hidden)return;const id=detail.id,g=generation,b=$('doc-auth-submit'),active=()=>g===generation&&detail?.id===id&&$('detaildialog').open;const placa=$('doc-auth-plate').value.toUpperCase().replace(/[\s-]/g,'');if(!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(placa)){message('detailmsg','Informe uma placa válida.','error');return;}detailAction=true;buttonBusy(b,true);try{const r=await rpc('admin_registrar_autorizacao_documental',{p_cliente_id:id,p_placa:placa,p_referencia:$('doc-auth-ref').value.trim(),p_horas:Number($('doc-auth-hours').value),p_verificacao_confirmada:$('doc-auth-verified').checked});if(!r?.sucesso)throw new Error('Registro não confirmado.');if(active()){$('doc-auth-form').reset();message('detailmsg','Autorização registrada até '+date(r.validade)+'.','ok');await docAuthLoad(id);}}catch(err){if(active())message('detailmsg',safeError(err),'error');}finally{if(g===generation){detailAction=false;buttonBusy(b,false);}}};
+function ccvResetTests(){for(const id of ['ccv-test-results','ccv-test-status','ccv-test-live-result','ccv-test-live-status']){const e=document.getElementById(id);if(e)e.replaceChildren();}const p=document.getElementById('ccv-test-print');if(p)p.disabled=true;}
+(()=>{
+const CONFIG = {
+    placa_senatran: { provider: "Fetch Brasil", api: "bin_placa", cost: 3 },
+    veiculo_agregados: { provider: "APIBrasil", api: "agregados-renavam", cost: 140 },
+    historico_vistorias: { provider: "Fetch Brasil", api: "laudo_veicular_historico", cost: 10 },
+    renajud: { provider: "Fetch Brasil", api: "renajud_restricoes", cost: 15 },
+    historico_multas: { provider: "Fetch Brasil", api: "renainf_multas", cost: 15 },
+    historico_veicular_premium: { provider: "Fetch Brasil", api: "hist_veicular", cost: 75 },
+    consulta_veicular_cadastral: { provider: "Fetch Brasil", api: "analise_risco", cost: 450 },
+    historico_emissoes_crv: { provider: "Fetch Brasil", api: "renavam_historico_crv", cost: 16 },
+};
+const cors = { "Access-Control-Allow-Origin": "https://tecmedclin-bit.github.io", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Cache-Control": "no-store" };
+const obj = (x) => x !== null && typeof x === "object" && !Array.isArray(x) ? x : {};
+const list = (x) => Array.isArray(x) ? x.filter(y => y !== null && typeof y === "object" && !Array.isArray(y)).map(obj) : [];
+const norm = (x) => typeof x === "string" ? x.trim().toUpperCase().replace(/[ -]/g, "") : "";
+const valid = (x) => /^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(x);
+const modern = (x) => /^[A-Z]{3}\d{4}$/.test(x) ? x.slice(0, 4) + "ABCDEFGHIJ"[Number(x[4])] + x.slice(5) : x;
+const equivalent = (a, b) => valid(norm(a)) && modern(norm(a)) === modern(b);
+const uuid = (x) => typeof x === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x);
+function put(to, k, x) { if (typeof x === "string" && x.trim() && x.length <= 180)
+    to[k] = x.trim();
+else if (typeof x === "boolean" || typeof x === "number" && Number.isFinite(x))
+    to[k] = x; }
+function map(to, from, pairs) { for (const [k, s] of Object.entries(pairs))
+    put(to, k, from[s]); }
+function count(x) { if (typeof x !== "number" && typeof x !== "string")
+    return null; if (!/^\d+$/.test(String(x)))
+    return null; const n = Number(x); return Number.isSafeInteger(n) && n >= 0 ? n : null; }
+function setCount(to, k, x) { const n = count(x); if (n !== null)
+    to[k] = n; }
+function check(x, placa) { if (!equivalent(x, placa))
+    throw Error("Identificacao divergente"); }
+function requiredArray(x) { if (!Array.isArray(x))
+    throw Error("Lista ausente"); return x; }
+const riskFlags = ["roubo_furto", "renajud", "alienacao_fiduciaria", "gravame_registrado", "leilao", "recall", "comunicacao_venda_ativa", "pendencia_crv", "vistoria_nao_conforme", "licenciamento_ano_atual"];
+const historyFlags = ["leilao", "remarketing_seguradora", "uso_policial", "ex_frota_publica", "ex_locadora", "remarketing_banco", "restricao_seguro", "roubo_furto", "indenizacao_integral", "sinistro_recuperado", "recuperado_sinistro", "acidente", "acidente_detalhado", "atendimento_sinistro", "danos_avarias", "chassi_adulterado", "uso_em_crime", "taxi_pcd", "laudo_cautelar", "quilometragem", "grande_frotista", "frota_empresa_privada", "demanda_judicial", "salvados", "exposicao_sinistro"];
+function flags(to, from, keys) { for (const k of keys)
+    if (typeof from[k] === "boolean")
+        put(to, k, from[k]); }
+function parse(codigo, raw, placa) {
+    const root = obj(raw), central = obj(root.api_central), r = Object.keys(central).length ? central : root;
+    const campos = {}, itens = [];
+    const add = (item) => { if (Object.keys(item).length)
+        itens.push(item); };
+    const limit = (rows) => { if (rows.length > 200)
+        campos.lista_parcial = true; return list(rows).slice(0, 200); };
+    if (codigo === "veiculo_agregados") {
+        if (root.error !== false || root.status_code !== 200 && root.status_code !== "200")
+            throw Error("Consulta nao confirmada");
+        const v = obj(root.data);
+        check(v.placa, placa);
+        map(campos, v, { marca_modelo: "marcaModelo", marca: "marca", modelo: "modelo", cor: "corVeiculo", combustivel: "combustivel", ano_fabricacao: "anoFabricacao", ano_modelo: "anoModelo", tipo: "tipoVeiculo", categoria: "categoria", municipio: "municipio", uf: "uf", potencia: "potencia", cilindradas: "cilindradas", lotacao: "capacidadePassageiro", pbt: "pbt", cmt: "capMaxTracao", carroceria: "tipoCarroceria" });
+        if (!campos.marca_modelo && !campos.modelo)
+            throw Error("Dados ausentes");
+    }
+    else if (codigo === "historico_vistorias") {
+        if (r.status !== "success")
+            throw Error("Consulta nao confirmada");
+        check(r.placa, placa);
+        const rows = requiredArray(r.vistorias);
+        setCount(campos, "total_registros", r.total_registros);
+        for (const v of limit(rows)) {
+            check(v.placa, placa);
+            const i = {};
+            map(i, v, { data: "data_emissao", empresa: "ecv", situacao: "status" });
+            add(i);
+        }
+        campos.registros_exibidos = itens.length;
+        campos.lista_parcial = campos.lista_parcial === true || typeof campos.total_registros === "number" && campos.total_registros > itens.length;
+        if (campos.total_registros === undefined)
+            throw Error("Total ausente");
+    }
+    else {
+        if (r.success !== true && r.sucesso !== true)
+            throw Error("Consulta nao confirmada");
+        switch (codigo) {
+            case "placa_senatran": {
+                const d = obj(r.data), v = obj(d.veiculo);
+                check(d.placa, placa);
+                check(v.placa, placa);
+                map(campos, v, { marca_modelo: "modelo_nome", marca: "marca_nome", cor: "cor_nome", combustivel: "combustivel_nome", ano_fabricacao: "ano_fabricacao", ano_modelo: "ano_modelo", tipo: "tipo_veiculo_nome", especie: "especie_veiculo_nome", municipio: "municipio_nome", uf: "municipio_uf", potencia: "potencia", cilindradas: "cilindradas", lotacao: "quantidade_passageiro", eixos: "eixos", pbt: "peso_bruto_total", carga: "capacidade_carga", cmt: "cap_maxima_tracao", carroceria: "carroceria_nome", atualizacao: "data_atualiacao", restricao_1: "restricao_1_nome", restricao_2: "restricao_2_nome", restricao_3: "restricao_3_nome", restricao_4: "restricao_4_nome" });
+                if (!campos.marca_modelo)
+                    throw Error("Dados ausentes");
+                break;
+            }
+            case "renajud": {
+                check(r.placa, placa);
+                if (r.placa_resposta !== undefined)
+                    check(r.placa_resposta, placa);
+                const rows = requiredArray(r.restricoes);
+                setCount(campos, "total_restricoes", r.quantidade);
+                const p = obj(r.processo);
+                setCount(campos, "ativas", p.qtde_restricoes_ativas);
+                setCount(campos, "inativas", p.qtde_restricoes_inativas);
+                for (const v of limit(rows)) {
+                    const i = {};
+                    map(i, v, { tipo: "desc_tipo_restricao", data: "data_inclusao_iso", hora: "hora_inclusao_iso", retirada: "retirada_em_iso" });
+                    put(i, "tribunal", p.codigo_tribunal);
+                    if (v.retirada_em_iso === null)
+                        i.situacao = "Sem registro de retirada";
+                    add(i);
+                }
+                campos.registros_exibidos = itens.length;
+                campos.lista_parcial = true; // abrangência de múltiplos processos ainda não confirmada
+                if (campos.total_restricoes === undefined)
+                    throw Error("Total ausente");
+                break;
+            }
+            case "historico_multas": {
+                check(r.placa, placa);
+                check(r.placa_resposta, placa);
+                const rows = requiredArray(r.infracoes);
+                setCount(campos, "total_registros", r.quantidade);
+                for (const v of limit(rows)) {
+                    const c = obj(v.ctb), i = {};
+                    map(i, v, { codigo: "cod_infracao", descricao: "cod_infracao_descricao", data: "data_infracao_iso", orgao: "orgao_autuador" });
+                    map(i, c, { gravidade: "nivel_gravidade", pontos: "pontos", valor_referencia: "valor_multa", artigo: "artigo_ctb" });
+                    if (v.exigivel === "0" || v.exigivel === "1")
+                        i.exigivel = v.exigivel === "1";
+                    add(i);
+                }
+                campos.registros_exibidos = itens.length;
+                campos.lista_parcial = campos.lista_parcial === true || typeof campos.total_registros === "number" && campos.total_registros > itens.length || typeof r.message === "string" && /limite/i.test(r.message);
+                if (campos.total_registros === undefined)
+                    throw Error("Total ausente");
+                break;
+            }
+            case "historico_veicular_premium": {
+                check(r.placa, placa);
+                flags(campos, obj(r.indicadores), historyFlags);
+                const f = obj(obj(r.fipe).valores);
+                map(campos, f, { fipe_valor: "valor_medio", fipe_mes: "mes_referencia" });
+                const h = obj(r.historicos);
+                for (const k of ["leilao", "indenizacao_integral"]) {
+                    for (const v of list(obj(h[k]).historico).slice(0, 100)) {
+                        const i = { tipo: k === "leilao" ? "Leilão" : "Indenização integral" };
+                        map(i, v, { ano: "ano", empresa: k === "leilao" ? "leiloeiro" : "seguradora", lote: "lote" });
+                        add(i);
+                    }
+                }
+                if (!Object.keys(campos).length)
+                    throw Error("Indicadores ausentes");
+                break;
+            }
+            case "consulta_veicular_cadastral": {
+                check(r.placa, placa);
+                const d = obj(r.dados), v = obj(d.veiculo);
+                check(v.placa, placa);
+                map(campos, v, { marca_modelo: "marca_modelo", cor: "cor", combustivel: "combustivel", ano_fabricacao: "ano_fabricacao", ano_modelo: "ano_modelo", tipo: "tipo", especie: "especie", categoria: "categoria", municipio: "municipio", uf: "uf", potencia: "potencia", cilindradas: "cilindradas", lotacao: "passageiros", carroceria: "carroceria", carga: "carga", atualizacao: "data_ultima_atualizacao" });
+                flags(campos, obj(d.indicadores_risco), riskFlags);
+                map(campos, obj(d.veredito), { nivel: "nivel", score: "score" });
+                setCount(campos, "total_multas", obj(d.multas).total_registros);
+                setCount(campos, "total_gravames", obj(d.financiamento).quantidade_gravames);
+                setCount(campos, "gravames_ativos", obj(d.financiamento).quantidade_gravames_ativos);
+                setCount(campos, "gravames_baixados", obj(d.financiamento).quantidade_gravames_baixados);
+                setCount(campos, "total_titulares", obj(d.historico_proprietarios).total_titulares);
+                if (!campos.marca_modelo)
+                    throw Error("Dados ausentes");
+                break;
+            }
+            case "historico_emissoes_crv": {
+                check(r.placa, placa);
+                const rows = requiredArray(r.ocorrencias);
+                setCount(campos, "total_registros", r.quantidade);
+                for (const v of limit(rows)) {
+                    const i = {};
+                    map(i, v, { data: "autorizacao_em_iso", motivo: "desc_motivo_emissao", codigo: "motivo_emissao", via: "num_via_crv", uf: "uf_jurisdicao", municipio: "desc_munic_emplac", situacao: "desc_indicador_situacao" });
+                    add(i);
+                }
+                campos.registros_exibidos = itens.length;
+                campos.lista_parcial = campos.lista_parcial === true || r.truncado === true || typeof campos.total_registros === "number" && campos.total_registros > itens.length;
+                if (campos.total_registros === undefined)
+                    throw Error("Total ausente");
+                break;
+            }
+            default: throw Error("Servico nao integrado");
+        }
+    }
+    return { placa, campos, itens };
+}
+
+const P='ABC1234';
+const scenarios=[
+ ['placa_senatran','Consulta por Placa — Base Nacional',{success:true,data:{placa:P,veiculo:{placa:P,modelo_nome:'VEÍCULO DEMONSTRATIVO',marca_nome:'EXEMPLO',ano_fabricacao:'2020',cor_nome:'PRATA',data_atualiacao:'2025-01-01',restricao_1_nome:'SEM RESTRICAO'}}},r=>r.campos.marca_modelo==='VEÍCULO DEMONSTRATIVO'],
+ ['veiculo_agregados','Veículo Agregados',{error:false,status_code:200,homolog:true,data:{placa:P,marcaModelo:'MODELO DEMONSTRATIVO',anoFabricacao:2020,anoModelo:2021,corVeiculo:'PRATA',chassi:'FICTICIO',renavam:'00000000000'}},r=>r.campos.ano_modelo===2021],
+ ['historico_vistorias','Consulta Histórico de Vistorias',{status:'success',placa:P,total_registros:1,vistorias:[{placa:P,data_emissao:'10/03/2025 14:30',ecv:'ECV EXEMPLO',status:'Aguardando'}]},r=>r.itens.length===1],
+ ['renajud','RENAJUD',{success:true,placa:P,placa_resposta:P,quantidade:2,restricoes:[{desc_tipo_restricao:'Circulação',data_inclusao_iso:'2025-03-28',retirada_em_iso:null},{desc_tipo_restricao:'Transferência',data_inclusao_iso:'2024-11-25',retirada_em_iso:null}],processo:{codigo_tribunal:'TJEX',qtde_restricoes_ativas:'2',qtde_restricoes_inativas:'0'}},r=>r.itens.length===2&&r.campos.lista_parcial===true],
+ ['historico_multas','Consulta Histórico de Multas',{success:true,placa:P,placa_resposta:'ABC1C34',quantidade:2,infracoes:[{cod_infracao:'EXEMPLO',cod_infracao_descricao:'Infração demonstrativa',data_infracao_iso:'2025-02-01',exigivel:'0',ctb:{valor_multa:'100.00',pontos:'4'}}],message:'Limite da consulta'},r=>r.campos.lista_parcial===true&&r.itens[0].exigivel===false],
+ ['historico_veicular_premium','Histórico de Leilão',{success:true,placa:P,indicadores:{leilao:true,roubo_furto:false},historicos:{leilao:{historico:[{ano:2020,leiloeiro:'EMPRESA EXEMPLO',lote:'TESTE'}]}}},r=>r.campos.leilao===true&&r.itens.length===1],
+ ['consulta_veicular_cadastral','Consulta de Risco Veicular Completa',{success:true,placa:P,dados:{veiculo:{placa:P,marca_modelo:'VEÍCULO DEMONSTRATIVO',ano_fabricacao:2020},indicadores_risco:{roubo_furto:false,renajud:true},veredito:{nivel:'DEMONSTRATIVO',score:50}}},r=>r.campos.renajud===true],
+ ['historico_emissoes_crv','Histórico de Emissões do CRV',{success:true,placa:P,quantidade:1,ocorrencias:[{autorizacao_em_iso:'2025-01-01T10:00:00',desc_motivo_emissao:'Segunda via',motivo_emissao:'14',num_via_crv:2,uf_jurisdicao:'RJ',num_ident_prop:'DADO FICTÍCIO'}]},r=>r.itens.length===1&&!('num_ident_prop' in r.itens[0])],
+];
+function testOne(s){const r=parse(s[0],structuredClone(s[2]),P);if(!s[3](r))throw Error('Resultado inesperado');return r;}
+
+const sel=$('ccv-test-select'),result=$('ccv-test-results'),status=$('ccv-test-status'),print=$('ccv-test-print');
+for(const s of scenarios){const opt=el('option',s[1]);opt.value=s[0];sel.append(opt);}
+function renderOne(s){const box=el('div',undefined,'panel');box.style.margin='12px 0';try{const r=testOne(s);box.append(el('h3','OK — '+s[1]),el('p','Dados fictícios — sem validade comercial','sectionnote'));const pre=el('pre',JSON.stringify(r,null,2));pre.style.whiteSpace='pre-wrap';pre.style.overflowWrap='anywhere';box.append(pre);result.append(box);return true;}catch(e){box.append(el('h3','Falha — '+s[1]),el('p','O formato demonstrativo não passou na validação.'));result.append(box);return false;}}
+function run(rows){if(!token)return;result.replaceChildren();const count=rows.map(renderOne).filter(Boolean).length;status.textContent=count+' de '+rows.length+' simulações passaram. Nenhuma chamada comercial realizada.';print.disabled=false;}
+$('ccv-test-one').onclick=()=>run(scenarios.filter(s=>s[0]===sel.value));$('ccv-test-all').onclick=()=>run(scenarios);
+print.onclick=()=>{if(!token||!result.childElementCount)return;const w=window.open('','_blank');if(!w){status.textContent='Permita pop-ups para imprimir.';return;}w.opener=null;const d=w.document;d.title='CCV | Teste demonstrativo';const heading=d.createElement('h1');heading.textContent='CCV — RESULTADO DE TESTE FICTÍCIO';d.body.append(heading);const info=d.createElement('p');info.textContent='Sem validade comercial ou oficial. Nenhuma consulta ao fornecedor foi realizada nesta simulação.';d.body.append(info);for(const node of result.children){d.body.append(d.importNode(node,true));}w.focus();w.print();};
+$('ccv-test-live').onclick=async()=>{if(!token)return;const btn=$('ccv-test-live'),st=$('ccv-test-live-status'),out=$('ccv-test-live-result');if(btn.disabled)return;if(!confirm('Enviar uma consulta demonstrativa à APIBrasil em homologação? O fornecedor deve confirmar que o custo foi zero.'))return;const g=generation;btn.disabled=true;st.textContent='Consultando homologação…';out.textContent='';try{const data=await req('/functions/v1/consulta-teste-ccv','POST',{confirmar_homologacao:true},token);if(g!==generation||!token)return;if(data?.sucesso!==true||data.homologacao!==true||data.custo_informado!==0)throw Error('Homologação gratuita não confirmada.');st.textContent='Homologação confirmada pelo fornecedor — custo informado R$ 0,00.';out.textContent=JSON.stringify(data.campos,null,2);}catch(e){if(g===generation&&token)st.textContent=safeError(e);}finally{btn.disabled=false;}};
+})();
+
 </script></body></html>
