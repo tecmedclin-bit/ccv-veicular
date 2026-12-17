@@ -379,11 +379,18 @@ const cvLoteLabels={codigo_seguranca_crv:'Código de segurança do CRV',marca_mo
 function cvLoteLabel(k){return cvLoteLabels[k]||k.replaceAll('_',' ').replace(/^./,x=>x.toUpperCase());}
 const cvLoteFields=new Set(('codigo_seguranca_crv placa marca_modelo marca modelo cor combustivel ano_fabricacao ano_modelo tipo especie categoria municipio uf potencia cilindradas lotacao eixos pbt carga cmt carroceria atualizacao restricao_1 restricao_2 restricao_3 restricao_4 total_registros registros_exibidos lista_parcial total_restricoes ativas inativas nivel score leilao remarketing_seguradora uso_policial ex_frota_publica ex_locadora remarketing_banco restricao_seguro roubo_furto indenizacao_integral sinistro_recuperado recuperado_sinistro acidente acidente_detalhado atendimento_sinistro danos_avarias chassi_adulterado uso_em_crime taxi_pcd laudo_cautelar quilometragem grande_frotista frota_empresa_privada demanda_judicial salvados exposicao_sinistro fipe_valor fipe_mes renajud alienacao_fiduciaria gravame_registrado recall comunicacao_venda_ativa pendencia_crv vistoria_nao_conforme licenciamento_ano_atual total_multas total_gravames gravames_ativos gravames_baixados total_titulares total_proprietarios licenciamento_validade situacao chassi_remarcado restricoes_total restricoes_administrativas restricoes_renajud indicador_ipva_licenciamento indicador_multas data_pre_cadastro nome_proprietario cpf_proprietario').split(' '));
 const cvLoteItemFields=new Set('tipo data hora retirada situacao uf municipio motivo via descricao codigo orgao gravidade pontos valor_referencia exigivel artigo ano empresa tribunal lote'.split(' '));
-function cvLoteReportData(r,codigo=''){if(r?.formato!=='ccv_lote_v1'||!cvValidPlate(r.placa)||!r.campos||typeof r.campos!=='object'||Array.isArray(r.campos)||!Array.isArray(r.itens)||r.itens.length>200)throw Error('Relatório inválido');const v={placa:r.placa},groups=[];let n=0;function addGroup(label,o,allowed){if(!o||typeof o!=='object'||Array.isArray(o))throw Error('Item inválido');const fields=[];for(const [k,x] of Object.entries(o)){if(!allowed.has(k))continue;if(k==='nome_proprietario'&&x!=='********'||k==='cpf_proprietario'&&x!=='***.***.***-**')continue;if(typeof x!=='string'&&typeof x!=='number'&&typeof x!=='boolean')continue;const key='campo_'+(++n);v[key]=typeof x==='boolean'?(k==='lista_parcial'?(x?'Sim — cobertura não integral confirmada':'Não indicado'):x?'Sim':'Não informado como presente'):String(x);fields.push([key,cvLoteLabel(k)]);}if(fields.length)groups.push([label,fields]);}addGroup('Informações da consulta',r.campos,cvLoteFields);if(codigo==='consulta_completa'){
+function cvLoteReportData(r,codigo=''){if(r?.formato!=='ccv_lote_v1'||!cvValidPlate(r.placa)||!r.campos||typeof r.campos!=='object'||Array.isArray(r.campos)||!Array.isArray(r.itens)||r.itens.length>200)throw Error('Relatório inválido');const v={placa:r.placa},groups=[];let n=0;function addGroup(label,o,allowed){if(!o||typeof o!=='object'||Array.isArray(o))throw Error('Item inválido');const fields=[];for(const [k,x] of Object.entries(o)){if(!allowed.has(k))continue;if(k==='nome_proprietario'&&x!=='********'||k==='cpf_proprietario'&&x!=='***.***.***-**')continue;if(typeof x!=='string'&&typeof x!=='number'&&typeof x!=='boolean')continue;const key='campo_'+(++n);v[key]=typeof x==='boolean'?(k==='lista_parcial'?(x?'Sim — cobertura não integral confirmada':'Não indicado'):x?'Sim':'Não informado como presente'):String(x);fields.push([key,codigo==='consulta_completa'&&k==='atualizacao'?'Data de cadastro':cvLoteLabel(k)]);}if(fields.length)groups.push([label,fields]);}
+ const camposRelatorio=codigo==='consulta_completa'?{...r.campos}:r.campos;
+ if(codigo==='consulta_completa'){
+  for(const campo of ['potencia','pbt','atualizacao']){
+   if(camposRelatorio[campo]==null||String(camposRelatorio[campo]).trim()==='')camposRelatorio[campo]='***';
+  }
+ }
+ addGroup('Informações da consulta',camposRelatorio,cvLoteFields);if(codigo==='consulta_completa'){
  const extras={
   'Identificação veicular':{placa_anterior:'Placa anterior',chassi:'Chassi',renavam:'RENAVAM',motor:'Número do motor'},
   'Características':{grupo:'Grupo',montagem:'Montagem',nacional:'Fabricação nacional'},
-  'Registro e licenciamento':{uf_destino:'UF de destino',emplacado_em:'Data do emplacamento',uf_faturamento:'UF do faturamento',via_crv:'Via do CRV'},
+  'Registro e licenciamento':{uf_destino:'UF de destino',emplacado_em:'Data do emplacamento',uf_faturamento:'UF do faturamento',ano_licenciamento:'Ano do licenciamento',via_crv:'Via do CRV'},
   'Restrições':{restricao_descricao:'Descrição da restrição',descricao_limitada:'Descrições limitadas pela fonte'}
  };
  for(const [titulo,labels] of Object.entries(extras)){
@@ -392,6 +399,11 @@ function cvLoteReportData(r,codigo=''){if(r?.formato!=='ccv_lote_v1'||!cvValidPl
    if(!i||i.tipo!==titulo||!Object.hasOwn(labels,i.codigo))continue;
    if(typeof i.descricao!=='string'&&typeof i.descricao!=='number')continue;
    const key='campo_'+(++n);v[key]=String(i.descricao);fields.push([key,labels[i.codigo]]);
+  }
+  if(titulo==='Registro e licenciamento'){
+   const faltante=label=>{const key='campo_'+(++n);v[key]='***';fields.push([key,label]);};
+   if(!fields.some(([,label])=>label==='Data do emplacamento'))faltante('Data do emplacamento');
+   if(!fields.some(([,label])=>label==='Ano do licenciamento')&&(r.campos.licenciamento_validade==null||String(r.campos.licenciamento_validade).trim()===''))faltante('Ano/validade do licenciamento');
   }
   if(fields.length)groups.push([titulo,fields]);
  }
