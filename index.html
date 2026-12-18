@@ -1368,7 +1368,7 @@ async function cvConsultarBoaVistaPj(row,cnpjRaw){
  cvClearReport();cvRequest++;cvConsultaOcupada=true;cvConsultaCodigoAtivo=codigo;by('cv-refresh').disabled=true;cvAtualizarBotoesConsulta();root.hidden=true;
  let httpConsulta=0;
  try{
-  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-boavista-pj',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({codigo,cnpj,preco_centavos:preco,confirmar:true,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(55000)});
+  const res=await fetch(SUPABASE_URL+'/functions/v1/credito-boavista-pj',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({codigo,cnpj,preco_centavos:preco,confirmar:true,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(55000)});
   httpConsulta=res.status;
   const r=await res.json().catch(()=>null);
   if(res.ok&&r?.sucesso===true&&cvUuidPendente(r.protocolo)&&cvUuidPendente(r.consulta_id)){
