@@ -154,14 +154,6 @@
 
 
 /* Resultado informativo HTML — mesma paleta clara dos relatórios CCV. */
-#ccv-pdf-viewer.ccv-html-viewer{width:min(960px,calc(100vw - 48px));max-width:calc(100vw - 48px);background:#ffffff;color:#182b39;border-color:#d5dfe4;color-scheme:light}
-.ccv-html-viewer .ccv-pdf-header,.ccv-html-viewer .ccv-pdf-footer{background:#ffffff;color:#182b39;border-color:#d5dfe4}
-.ccv-html-viewer .ccv-pdf-header .close{color:#51636e}
-.ccv-html-viewer .ccv-pdf-footer .btn{background:#ffffff;color:#203a4b;border-color:#bacbd3}
-.ccv-html-viewer .ccv-pdf-footer .btn:hover{background:#f0f5f7}
-.ccv-html-viewer .ccv-pdf-footer .btn.primary{background:#203a4b;border-color:#203a4b;color:#ffffff}
-.ccv-html-viewer .ccv-pdf-footer .btn.primary:hover{background:#2c5064}
-.ccv-html-viewer .ccv-pdf-pages{display:block;padding:20px;background:#ffffff;overflow:auto}
 .ccv-html-report{max-width:920px;margin:0 auto;background:#ffffff;color:#182b39;font-family:Arial,sans-serif;font-size:14px;line-height:1.5}
 .ccv-html-report .ccv-html-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:10px 0 16px;border:0;border-bottom:1px solid #d5dfe4;background:#ffffff;margin:0 0 16px}
 .ccv-html-report .ccv-html-brand{color:#182b39;font-size:23px;font-weight:800;letter-spacing:.02em;border-left:5px solid #3196a8;padding-left:10px;margin-bottom:10px;line-height:1.15}
@@ -177,9 +169,24 @@
 .ccv-html-report dd{font-size:14px;color:#182b39;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 .ccv-html-report .ccv-html-note{font-size:12px;color:#51636e;border-top:1px solid #d5dfe4;padding-top:10px;margin:10px 0 0}
 .ccv-html-report figure{margin:0;padding:14px;text-align:center;background:#ffffff}
-.ccv-html-viewer .ccv-html-report figure img,.ccv-html-viewer .ccv-html-report figure canvas{display:block;max-width:100%;width:auto;height:auto;max-height:520px;margin:0 auto;background:#f5f8fa;border-radius:0;box-shadow:none;object-fit:contain}
 .ccv-html-report figcaption{font-size:12px;color:#51636e;margin-top:8px}
-@media(max-width:600px){#ccv-pdf-viewer.ccv-html-viewer{width:calc(100vw - 20px);max-width:calc(100vw - 20px)}.ccv-html-viewer .ccv-pdf-pages{padding:10px}.ccv-html-report dl{grid-template-columns:minmax(0,1fr)}.ccv-html-report .ccv-html-intro{flex-direction:column;padding:8px 0 12px}.ccv-html-report .ccv-html-field{padding:10px 12px}.ccv-html-report dd{font-size:13px}}
+@media(max-width:600px){.ccv-html-report dl{grid-template-columns:minmax(0,1fr)}.ccv-html-report .ccv-html-intro{flex-direction:column;padding:8px 0 12px}.ccv-html-report .ccv-html-field{padding:10px 12px}.ccv-html-report dd{font-size:13px}}
+
+/* Relatórios informativos são uma página interna do painel, não uma janela. */
+#client-view .cv-content.ccv-inline-open>section[data-cv-page]{display:none!important}
+#client-view .ccv-inline-viewer{position:static;width:auto;max-width:none;min-width:0;margin:0 0 16px;padding:0;border:1px solid #d5dfe4;border-radius:10px;overflow:visible;background:#ffffff;color:#182b39;color-scheme:light;box-shadow:none}
+#client-view .ccv-inline-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #d5dfe4;background:#ffffff;color:#182b39;border-radius:10px 10px 0 0}
+#client-view .ccv-inline-toolbar h2{margin:0;font-size:18px;line-height:1.35;color:#182b39;overflow-wrap:anywhere}
+#client-view .ccv-inline-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#client-view .ccv-inline-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;margin:0;width:auto;min-height:36px;background:#ffffff;color:#203a4b;border:1px solid #bacbd3;border-radius:6px;font-size:13px}
+#client-view .ccv-inline-actions .btn:hover{background:#f0f5f7}
+#client-view .ccv-inline-actions .btn.primary{background:#203a4b;color:#ffffff;border-color:#203a4b}
+#client-view .ccv-inline-actions .btn.primary:hover{background:#2c5064}
+#client-view .ccv-inline-actions svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#client-view .ccv-inline-body{padding:20px;background:#ffffff;border-radius:0 0 10px 10px}
+#client-view .ccv-inline-body .ccv-html-report{max-width:none}
+#client-view .ccv-inline-viewer figure img,#client-view .ccv-inline-viewer figure canvas{display:block;max-width:100%;width:auto;height:auto;max-height:520px;margin:0 auto;background:#f5f8fa;object-fit:contain}
+@media(max-width:600px){#client-view .ccv-inline-toolbar{padding:12px}#client-view .ccv-inline-toolbar h2{font-size:16px}#client-view .ccv-inline-actions{width:100%}#client-view .ccv-inline-actions .btn{flex:1 1 auto;padding:8px;font-size:11px}#client-view .ccv-inline-body{padding:10px}}
 
 /* Abertura CCV: somente a moldura do scanner se desloca para o cabeçalho. */
 .ccv-brand-scan{position:fixed;z-index:19;pointer-events:none;color:#67d8e9;overflow:visible;transform-origin:top left;}
@@ -467,7 +474,15 @@ function cvReportIcon(type){const s=document.createElementNS('http://www.w3.org/
 // Mesmo visualizador para PDFs locais e documentos originais autorizados.
 function cvPdfButton(label,type,primary,action){const button=cvEl('button','btn'+(primary?' primary':''));button.type='button';if(type==='view'){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z');svg.append(path);button.append(svg);}else if(type)button.append(cvReportIcon(type));button.append(cvEl('span','',label));button.onclick=action;return button;}
 function cvSavePdf(doc){const url=URL.createObjectURL(doc.blob);const a=document.createElement('a');a.href=url;a.download=doc.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
-function cvClosePdfViewer(){const d=by('ccv-pdf-viewer');if(d){if(d.open)d.close();d.ccvDispose?.();d.remove();}const p=by('ccv-pdf-print');if(p)p.remove();document.body.classList.remove('ccv-pdf-printing');}
+function cvCloseInlineReport(){
+ const pane=by('ccv-inline-result');
+ if(!pane)return;
+ const parent=pane.parentElement;
+ pane.ccvPrintCleanup?.();
+ pane.remove();
+ parent?.classList.remove('ccv-inline-open');
+}
+function cvClosePdfViewer(){cvCloseInlineReport();const d=by('ccv-pdf-viewer');if(d){if(d.open)d.close();d.ccvDispose?.();d.remove();}const p=by('ccv-pdf-print');if(p)p.remove();document.body.classList.remove('ccv-pdf-printing');}
 
 // CCV_RESULTADO_HTML_V1 — nenhum acesso ao fornecedor; usa os mesmos dados do PDF.
 const cvCodigosPdfObrigatorio=new Set(['codigo_crv','codigo_crv_portal','crlv','atpv']);
@@ -531,12 +546,12 @@ function cvMontarRelatorioHtml(report){
  if(report.nota)article.append(cvEl('p','ccv-html-note',report.nota));
  return article;
 }
-async function cvImprimirRelatorioLocal(doc,valid,dialog){
- if(!valid()||!dialog.open||by('ccv-pdf-print'))return;
+async function cvImprimirRelatorioLocal(doc,valid,pane){
+ if(!valid()||!pane.isConnected||by('ccv-pdf-print'))return;
  const host=cvEl('div');host.id='ccv-pdf-print';const urls=[];
  let closed=false;
  const cleanup=()=>{if(closed)return;closed=true;host.remove();for(const url of urls)URL.revokeObjectURL(url);document.body.classList.remove('ccv-pdf-printing');window.removeEventListener('afterprint',cleanup);};
- dialog.ccvPrintCleanup=cleanup;
+ pane.ccvPrintCleanup=cleanup;
  try{
   const pages=doc.pages;
   if(!pages?.length)throw Error('Documento indisponível');
@@ -546,30 +561,30 @@ async function cvImprimirRelatorioLocal(doc,valid,dialog){
   }
   document.body.append(host);
   await Promise.all(Array.from(host.querySelectorAll('img'),im=>im.decode()));
-  if(closed||!valid()||!dialog.open){cleanup();return;}
+  if(closed||!valid()||!pane.isConnected){cleanup();return;}
   document.body.classList.add('ccv-pdf-printing');
   window.addEventListener('afterprint',cleanup);
   window.print();
- }catch{cleanup();if(valid()&&dialog.open)cvMostrarErroConsulta('Não foi possível imprimir. Use Baixar PDF, sem repetir a consulta.');}
+ }catch{cleanup();if(valid()&&pane.isConnected)cvMostrarErroConsulta('Não foi possível imprimir. Use Baixar PDF, sem repetir a consulta.');}
 }
 function cvOpenRelatorioHtml(doc,valid){
  if(!valid())return;
  cvClosePdfViewer();
- const d=cvEl('dialog','ccv-html-viewer');d.id='ccv-pdf-viewer';d.setAttribute('aria-labelledby','ccv-pdf-title');
- const head=cvEl('div','ccv-pdf-header');const title=cvEl('h2','',doc.title);title.id='ccv-pdf-title';
- const x=cvEl('button','close','×');x.type='button';x.setAttribute('aria-label','Fechar resultado');x.onclick=cvClosePdfViewer;head.append(title,x);
- const area=cvEl('div','ccv-pdf-pages');area.append(cvMontarRelatorioHtml(doc.report));
- const foot=cvEl('div','ccv-pdf-footer');
- const valido=()=>valid()&&d.isConnected&&d.open;
+ const host=by('client-view')?.querySelector('.cv-content');
+ if(!host||!valid())return;
+ const pane=cvEl('section','ccv-inline-viewer');pane.id='ccv-inline-result';pane.setAttribute('aria-labelledby','ccv-inline-title');
+ const toolbar=cvEl('div','ccv-inline-toolbar');const title=cvEl('h2','',doc.title);title.id='ccv-inline-title';
+ const actions=cvEl('div','ccv-inline-actions');
+ const area=cvEl('div','ccv-inline-body');area.append(cvMontarRelatorioHtml(doc.report));
+ const valido=()=>valid()&&pane.isConnected&&host.classList.contains('ccv-inline-open');
  const download=cvPdfButton('Baixar PDF','pdf',true,()=>{if(!valido())return;try{cvSavePdf(doc);}catch{cvMostrarErroConsulta('Não foi possível preparar o PDF. Tente novamente sem repetir a consulta.');}});
- const print=cvPdfButton('Imprimir','print',false,async()=>{if(!valido())return;print.disabled=true;try{await cvImprimirRelatorioLocal(doc,valido,d);}finally{if(d.isConnected)print.disabled=false;}});
- const close=cvPdfButton('Fechar',null,false,cvClosePdfViewer);foot.append(download,print,close);
- d.append(head,area,foot);
- d.ccvDispose=()=>{d.ccvPrintCleanup?.();};
- d.addEventListener('cancel',e=>{e.preventDefault();cvClosePdfViewer();});
- d.addEventListener('close',()=>{if(d.isConnected){d.ccvDispose?.();d.remove();}});
- document.body.append(d);
- try{d.showModal();}catch(e){d.remove();throw e;}
+ const print=cvPdfButton('Imprimir','print',false,async()=>{if(!valido())return;print.disabled=true;try{await cvImprimirRelatorioLocal(doc,valido,pane);}finally{if(pane.isConnected)print.disabled=false;}});
+ const close=cvPdfButton('Fechar',null,false,cvCloseInlineReport);
+ actions.append(download,print,close);toolbar.append(title,actions);pane.append(toolbar,area);
+ host.append(pane);host.classList.add('ccv-inline-open');
+ // Não muda hidden nas abas originais: mantém a origem e as validações do histórico.
+ title.tabIndex=-1;
+ try{title.focus({preventScroll:true});pane.scrollIntoView({block:'start',behavior:'instant'});}catch{}
 }
 
 function cvOpenPdfViewer(doc,valid){if(!valid())return;if(doc.report&&!doc.forcePdf)return cvOpenRelatorioHtml(doc,valid);cvClosePdfViewer();const d=cvEl('dialog');d.id='ccv-pdf-viewer';d.setAttribute('aria-labelledby','ccv-pdf-title');const head=cvEl('div','ccv-pdf-header');const title=cvEl('h2','',doc.title);title.id='ccv-pdf-title';const x=cvEl('button','close','×');x.type='button';x.setAttribute('aria-label','Fechar visualizador');x.onclick=cvClosePdfViewer;head.append(title,x);const area=cvEl('div','ccv-pdf-pages');const urls=[];let frame=null;const imgs=[];
@@ -662,7 +677,7 @@ function cvBuildReportPdfOriginal(v,protocol,stamp,groups=cvReportGroups,reportN
  const xref=pos;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(let i=1;i<offsets.length;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');return {blob:new Blob(chunks,{type:'application/pdf'}),pages,filename:'CCV-consulta-'+v.placa+'.pdf',title:reportName+' — '+cvPlateText(v.placa)};
 }
 
-function cvTab(name){if(!session||session.perfil.modo_demo||session.perfil.status!=='ativo'||by('client-view').hidden)return;if(cvConsultaOcupada)return;if(name!=='home'&&name!=='services')cvClearReport();for(const el of document.querySelectorAll('[data-cv-page]'))el.hidden=el.dataset.cvPage!==(name==='home'?'services':name);for(const el of document.querySelectorAll('[data-cv-tab]')){if(el.dataset.cvTab===name)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');}if((name==='home'||name==='services')&&!cvReady&&!cvLoading)void cvLoad();if(name==='history'){void cvHistLoad('history');void cvLoadLoteHistory(0);void cvLoadBoavistaHistory(0);}if(name==='finance'){void cvHistLoad('recargas');void cvHistLoad('movs');}}
+function cvTab(name){if(!session||session.perfil.modo_demo||session.perfil.status!=='ativo'||by('client-view').hidden)return;if(cvConsultaOcupada)return;cvCloseInlineReport();if(name!=='home'&&name!=='services')cvClearReport();for(const el of document.querySelectorAll('[data-cv-page]'))el.hidden=el.dataset.cvPage!==(name==='home'?'services':name);for(const el of document.querySelectorAll('[data-cv-tab]')){if(el.dataset.cvTab===name)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');}if((name==='home'||name==='services')&&!cvReady&&!cvLoading)void cvLoad();if(name==='history'){void cvHistLoad('history');void cvLoadLoteHistory(0);void cvLoadBoavistaHistory(0);}if(name==='finance'){void cvHistLoad('recargas');void cvHistLoad('movs');}}
 function cvClear(){cvAtualizadoresBotoesConsulta.clear();cvAutoStop();cvLoteHistorySeq++;by('cv-lote-history')?.remove();cvBoavistaHistorySeq++;by('cv-boavista-history')?.remove();cvConsultaAutorizada=false;cvConsultaOcupada=false;cvConsultaCodigoAtivo='';cvConsultaPreco=null;cvSaldoCentavos=null;cvPlacaDigitada='';cvConsultaIncerta=false;cvConciliacaoSessao=null;cvPendenciasServico.clear();cvClearReport();cvPixReset();cvHistReset();cvRequest++;cvRows=[];cvLoading=false;cvReady=false;by('client-view').hidden=true;for(const id of ['cv-welcome','cv-category','cv-name','cv-kind','cv-service-status'])by(id).textContent='';by('cv-balance').textContent='—';by('cv-balance-status').textContent='Aguardando consulta do saldo';by('cv-count').textContent='—';by('cv-search').value='';by('cv-services').replaceChildren();by('cv-refresh').disabled=false;}
 const cvLoteCodes=new Set(['renavam_placa_completo','codigo_crv','consulta_completa','base_estadual','placa_senatran','veiculo_agregados','historico_vistorias','renajud','historico_multas','historico_veicular_premium','consulta_veicular_cadastral','historico_emissoes_crv']);
 const cvLoteLabels={codigo_seguranca_crv:'Código de segurança do CRV',marca_modelo:'Marca e modelo',ano_fabricacao:'Ano de fabricação',ano_modelo:'Ano modelo',uf:'UF',pbt:'PBT',cmt:'CMT',fipe_valor:'Valor FIPE',fipe_mes:'Referência FIPE',renajud:'RENAJUD',cpf_proprietario:'CPF do proprietário',nome_proprietario:'Nome do proprietário',licenciamento_validade:'Validade do licenciamento',lista_parcial:'Retorno possivelmente parcial',exigivel:'Exigível (segundo a base)',valor_referencia:'Valor de referência da multa',total_registros:'Total informado',registros_exibidos:'Registros exibidos',atualizacao:'Atualização cadastral',score:'Indicador de risco',uf:'UF'};
