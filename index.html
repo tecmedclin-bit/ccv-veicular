@@ -153,27 +153,33 @@
 @media print{body.ccv-pdf-printing{margin:0!important;background:white!important}body.ccv-pdf-printing>*{display:none!important}body.ccv-pdf-printing>#ccv-pdf-print{display:block!important;margin:0!important;padding:0!important}#ccv-pdf-print img{display:block;width:100%;max-height:272mm;object-fit:contain;break-after:page;page-break-after:always}#ccv-pdf-print img:last-child{break-after:auto;page-break-after:auto}}
 
 
-/* Resultado informativo HTML: mantém o leitor de PDF para os documentos. */
-#ccv-pdf-viewer.ccv-html-viewer{width:min(960px,calc(100vw - 48px));max-width:calc(100vw - 48px)}
-.ccv-html-viewer .ccv-pdf-pages{display:block;padding:18px;background:#0c151d;overflow:auto}
-.ccv-html-report{max-width:920px;margin:0 auto;color:#edf5f8;font-size:14px;line-height:1.5}
-.ccv-html-report .ccv-html-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 18px;border:1px solid #344a57;border-radius:10px;background:#14212b;margin:0 0 16px}
-.ccv-html-report .ccv-html-brand{color:#7bd6e4;font-size:13px;font-weight:800;letter-spacing:.06em}
-.ccv-html-report .ccv-html-description{font-size:17px;font-weight:700;margin:6px 0;overflow-wrap:anywhere}
-.ccv-html-report .ccv-html-meta{font-size:12px;color:#a8bac7;overflow-wrap:anywhere;margin:4px 0}
-.ccv-html-report section{border:1px solid #344a57;border-radius:10px;overflow:hidden;margin:0 0 14px;background:#121e28}
-.ccv-html-report section h3{font-size:13px;font-weight:700;background:#203a4b;color:#eaf5f8;margin:0;padding:11px 14px;line-height:1.4;overflow-wrap:anywhere}
-.ccv-html-report dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#344a57;margin:0}
-.ccv-html-report .ccv-html-field{background:#14212b;min-width:0;padding:12px 14px}
-.ccv-html-report .ccv-html-field:nth-child(4n+3),.ccv-html-report .ccv-html-field:nth-child(4n+4){background:#172530}
+/* Resultado informativo HTML — mesma paleta clara dos relatórios CCV. */
+#ccv-pdf-viewer.ccv-html-viewer{width:min(960px,calc(100vw - 48px));max-width:calc(100vw - 48px);background:#ffffff;color:#182b39;border-color:#d5dfe4;color-scheme:light}
+.ccv-html-viewer .ccv-pdf-header,.ccv-html-viewer .ccv-pdf-footer{background:#ffffff;color:#182b39;border-color:#d5dfe4}
+.ccv-html-viewer .ccv-pdf-header .close{color:#51636e}
+.ccv-html-viewer .ccv-pdf-footer .btn{background:#ffffff;color:#203a4b;border-color:#bacbd3}
+.ccv-html-viewer .ccv-pdf-footer .btn:hover{background:#f0f5f7}
+.ccv-html-viewer .ccv-pdf-footer .btn.primary{background:#203a4b;border-color:#203a4b;color:#ffffff}
+.ccv-html-viewer .ccv-pdf-footer .btn.primary:hover{background:#2c5064}
+.ccv-html-viewer .ccv-pdf-pages{display:block;padding:20px;background:#ffffff;overflow:auto}
+.ccv-html-report{max-width:920px;margin:0 auto;background:#ffffff;color:#182b39;font-family:Arial,sans-serif;font-size:14px;line-height:1.5}
+.ccv-html-report .ccv-html-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:10px 0 16px;border:0;border-bottom:1px solid #d5dfe4;background:#ffffff;margin:0 0 16px}
+.ccv-html-report .ccv-html-brand{color:#182b39;font-size:23px;font-weight:800;letter-spacing:.02em;border-left:5px solid #3196a8;padding-left:10px;margin-bottom:10px;line-height:1.15}
+.ccv-html-report .ccv-html-description{color:#182b39;font-size:17px;font-weight:700;margin:6px 0;overflow-wrap:anywhere}
+.ccv-html-report .ccv-html-meta{font-size:12px;color:#51636e;overflow-wrap:anywhere;margin:4px 0}
+.ccv-html-report section{border:1px solid #d5dfe4;border-radius:0;overflow:hidden;margin:0 0 14px;background:#ffffff}
+.ccv-html-report section h3{font-size:12px;font-weight:700;background:#203a4b;color:#ffffff;text-transform:uppercase;margin:0;padding:9px 12px;line-height:1.4;overflow-wrap:anywhere}
+.ccv-html-report dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#d5dfe4;margin:0}
+.ccv-html-report .ccv-html-field{background:#f5f8fa;min-width:0;padding:10px 12px}
+.ccv-html-report .ccv-html-field:nth-child(4n+3),.ccv-html-report .ccv-html-field:nth-child(4n+4){background:#ffffff}
 .ccv-html-report .ccv-html-field.ccv-html-full{grid-column:1/-1}
-.ccv-html-report dt{font-size:11px;font-weight:600;color:#a8bac7;line-height:1.4;margin:0 0 4px;overflow-wrap:anywhere}
-.ccv-html-report dd{font-size:14px;color:#edf5f8;font-weight:650;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
-.ccv-html-report .ccv-html-note{font-size:12px;color:#a8bac7;margin:10px 0 0}
-.ccv-html-report figure{margin:0;padding:14px;text-align:center}
-.ccv-html-viewer .ccv-html-report figure img,.ccv-html-viewer .ccv-html-report figure canvas{display:block;max-width:100%;width:auto;height:auto;max-height:520px;margin:0 auto;background:#e6edf2;border-radius:6px;box-shadow:none;object-fit:contain}
-.ccv-html-report figcaption{font-size:12px;color:#a8bac7;margin-top:8px}
-@media(max-width:600px){#ccv-pdf-viewer.ccv-html-viewer{width:calc(100vw - 20px);max-width:calc(100vw - 20px)}.ccv-html-viewer .ccv-pdf-pages{padding:10px}.ccv-html-report dl{grid-template-columns:minmax(0,1fr)}.ccv-html-report .ccv-html-intro{flex-direction:column;padding:12px}.ccv-html-report .ccv-html-field{padding:10px 12px}.ccv-html-report dd{font-size:13px}}
+.ccv-html-report dt{font-size:11px;font-weight:600;color:#51636e;line-height:1.4;margin:0 0 4px;overflow-wrap:anywhere}
+.ccv-html-report dd{font-size:14px;color:#182b39;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.ccv-html-report .ccv-html-note{font-size:12px;color:#51636e;border-top:1px solid #d5dfe4;padding-top:10px;margin:10px 0 0}
+.ccv-html-report figure{margin:0;padding:14px;text-align:center;background:#ffffff}
+.ccv-html-viewer .ccv-html-report figure img,.ccv-html-viewer .ccv-html-report figure canvas{display:block;max-width:100%;width:auto;height:auto;max-height:520px;margin:0 auto;background:#f5f8fa;border-radius:0;box-shadow:none;object-fit:contain}
+.ccv-html-report figcaption{font-size:12px;color:#51636e;margin-top:8px}
+@media(max-width:600px){#ccv-pdf-viewer.ccv-html-viewer{width:calc(100vw - 20px);max-width:calc(100vw - 20px)}.ccv-html-viewer .ccv-pdf-pages{padding:10px}.ccv-html-report dl{grid-template-columns:minmax(0,1fr)}.ccv-html-report .ccv-html-intro{flex-direction:column;padding:8px 0 12px}.ccv-html-report .ccv-html-field{padding:10px 12px}.ccv-html-report dd{font-size:13px}}
 
 /* Abertura CCV: somente a moldura do scanner se desloca para o cabeçalho. */
 .ccv-brand-scan{position:fixed;z-index:19;pointer-events:none;color:#67d8e9;overflow:visible;transform-origin:top left;}
