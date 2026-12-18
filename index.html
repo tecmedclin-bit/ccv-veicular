@@ -1017,6 +1017,20 @@ function cvLoteReportData(r,codigo=''){if(r?.formato!=='ccv_lote_v1'||!cvValidPl
   }
   if(fields.length)groups.push([titulo,fields]);
  }
+ }else if(codigo==='veiculo_agregados'){
+ const extras={
+  'Características técnicas':{caixa_cambio:'Caixa de câmbio',eixo_traseiro_dif:'Eixo traseiro diferencial',num_terceiro_eixo:'Número do terceiro eixo'},
+  'Identificação veicular':{chassi:'Chassi',renavam:'RENAVAM',motor:'Número do motor',numero_carroceria:'Número da carroceria'}
+ };
+ for(const [titulo,labels] of Object.entries(extras)){
+  const fields=[];
+  for(const i of r.itens){
+   if(!i||i.tipo!==titulo||!Object.hasOwn(labels,i.codigo))continue;
+   if(typeof i.descricao!=='string'&&typeof i.descricao!=='number')continue;
+   const key='campo_'+(++n);v[key]=String(i.descricao);fields.push([key,labels[i.codigo]]);
+  }
+  if(fields.length)groups.push([titulo,fields]);
+ }
  }else if(codigo==='consulta_veicular_cadastral'){
  const porTipo=new Map();
  for(const i of r.itens){
