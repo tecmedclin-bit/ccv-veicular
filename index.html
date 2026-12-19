@@ -1337,7 +1337,7 @@ async function cvBuildCnhFotoPdf(cpf,dados,fotoRaw,protocol,stamp){
   secoes:[{titulo:'Dados do condutor',campos:cvCamposCnhFoto(dados).map(([rotulo,valor])=>({rotulo,valor:valor||'Não informado'}))}],
   fotosAntes:[{img,legenda:'Fotografia retornada pela base consultada'}],
   nota:'Relatório informativo gerado a partir da base consultada.'};
- return cvDocumentoLocal('CNH com Foto','CCV-CNH-Foto.pdf',report,()=>cvBuildCnhFotoPdfOriginal(cpf,dados,img,protocol,stamp));
+ return {...cvBuildCnhFotoPdfOriginal(cpf,dados,img,protocol,stamp),forcePdf:true};
 }
 function cvBuildCnhFotoPdfOriginal(cpf,dados,img,protocolo,stamp){
  const identificador="CPF: "+cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,"$1.$2.$3-$4");
@@ -1366,7 +1366,7 @@ function cvBuildCnhFotoPdfOriginal(cpf,dados,img,protocolo,stamp){
  function page(){
   canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;
   ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas indisponível');ctx.scale(scale,scale);
-  rect(0,0,W,H,'#ffffff');rect(L,32,5,56,'#3196a8');txt('CCV VEICULAR',49,56,23,true);txt('CENTRAL DE CONSULTAS VEICULARES',49,76,10,false,muted);
+  rect(0,0,W,H,'#ffffff');rect(L,32,5,56,'#3196a8');txt('CONSULTA CNH COM FOTO',49,56,23,true);txt('Relatório informativo — não substitui documento oficial',49,76,10,false,muted);
   rect(L,106,R-L,1,line);txt('CONSULTA CNH COM FOTO',L,136,16,true,accent);
   txt(identificador,L,165,18,true);
   txt('Protocolo: '+protocolo,L,188,11,false,muted);
@@ -1417,7 +1417,7 @@ function cvBuildCnhFotoPdfOriginal(cpf,dados,img,protocolo,stamp){
  const xref=pos;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
  for(let i=1;i<offsets.length;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
  add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
- return {blob:new Blob(chunks,{type:'application/pdf'}),pages,filename:'CCV-CNH-Foto.pdf',title:'CNH com Foto'};
+ return {blob:new Blob(chunks,{type:'application/pdf'}),pages,filename:'Consulta_CNH.pdf',title:'CNH com Foto'};
 }
 
 // Limpa somente os campos do serviço cuja consulta já foi iniciada.
@@ -1442,7 +1442,7 @@ async function cvConsultarCnhFoto(row,cpfRaw){
  let httpConsulta=0;
  try{
   // O servidor exige autorização individual verificada; nunca a cria usando o CPF.
-  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-cnh-foto',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({codigo,cpf,preco_centavos:preco,confirmar:true,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(55000)});
+  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-cnh-foto',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({codigo,cpf,preco_centavos:preco,confirmar:true,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(110000)});
   httpConsulta=res.status;
   const r=await res.json().catch(()=>null);
   if(res.ok&&r?.sucesso===true&&r.estado==='SEM_CNH'&&r.estorno_confirmado===true){
