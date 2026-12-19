@@ -347,7 +347,7 @@ async function cvHistLoad(k,offset=0){const active=session,st=cvHistStates[k],sp
  }catch(e){if(current()){st.more=false;by('cv-'+k+'-rows').replaceChildren();by('cv-'+k+'-pager').hidden=true;by('cv-'+k+'-status').textContent='Não foi possível carregar o histórico. Clique em Atualizar para tentar novamente.';}}finally{if(current()){st.busy=false;cvHistButtons(k);}}
 }
 for(const k of Object.keys(cvHistSpecs)){by('cv-'+k+'-prev').onclick=()=>void cvHistLoad(k,Math.max(0,cvHistStates[k].offset-cvHistSize));by('cv-'+k+'-next').onclick=()=>void cvHistLoad(k,cvHistStates[k].offset+cvHistSize);}
-by('cv-history-refresh').onclick=()=>{void cvHistLoad('history');void cvLoadLoteHistory(0);void cvLoadBoavistaHistory(0);void cvLoadBoavistaPjHistory(0);void cvLoadCnhHistoricoHistory(0);};
+by('cv-history-refresh').onclick=()=>{void cvHistLoad('history');void cvLoadLoteHistory(0);void cvLoadBoavistaHistory(0);void cvLoadBoavistaPjHistory(0);void cvLoadCnhHistoricoHistory(0);void cvLoadTelefoneHistory(0);};
 by('cv-finance-refresh').onclick=()=>{void cvHistLoad('recargas');void cvHistLoad('movs');void cvLoad();};
 
 
@@ -983,8 +983,8 @@ function cvBuildReportPdfOriginal(v,protocol,stamp,groups=cvReportGroups,reportN
  const xref=pos;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(let i=1;i<offsets.length;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');return {blob:new Blob(chunks,{type:'application/pdf'}),pages,filename:'CCV-consulta-'+v.placa+'.pdf',title:reportName+' — '+cvPlateText(v.placa)};
 }
 
-function cvTab(name){if(!session||session.perfil.modo_demo||session.perfil.status!=='ativo'||by('client-view').hidden)return;if(cvConsultaOcupada)return;cvCloseInlineReport();if(name!=='home'&&name!=='services')cvClearReport();for(const el of document.querySelectorAll('[data-cv-page]'))el.hidden=el.dataset.cvPage!==(name==='home'?'services':name);for(const el of document.querySelectorAll('[data-cv-tab]')){if(el.dataset.cvTab===name)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');}if((name==='home'||name==='services')&&!cvReady&&!cvLoading)void cvLoad();if(name==='history'){void cvHistLoad('history');void cvLoadLoteHistory(0);void cvLoadBoavistaHistory(0);void cvLoadBoavistaPjHistory(0);void cvLoadCnhHistoricoHistory(0);}if(name==='finance'){void cvHistLoad('recargas');void cvHistLoad('movs');}if(name==='pix')void cvPixOpen();else{cvPixCloseDialog(true);cvPixStopPolling();cvPixStopCountdown();}}
-function cvClear(){cvAtualizadoresBotoesConsulta.clear();cvAutoStop();cvLoteHistorySeq++;by('cv-lote-history')?.remove();cvBoavistaHistorySeq++;by('cv-boavista-history')?.remove();cvBoavistaPjHistorySeq++;by('cv-boavista-pj-history')?.remove();cvCnhHistoricoHistorySeq++;by('cv-cnh-historico-history')?.remove();cvConsultaAutorizada=false;cvConsultaOcupada=false;cvConsultaCodigoAtivo='';cvConsultaPreco=null;cvSaldoCentavos=null;cvPlacaDigitada='';cvConsultaIncerta=false;cvConciliacaoSessao=null;cvPendenciasServico.clear();cvClearReport();cvPixReset();cvHistReset();cvRequest++;cvRows=[];cvLoading=false;cvReady=false;by('client-view').hidden=true;for(const id of ['cv-welcome','cv-category','cv-name','cv-kind','cv-service-status'])by(id).textContent='';by('cv-balance').textContent='—';by('cv-balance-status').textContent='Aguardando consulta do saldo';by('cv-count').textContent='—';by('cv-search').value='';by('cv-services').replaceChildren();by('cv-refresh').disabled=false;}
+function cvTab(name){if(!session||session.perfil.modo_demo||session.perfil.status!=='ativo'||by('client-view').hidden)return;if(cvConsultaOcupada)return;cvCloseInlineReport();if(name!=='home'&&name!=='services')cvClearReport();for(const el of document.querySelectorAll('[data-cv-page]'))el.hidden=el.dataset.cvPage!==(name==='home'?'services':name);for(const el of document.querySelectorAll('[data-cv-tab]')){if(el.dataset.cvTab===name)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');}if((name==='home'||name==='services')&&!cvReady&&!cvLoading)void cvLoad();if(name==='history'){void cvHistLoad('history');void cvLoadLoteHistory(0);void cvLoadBoavistaHistory(0);void cvLoadBoavistaPjHistory(0);void cvLoadCnhHistoricoHistory(0);void cvLoadTelefoneHistory(0);}if(name==='finance'){void cvHistLoad('recargas');void cvHistLoad('movs');}if(name==='pix')void cvPixOpen();else{cvPixCloseDialog(true);cvPixStopPolling();cvPixStopCountdown();}}
+function cvClear(){cvTelefoneHistorySeq++;by('cv-telefone-history')?.remove();cvAtualizadoresBotoesConsulta.clear();cvAutoStop();cvLoteHistorySeq++;by('cv-lote-history')?.remove();cvBoavistaHistorySeq++;by('cv-boavista-history')?.remove();cvBoavistaPjHistorySeq++;by('cv-boavista-pj-history')?.remove();cvCnhHistoricoHistorySeq++;by('cv-cnh-historico-history')?.remove();cvConsultaAutorizada=false;cvConsultaOcupada=false;cvConsultaCodigoAtivo='';cvConsultaPreco=null;cvSaldoCentavos=null;cvPlacaDigitada='';cvConsultaIncerta=false;cvConciliacaoSessao=null;cvPendenciasServico.clear();cvClearReport();cvPixReset();cvHistReset();cvRequest++;cvRows=[];cvLoading=false;cvReady=false;by('client-view').hidden=true;for(const id of ['cv-welcome','cv-category','cv-name','cv-kind','cv-service-status'])by(id).textContent='';by('cv-balance').textContent='—';by('cv-balance-status').textContent='Aguardando consulta do saldo';by('cv-count').textContent='—';by('cv-search').value='';by('cv-services').replaceChildren();by('cv-refresh').disabled=false;}
 const cvLoteCodes=new Set(['renavam_placa_completo','codigo_crv','consulta_completa','base_estadual','placa_senatran','veiculo_agregados','historico_vistorias','renajud','historico_multas','historico_veicular_premium','consulta_veicular_cadastral','historico_emissoes_crv','historico_proprietarios']);
 const cvLoteLabels={codigo_seguranca_crv:'Código de segurança do CRV',marca_modelo:'Marca e modelo',ano_fabricacao:'Ano de fabricação',ano_modelo:'Ano modelo',uf:'UF',pbt:'PBT',cmt:'CMT',fipe_valor:'Valor FIPE',fipe_mes:'Referência FIPE',renajud:'RENAJUD',cpf_proprietario:'CPF do proprietário',nome_proprietario:'Nome do proprietário',licenciamento_validade:'Validade do licenciamento',lista_parcial:'Retorno possivelmente parcial',exigivel:'Exigível (segundo a base)',valor_referencia:'Valor de referência da multa',total_registros:'Total informado',registros_exibidos:'Registros exibidos',atualizacao:'Atualização cadastral',score:'Indicador de risco',uf:'UF'};
 function cvLoteLabel(k){return cvLoteLabels[k]||k.replaceAll('_',' ').replace(/^./,x=>x.toUpperCase());}
@@ -1458,7 +1458,7 @@ async function cvConsultarTelefone(row,telRaw){
    if(input&&input.value.replace(/\D/g,'')===tel)input.value='';
    try{
     const valid=()=>session===active&&!by('client-view').hidden;
-    const doc=cvDocumentoLocal('Consulta Telefone','CCV-Telefone-'+r.protocolo+'.pdf',{identificador:'Telefone: '+tel.replace(/^(\d{2})(\d{4,5})(\d{4})$/,'($1) $2-$3'),protocolo:r.protocolo,stamp:new Date(),secoes:r.resultado.secoes,nota:'Relatório informativo. *** = dado não informado pela fonte.'},()=>cvBuildBoaVistaPdfOriginal({formato:'ccv_boavista_v1',cpf:'00000000000',secoes:r.resultado.secoes},r.protocolo,new Date()));
+    const doc=cvBuildTelefonePdf(r.resultado,tel,r.protocolo,new Date());
     if(valid())cvOpenPdfViewer(doc,valid);
    }catch{cvFalhaConsulta(root,'Consulta concluída, mas o relatório não pôde ser exibido.');}
   }else if(r?.estorno_confirmado===true&&[502,503].includes(res.status)){
@@ -1496,6 +1496,109 @@ function cvBuildBoaVistaPdf(resultado,protocolo,stamp){
   secoes:r.secoes.map(secao=>({titulo:secao.titulo,campos:secao.campos.map(campo=>({rotulo:campo.rotulo,valor:campo.valor||'***'}))})),
   nota:'Relatório informativo. *** = dado não informado pela fonte.'};
  return cvDocumentoLocal(cvBoaVistaTitulo,'CCV-Boa-Vista-CPF-'+protocolo+'.pdf',report,()=>cvBuildBoaVistaPdfOriginal(r,protocolo,stamp));
+}
+function cvBuildTelefonePdf(resultado,tel,protocolo,stamp){
+ if(resultado?.formato!=='ccv_telefone_v1'||!Array.isArray(resultado.secoes))throw Error('Relatório inválido');
+ const tecnico=/^(api|token|fornecedor|provider|endpoint|api_name|api name)$/i;
+ const secoes=resultado.secoes.map(s=>({titulo:String(s.titulo||'Resultado'),campos:(Array.isArray(s.campos)?s.campos:[]).filter(c=>!tecnico.test(String(c.rotulo||'').trim())).map(c=>({rotulo:String(c.rotulo||'Campo'),valor:String(c.valor??'***')}))})).filter(s=>s.campos.length);
+ const identificador='Telefone: '+tel.replace(/^(\d{2})(\d{4,5})(\d{4})$/,'($1) $2-$3');
+ const report={identificador,protocolo,stamp,secoes,nota:'Relatório informativo. *** = dado não informado pela fonte.'};
+ return cvDocumentoLocal('Consulta Telefone','CCV-Telefone-'+protocolo+'.pdf',report,()=>cvBuildTelefonePdfOriginal({secoes},protocolo,stamp,identificador));
+}
+let cvTelefoneHistorySeq=0;
+async function cvLoadTelefoneHistory(offset=0){
+ const active=session;
+ if(!active||active.perfil.tipo_acesso!=='despachante'||active.perfil.status!=='ativo'||active.perfil.administrador||active.perfil.modo_demo||active.cadastro?.matricula_validada!==true)return;
+ const seq=++cvTelefoneHistorySeq;
+ const atual=()=>session===active&&seq===cvTelefoneHistorySeq&&!by('client-view').hidden&&!document.querySelector('[data-cv-page="history"]').hidden;
+ let section=by('cv-telefone-history');
+ if(!section){section=cvEl('section','cv-history-group');section.id='cv-telefone-history';by('cv-history-rows').parentElement.append(section);}
+ section.replaceChildren(cvEl('h3','','Consultas de telefone'),cvEl('p','cv-muted','Carregando…'));
+ try{
+ const rows=await request('/rest/v1/rpc/ccv_historico_consultas_telefone','POST',{p_limite:21,p_offset:offset},active.token);
+ if(!atual())return;if(!Array.isArray(rows))throw Error('Histórico inválido');
+ section.replaceChildren(cvEl('h3','','Consultas de telefone'));
+ if(!rows.length)section.append(cvEl('p','cv-muted','Nenhuma consulta nesta página.'));
+ for(const r of rows.slice(0,20))section.append(cvEl('p','cv-muted','Consulta Telefone • '+String(r.telefone||'—')+' • '+cvHistDate(r.consultado_em)));
+ for(const [label,next,enabled] of [['Anterior',Math.max(0,offset-20),offset>0],['Próxima',offset+20,rows.length>20]]){const b=cvEl('button','btn',label);b.disabled=!enabled;b.onclick=()=>void cvLoadTelefoneHistory(next);section.append(b);}
+ }catch{if(atual())section.replaceChildren(cvEl('h3','','Consultas de telefone'),cvEl('p','cv-muted','Não foi possível carregar o histórico.'));}
+}
+function cvBuildTelefonePdfOriginal(r,protocolo,stamp,identificador){
+ if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw Error('Protocolo inválido');
+ const W=794,H=1123,scale=2,pages=[],L=34,R=W-34,limite=H-76;
+ const ink='#182b39',muted='#51636e',line='#d5dfe4',accent='#203a4b';
+ let canvas,ctx,y;
+ const txt=(t,x,yy,size=13,bold=false,color=ink)=>{ctx.fillStyle=color;ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';ctx.textBaseline='alphabetic';ctx.fillText(String(t),x,yy);};
+ function rect(x,yy,w,h,fill,stroke){if(fill){ctx.fillStyle=fill;ctx.fillRect(x,yy,w,h);}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.strokeRect(x+.5,yy+.5,w-1,h-1);}}
+ function wrap(t,max,size=13,bold=false){
+  ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';
+  const out=[];
+  for(const paragraph of String(t).split('\n')){
+   let row='';
+   for(const word of paragraph.split(/\s+/).filter(Boolean)){
+    const next=row?row+' '+word:word;
+    if(ctx.measureText(next).width<=max){row=next;continue;}
+    if(row){out.push(row);row='';}
+    for(const ch of word){if(row&&ctx.measureText(row+ch).width>max){out.push(row);row=ch;}else row+=ch;}
+   }
+   out.push(row);
+  }
+  return out;
+ }
+ function page(){
+  canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;
+  ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas indisponível');ctx.scale(scale,scale);
+  rect(0,0,W,H,'#ffffff');rect(L,32,5,56,'#3196a8');txt('CCV VEICULAR',49,56,23,true);txt('CENTRAL DE CONSULTAS VEICULARES',49,76,10,false,muted);
+  rect(L,106,R-L,1,line);txt('CONSULTA TELEFONE',L,136,16,true,accent);
+  txt(identificador,L,165,18,true);
+  txt('Protocolo: '+protocolo,L,188,11,false,muted);
+  txt('Data/hora: '+cvDateOnly(stamp)+' às '+cvTimeOnly(stamp)+' (Brasília)',L,205,11,false,muted);y=222;
+ }
+ function finish(){
+  rect(L,H-58,R-L,1,line);txt('Relatório informativo. *** = dado não informado pela fonte.',L,H-39,11,false,muted);
+  txt('CCV VEICULAR  •  '+(pages.length+1),L,H-24,10,true,accent);
+  const b64=canvas.toDataURL('image/jpeg',.92).split(',')[1];pages.push(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));
+ }
+ function heading(name){
+  const ls=wrap(name.toUpperCase(),R-L-20,11,true),h=12+15*ls.length;
+  rect(L,y,R-L,h,accent);ls.forEach((l,n)=>txt(l,L+10,y+15+n*15,11,true,'#ffffff'));y+=h;
+ }
+ page();
+ for(const secao of r.secoes){
+  if(y+90>limite){finish();page();}
+  heading(secao.titulo);
+  let i=0;
+  for(const campo of secao.campos){
+   const ll=wrap(campo.rotulo,R-L-22,10,true),vl=wrap(campo.valor||'***',R-L-22,14,true);
+   // Campos extensos continuam na página seguinte, sem cortar o texto.
+   let cursor=0;
+   while(cursor<vl.length){
+    const caption=cursor===0?ll:wrap(campo.rotulo+' (continuação)',R-L-22,10,true);
+    const top=13+14*caption.length;
+    if(y+top+17+10>limite){finish();page();heading(secao.titulo+' (continuação)');}
+    const quant=Math.min(vl.length-cursor,Math.floor((limite-y-top-10)/17));
+    if(quant<=0)throw Error('Campo extenso');
+    const h=top+quant*17+10;
+    rect(L,y,R-L,h,i%2===0?'#f5f8fa':'#ffffff',line);
+    caption.forEach((l,n)=>txt(l,L+11,y+15+n*14,10,true,muted));
+    vl.slice(cursor,cursor+quant).forEach((l,n)=>txt(l,L+11,y+top+15+n*17,14,true));
+    y+=h;cursor+=quant;
+    if(cursor<vl.length){finish();page();heading(secao.titulo+' (continuação)');}
+   }
+   i++;
+  }
+  y+=10;
+ }
+ finish();
+ const enc=new TextEncoder(),chunks=[],offsets=[0];let pos=0;
+ const add=b=>{const x=typeof b==='string'?enc.encode(b):b;chunks.push(x);pos+=x.length;};
+ const obj=(id,parts)=>{offsets[id]=pos;add(id+' 0 obj\n');for(const p of parts)add(p);add('\nendobj\n');};
+ add('%PDF-1.4\n');obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);obj(2,['<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>']);
+ pages.forEach((jpg,i)=>{const id=3+i*3;obj(id,['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>']);obj(id+1,['<< /Type /XObject /Subtype /Image /Width '+(W*scale)+' /Height '+(H*scale)+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n',jpg,'\nendstream']);const content='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';obj(id+2,['<< /Length '+enc.encode(content).length+' >>\nstream\n'+content+'endstream']);});
+ const xref=pos;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+ for(let i=1;i<offsets.length;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ return {blob:new Blob(chunks,{type:'application/pdf'}),pages,filename:'CCV-Telefone-'+protocolo+'.pdf',title:'Consulta Telefone'};
 }
 function cvBuildBoaVistaPdfOriginal(resultado,protocolo,stamp){
  const r=cvBoaVistaResultado(resultado);
