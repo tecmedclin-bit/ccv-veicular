@@ -1313,21 +1313,47 @@ async function cvConsultarAtpvPortal(row,valor,modo,renavam=''){
  finally{if(session===active){try{await cvLoadBalance(active,()=>session===active);}finally{if(session===active){cvConsultaOcupada=false;cvConsultaCodigoAtivo='';by('cv-refresh').disabled=false;cvAtualizarBotoesConsulta();}}}}
 }
 function cvCamposCnhFoto(dados){
+ const d=(dados&&typeof dados==='object'&&dados.condutor&&typeof dados.condutor==='object')?dados.condutor:(dados||{});
+ const fmtLista=(v,vazio)=>{
+  if(Array.isArray(v))return v.length?v.map(x=>typeof x==='object'&&x!==null?JSON.stringify(x):String(x)).join('; '):vazio;
+  if(typeof v==='string'&&v.trim())return v.trim();
+  return vazio;
+ };
+ const fmtBool=(v)=>v===true?'Sim':v===false?'Não':v;
+ const cpfFmt=d.cpf||(d.cpfDesformatado?String(d.cpfDesformatado).replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):undefined);
+ const cpfSemFmt=d.cpf_sem_formatacao??d.cpfDesformatado??(typeof d.cpf==='string'?d.cpf.replace(/\D/g,''):undefined);
+ const situacao=d.situacao??d.status_cnh??(typeof d.ehabilitado==='boolean'?(d.ehabilitado?'Habilitado':'Não habilitado'):undefined);
+ const validadeVencida=d.validade_vencida??fmtBool(d.dataValidadeVencida);
+ const retencao=d.retencao_administrativa??fmtBool(d.possuiRetencaoAdministrativa);
+ const alertaTox=d.alerta_toxicologico??fmtBool(d.mostrarAlertaExameToxicologico);
+ const toxValido=typeof d.exameToxicologicoValido==='boolean'?(d.exameToxicologicoValido?'Válido':'Vencido / Inválido'):d.exameToxicologicoValido;
  return [
-  ['Nome',dados.nome||dados.nome_condutor],
-  ['Número de Registro',dados.registro||dados.numero_registro||dados.n_registro],
-  ['Categoria',dados.categoria||dados.categoria_cnh],
-  ['Validade',dados.validade||dados.data_validade],
-  ['Emissão',dados.data_emissao],
-  ['Situação',dados.situacao||dados.status_cnh],
-  ['UF Emissão',dados.uf||dados.uf_emissao],
-  ['Validade vencida',dados.validade_vencida],
-  ['Observações',dados.observacoes],
-  ['Mensagem de cursos especializados',dados.mensagem_cursos_especiais],
-  ['Cursos especializados',dados.cursos_especiais ?? dados.mensagem_cursos_especiais],
-  ['Retenção administrativa',dados.retencao_administrativa]
+  ['Nome',d.nome||d.nome_condutor],
+  ['CPF',cpfFmt],
+  ['CPF sem formatação',cpfSemFmt],
+  ['Nome da mãe',d.nome_mae||d.nomeMae],
+  ['Número do formulário da CNH',d.numero_formulario||d.formCnh||d.form_cnh],
+  ['Número de Registro',d.registro||d.numero_registro||d.numeroRegistro||d.n_registro],
+  ['Categoria',d.categoria||d.categoria_cnh],
+  ['Validade',d.validade||d.data_validade||d.dataValidade],
+  ['Emissão',d.data_emissao||d.dataEmissao],
+  ['Situação',situacao],
+  ['UF Emissão',d.uf||d.uf_emissao],
+  ['Validade vencida',validadeVencida],
+  ['Observações',d.observacoes],
+  ['Bloqueios',fmtLista(d.bloqueios,'Nenhum bloqueio registrado')],
+  ['Multas',fmtLista(d.multas,'Nenhuma multa registrada')],
+  ['Ocorrências',fmtLista(d.ocorrencias,'Nenhuma ocorrência registrada')],
+  ['Retenção administrativa',retencao],
+  ['Mensagem de cursos especializados',d.mensagem_cursos_especiais||d.mensagemCursosEspeciais],
+  ['Cursos especializados',fmtLista(d.cursos_especiais??d.cursosEspeciais,'Nenhum curso registrado')],
+  ['Validade do exame toxicológico',d.validade_exame_toxicologico??toxValido],
+  ['Mensagem do exame toxicológico',d.mensagem_exame_toxicologico||d.mensagemExameToxicologico],
+  ['Observação exame toxicológico',d.frase_toxicologico_valido||d.fraseToxicologicoValido],
+  ['Alerta exame toxicológico',alertaTox]
  ];
 }
+
 async function cvBuildCnhFotoPdf(cpf,dados,fotoRaw,protocol,stamp){
  if(typeof fotoRaw!=='string'||fotoRaw.length>4194450||!/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(fotoRaw))throw Error('Foto inválida');
  const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=fotoRaw;});
