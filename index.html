@@ -1063,8 +1063,8 @@ function cvHistoricoProprietariosReportData(r){
  r.itens.forEach((i,idx)=>{
   if(!i||!['Pessoa física','Pessoa jurídica'].includes(i.tipo)||i.codigo!=='Registro anterior '+(idx+1))throw Error('Registro inválido');
   const fields=[];
-  campo(fields,'Tipo de titular',i.tipo);
-  campo(fields,'Documento',i.tipo==='Pessoa física'?'CPF: ***.***.***-**':'CNPJ: **.***.***/****-**');
+   campo(fields,'Tipo de titular',i.tipo);
+  campo(fields,'Documento',i.descricao||i.codigo||null);
   campo(fields,'Evento',eventos.has(i.motivo)?i.motivo:'Evento não classificado');
   campo(fields,'Data',typeof i.data==='string'&&/^(?:0[1-9]|[12]\d|3[01])\/(?:0[1-9]|1[0-2])\/\d{4}$/.test(i.data)?i.data:null);
   campo(fields,'Hora',typeof i.hora==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(i.hora)?i.hora:null);
@@ -1074,7 +1074,8 @@ function cvHistoricoProprietariosReportData(r){
  });
  return {v,groups};
 }
-function cvLoteReportData(r,codigo=''){if(r?.formato!=='ccv_lote_v1'||!cvValidPlate(r.placa)||!r.campos||typeof r.campos!=='object'||Array.isArray(r.campos)||!Array.isArray(r.itens)||r.itens.length>200)throw Error('Relatório inválido');if(codigo==='veiculo_agregados')return cvAgregadosReportData(r,session?.perfil?.tipo_acesso==='despachante');if(codigo==='historico_proprietarios')return cvHistoricoProprietariosReportData(r);const v={placa:r.placa},groups=[];let n=0;const leilao=codigo==='historico_veicular_premium';const textoIndicador=x=>x?'Sim':(leilao?'Não consta na base consultada':codigo==='consulta_veicular_cadastral'?'Não indicado pela fonte':'Não informado como presente');function addGroup(label,o,allowed){if(!o||typeof o!=='object'||Array.isArray(o))throw Error('Item inválido');const fields=[];for(const [k,x] of Object.entries(o)){if(!allowed.has(k))continue;if(k==='nome_proprietario'&&x!=='********'||k==='cpf_proprietario'&&x!=='***.***.***-**')continue;if(typeof x!=='string'&&typeof x!=='number'&&typeof x!=='boolean')continue;const key='campo_'+(++n);v[key]=typeof x==='boolean'?(k==='lista_parcial'?(x?'Sim — cobertura não integral confirmada':'Não indicado'):textoIndicador(x)):String(x);fields.push([key,codigo==='consulta_completa'&&k==='atualizacao'?'Data de cadastro':cvLoteLabel(k)]);}if(fields.length)groups.push([label,fields]);}
+function cvLoteReportData(r,codigo=''){if(r?.formato!=='ccv_lote_v1'||!cvValidPlate(r.placa)||!r.campos||typeof r.campos!=='object'||Array.isArray(r.campos)||!Array.isArray(r.itens)||r.itens.length>200)throw Error('Relatório inválido');if(codigo==='veiculo_agregados')return cvAgregadosReportData(r,session?.perfil?.tipo_acesso==='despachante');if(codigo==='historico_proprietarios')return cvHistoricoProprietariosReportData(r);const v={placa:r.placa},groups=[];let n=0;const leilao=codigo==='historico_veicular_premium';const textoIndicador=x=>x?'Sim':(leilao?'Não consta na base consultada':codigo==='consulta_veicular_cadastral'?'Não indicado pela fonte':'Não informado como presente');function addGroup(label,o,allowed){if(!o||typeof o!=='object'||Array.isArray(o))throw Error('Item inválido');const fields=[];for(const [k,x] of Object.entries(o)){if(!allowed.has(k))continue;if(typeof x!=='string'&&typeof x!=='number'&&typeof x!=='boolean')continue;
+const key='campo_'+(++n);v[key]=typeof x==='boolean'?(k==='lista_parcial'?(x?'Sim — cobertura não integral confirmada':'Não indicado'):textoIndicador(x)):String(x);fields.push([key,codigo==='consulta_completa'&&k==='atualizacao'?'Data de cadastro':cvLoteLabel(k)]);}if(fields.length)groups.push([label,fields]);}
  const camposRelatorio=codigo==='consulta_completa'||codigo==='consulta_veicular_cadastral'||leilao?{...r.campos}:r.campos;
  if(codigo==='consulta_veicular_cadastral'){
   for(const k of ['nivel','score','roubo_furto','renajud','alienacao_fiduciaria','gravame_registrado','leilao','recall','comunicacao_venda_ativa','pendencia_crv','vistoria_nao_conforme','licenciamento_ano_atual','total_multas','total_gravames','gravames_ativos','gravames_baixados','total_titulares','potencia','cilindradas','pbt','cmt','situacao','atualizacao']){
@@ -1778,8 +1779,9 @@ async function cvLoadBoavistaHistory(offset=0){
   if(!rows.length&&offset===0){section?.remove();return;}
   if(!section){section=cvEl('section','cv-history-group');section.id='cv-boavista-history';by('cv-history-rows').parentElement.append(section);}
   section.replaceChildren(cvEl('h3','','Relatórios Boa Vista CPF'));
-  for(const r of rows.slice(0,20)){
+    for(const r of rows.slice(0,20)){
    if(!cvUuidPendente(r?.id)||!cvUuidPendente(r?.protocolo)||typeof r.cpf_mascarado!=='string')continue;
+
    const b=cvEl('button','btn','Ver resultado • Boa Vista CPF • '+r.cpf_mascarado+' • '+cvHistDate(r.consultado_em));
    b.type='button';b.style.margin='4px';
    b.onclick=async()=>{
@@ -2018,10 +2020,11 @@ function cvCnhHistoricoResultado(r,esperado){
   return {titulo:s.titulo,campos:s.campos.map(c=>{
    if(++total>100||typeof c?.rotulo!=='string'||!c.rotulo.trim()||c.rotulo.length>250||
       typeof c.valor!=='string'||c.valor.length>500)throw Error('Campo inválido');
-   if(c.rotulo==='CPF consultado'){
-    if(mascara!==null||!/^\*\*\*\.\*\*\*\.\*\*\*-\d{2}$/.test(c.valor))throw Error('CPF não confirmado');
+      if(c.rotulo==='CPF consultado'){
+    if(mascara!==null||!/^(?:\d{3}\.\d{3}\.\d{3}-\d{2}|\*\*\*\.\*\*\*\.\*\*\*-\d{2})$/.test(c.valor))throw Error('CPF não confirmado');
     mascara=c.valor;
    }
+
    return {rotulo:c.rotulo,valor:c.valor||'***'};
   })};
  });
@@ -2140,7 +2143,8 @@ async function cvConsultarCnhHistorico(row,cpfRaw){
    if(input&&input.value.replace(/\D/g,'')===cpf)input.value='';
    try{
     const valid=()=>session===active&&!by('client-view').hidden;
-    const doc=cvBuildCnhHistoricoPdf(r.resultado,r.protocolo,new Date(),'***.***.***-'+cpf.slice(-2));
+        const doc=cvBuildCnhHistoricoPdf(r.resultado,r.protocolo,new Date());
+
     if(valid())cvOpenPdfViewer(doc,valid);
    }catch{cvFalhaConsulta(root,'Consulta concluída. Abra o resultado no Histórico de consultas, sem repetir a consulta.');}
   }else if(r?.estorno_confirmado===true&&[409,502,503].includes(res.status)){
@@ -2495,7 +2499,9 @@ async function cvConsultarHistoricoAtpv(row,valor){
    clear();if(session!==active)return;
    try{
     const r=d.resultado,v={placa,renavam:r.renavam??r.veiculo?.renavam,chassi:r.veiculo?.chassi??r.chassi,quantidade:r.quantidade},groups=[['Dados do veículo',[['placa','Placa'],['renavam','RENAVAM'],['chassi','Chassi'],['quantidade','Quantidade de ocorrências']]]];
-    const campos={tipo_documento:'Código do tipo de documento',tipo_documento_descricao:'Tipo de documento',numero_documento:'CPF/CNPJ (mascarado)',cod_municipio:'Código do município',cod_municipio_descricao:'Município',uf_comprador:'UF comprador',uf_registro:'UF registro',cod_intencao_venda:'Código da intenção',desc_intencao_venda:'Situação informada pela fonte',data_hora_registro:'Data e hora do registro da intenção',dt_registro:'Data do registro da intenção',hora_registro:'Hora do registro da intenção',data_hora_atualizacao:'Data e hora da atualização do registro',dt_atualizacao:'Data da atualização do registro',hora_atualizacao:'Hora da atualização do registro'};
+        const campos={tipo_documento:'Código do tipo de documento',tipo_documento_descricao:'Tipo de documento',numero_documento:'CPF/CNPJ',cod_municipio:'Código do município',cod_municipio_descricao:'Município',uf_comprador:'UF comprador',uf_registro:'UF registro',cod_intencao_venda:'Código da intenção',desc_intencao_venda:'Situação informada pela fonte',data_hora_registro:'Data e hora do registro da intenção',dt_registro:'Data do registro da intenção',hora_registro:'Hora do registro da intenção',data_hora_atualizacao:'Data e hora da atualização do registro',dt_atualizacao:'Data da atualização do registro',hora_atualizacao:'Hora da atualização do registro'};
+    r.ocorrencias.forEach((item,i)=>{const fields=[];for(const [k,label] of Object.entries(campos)){const key='atpv_'+i+'_'+k;v[key]=k==='numero_documento'?(()=>{const n=String(item?.[k]??'').replace(/\D/g,'');return n.length===11?n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):n.length===14?n.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):'Não informado';})():String(item?.[k]??'');fields.push([key,label]);}groups.push(['Ocorrência '+(i+1),fields]);});
+};
     r.ocorrencias.forEach((item,i)=>{const fields=[];for(const [k,label] of Object.entries(campos)){const key='atpv_'+i+'_'+k;v[key]=k==='numero_documento'?(()=>{const n=String(item?.[k]??'').replace(/\D/g,'');return n.length===11?'***.***.***-'+n.slice(-2):n.length===14?'**.***.***/****-'+n.slice(-2):'Nao informado';})():String(item?.[k]??'');fields.push([key,label]);}groups.push(['Ocorrência '+(i+1),fields]);});
     const valid=()=>session===active&&!by('client-view').hidden;
     const doc=cvBuildReportPdf(v,d.protocolo,new Date(),groups,row.nome);if(valid())cvOpenPdfViewer(doc,valid);
