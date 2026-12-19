@@ -1324,7 +1324,7 @@ function cvCamposCnhFoto(dados){
   ['Validade vencida',dados.validade_vencida],
   ['Observações',dados.observacoes],
   ['Mensagem de cursos especializados',dados.mensagem_cursos_especiais],
-  ['Cursos especializados',dados.cursos_especiais],
+  ['Cursos especializados',dados.cursos_especiais ?? dados.mensagem_cursos_especiais],
   ['Retenção administrativa',dados.retencao_administrativa]
  ];
 }
@@ -1334,14 +1334,14 @@ async function cvBuildCnhFotoPdf(cpf,dados,fotoRaw,protocol,stamp){
  const fator=Math.min(152/img.naturalWidth,187/img.naturalHeight);
  if(!Number.isFinite(fator)||fator<=0||img.naturalWidth>2048||img.naturalHeight>2048)throw Error('Foto inválida');
  const report={identificador:'CPF: '+cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'),protocolo:protocol,stamp,
-  secoes:[{titulo:'Dados do condutor',campos:cvCamposCnhFoto(dados).map(([rotulo,valor])=>({rotulo,valor:valor||'Não informado'}))}],
+  secoes:[{titulo:'Dados do condutor',campos:cvCamposCnhFoto(dados).map(([rotulo,valor])=>({rotulo,valor:valor??'Não informado'}))}],
   fotosAntes:[{img,legenda:'Fotografia retornada pela base consultada'}],
   nota:'Relatório informativo gerado a partir da base consultada.'};
  return {...cvBuildCnhFotoPdfOriginal(cpf,dados,img,protocol,stamp),forcePdf:true};
 }
 function cvBuildCnhFotoPdfOriginal(cpf,dados,img,protocolo,stamp){
  const identificador="CPF: "+cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,"$1.$2.$3-$4");
- const r={secoes:[{titulo:"Dados do condutor",campos:cvCamposCnhFoto(dados).map(([rotulo,valor])=>({rotulo,valor:valor||"Não informado"}))}]};
+ const r={secoes:[{titulo:"Dados do condutor",campos:cvCamposCnhFoto(dados).map(([rotulo,valor])=>({rotulo,valor:valor??"Não informado"}))}]};
  if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw Error('Protocolo inválido');
  const W=794,H=1123,scale=2,pages=[],L=34,R=W-34,limite=H-76;
  const ink='#182b39',muted='#51636e',line='#d5dfe4',accent='#203a4b';
