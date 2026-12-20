@@ -2507,42 +2507,7 @@ function cvRenderServices(){cvAtualizadoresBotoesConsulta.clear();const root=by(
  price.textContent='Selecione a UF';
 }
 
-  const valores={
-   AC:4200,
-   AP:2400,
-   BA:6900,
-   CE:9900,
-   ES:5990,
-   GO:2490,
-   MG:2890,
-   MS:3290,
-   PE:9990,
-   PR:4990,
-   RO:5290,
-   SE:3890
-  };
-
-  price.textContent='Selecione a UF';
-
-  uf.addEventListener('change',()=>{
-
-   const registroUf=cvRows.find(v=>
-    v.codigo===r.codigo &&
-    v.tipo_acesso===r.tipo_acesso &&
-    v.uf_documento===uf.value
-   );
-
-   const cents=registroUf?.preco_centavos??valores[uf.value];
-
-   price.textContent=Number.isSafeInteger(cents)&&cents>0
-    ? new Intl.NumberFormat('pt-BR',{
-       style:'currency',
-       currency:'BRL'
-      }).format(cents/100)
-    : 'Selecione a UF';
-
-  });
- }
+ 
 }
  const button=document.createElement('button');
 button.type='button';
@@ -2572,7 +2537,6 @@ if(r.codigo==='consulta_chassi'){
  const cents=cvConsultaPreco;
  const autorizado=cvConsultaAutorizada&&r.habilitado===true;
  cvConfigurarBotaoConsulta(r,input,button,autorizado,cents,()=>cvConsultarVeiculo(input.value));
-}else if(r.codigo==='crlv'){
  }else if(r.codigo==='historico_crlv'){
 
  const uf=input.ccvCrlvUf;
@@ -2659,6 +2623,7 @@ if(r.codigo==='consulta_chassi'){
  });
 
  atualizar();
+ }else if(r.codigo==='crlv'){
  const cents=Number(r.preco_centavos);
  const autorizado=r.habilitado===true&&r.tipo_acesso==='despachante'&&(!r.uf_documento||r.uf_documento==='RJ')&&Number.isSafeInteger(cents)&&cents>0;
  cvConfigurarBotaoConsulta(r,input,button,autorizado,cents,()=>cvConsultarCrlvRJ(r,input.value));
