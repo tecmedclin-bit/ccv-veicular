@@ -1132,7 +1132,7 @@ const key='campo_'+(++n);v[key]=typeof x==='boolean'?(k==='lista_parcial'?(x?'Si
  }else if(codigo==='renavam_placa_completo'){
  const permitidos=new Set(['Identificação veicular','Documentação','Situação cadastral','Registro de venda','Atualização documental']);
  const rotulos=new Set(['RENAVAM','Chassi','Motor','Número do CRV','Via','CRV-e','CRLV-e','Procedência','Pendência de emplacamento','Detentor','Comunicação ativa','Data de registro','Intenção de venda (código)','Intenção de venda','UF','Data','Hora']);
- for(const i of r.itens){if(!i||!permitidos.has(i.tipo)||typeof i.descricao!=='string'||i.descricao.length>180)continue;const fields=[];for(const parte of i.descricao.split(' | ')){const idx=parte.indexOf(': ');if(idx<1)continue;const rotulo=parte.slice(0,idx),valor=parte.slice(idx+2);if(!rotulos.has(rotulo)||!valor)continue;const key='campo_'+(++n);v[key]=valor;fields.push([key,rotulo]);}if(fields.length)groups.push([i.tipo,fields]);}
+ for(const i of r.itens){if(!i||!permitidos.has(i.tipo)||typeof i.descricao!=='string'||i.descricao.length>180)continue;const fields=[];for(const parte of i.descricao.split(' | ')){const idx=parte.indexOf(': ');if(idx<1)continue;const rotulo=parte.slice(0,idx),valor=parte.slice(idx+2);if(valor)continue;const key='campo_'+(++n);v[key]=valor;fields.push([key,rotulo]);}if(fields.length)groups.push([i.tipo,fields]);}
  }else if(codigo==='historico_veicular_premium'){
   const titulos={
    'Leilão':{empresa:'Leiloeiro'},
