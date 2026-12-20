@@ -1240,7 +1240,188 @@ async function cvConsultarCrlvRJ(row,placa){
  }catch{if(session===active){cvPendenciasServico.add(row.codigo);cvFalhaConsulta(root,cvErroAConfirmar(httpConsulta,chave));}}
  finally{if(session===active){try{await cvLoadBalance(active,()=>session===active);}finally{if(session===active){cvConsultaOcupada=false;cvConsultaCodigoAtivo='';by('cv-refresh').disabled=false;cvAtualizarBotoesConsulta();}}}}
 }
+async function cvConsultarCrlvUf(row,placa){
 
+ const active=session;
+ const uf=row.uf_documento;
+ const codigo='crlv_uf_'+String(uf||'').toLowerCase();
+ const preco=Number(row.preco_centavos);
+
+ placa=cvNormalizePlate(placa);
+
+ if(
+  !active ||
+  active.perfil.tipo_acesso!=='despachante' ||
+  active.perfil.status!=='ativo' ||
+  active.perfil.administrador ||
+  active.perfil.modo_demo ||
+  active.cadastro?.matricula_validada!==true ||
+  row.codigo!==codigo ||
+  row.habilitado!==true ||
+  !cvValidPlate(placa) ||
+  cvConsultaOcupada ||
+  cvLoading ||
+  !cvReady ||
+  cvPendenteServico(codigo,active) ||
+  !Number.isSafeInteger(preco) ||
+  preco<=0 ||
+  (
+   row.cortesia_interna!==true &&
+   (cvSaldoCentavos===null||cvSaldoCentavos<preco)
+  )
+ )return;
+
+ if(!globalThis.crypto?.randomUUID){
+  cvMostrarErroConsulta('Utilize HTTPS e um navegador atualizado.');
+  return;
+ }
+
+ const chave=crypto.randomUUID();
+ const pendingKey=cvChavePendente(active,codigo);
+
+ try{
+  if(localStorage.getItem(pendingKey))return;
+  localStorage.setItem(pendingKey,chave);
+ }catch{
+  cvMostrarErroConsulta('Não foi possível iniciar a consulta.');
+  return;
+ }
+
+ const clear=()=>{
+  try{
+   if(localStorage.getItem(pendingKey)===chave)
+    localStorage.removeItem(pendingKey);
+  }catch{}
+ };
+
+ const root=by('cv-query-result');
+
+ cvClearReport();
+ cvRequest++;
+ cvConsultaOcupada=true;
+ cvConsultaCodigoAtivo=codigo;
+
+ by('cv-refresh').disabled=true;
+
+ cvAtualizarBotoesConsulta();
+ root.hidden=true;
+
+ let httpConsulta=0;
+
+ try{
+
+  const res=await fetch(
+   SUPABASE_URL+'/functions/v1/consulta-crlv-uf',
+   {
+    method:'POST',
+    headers:{
+     apikey:SUPABASE_PUBLIC_KEY,
+     Authorization:'Bearer '+active.token,
+     'Content-Type':'application/json'
+    },
+    body:JSON.stringify({
+     placa,
+     uf,
+     preco_centavos:preco,
+     confirmar:true,
+     chave_requisicao:chave
+    }),
+    cache:'no-store',
+    signal:AbortSignal.timeout(115000)
+   }
+  );
+
+  httpConsulta=res.status;
+
+  const d=await res.json().catch(()=>null);
+
+  if(
+   res.ok &&
+   d?.sucesso===true &&
+   d.resultado?.placa===placa &&
+   d.resultado?.uf===uf &&
+   typeof d.protocolo==='string'
+  ){
+
+   const doc=cvCrlvOriginalDoc(d.resultado,placa);
+
+   doc.filename='CRLV-e-'+uf+'-'+placa+'.pdf';
+   doc.title='CRLV-e '+uf+' — '+cvPlateText(placa);
+
+   clear();
+
+   if(session===active){
+    cvLimparCamposConsulta('historico_crlv');
+    cvRenderCrlvOriginal(root,doc,active,d.protocolo);
+   }
+
+  }else if(
+   res.status===502 &&
+   d?.estorno_confirmado===true
+  ){
+
+   clear();
+
+   if(session===active){
+    cvFalhaConsulta(
+     root,
+     'Consulta indisponível. Saldo estornado.'
+    );
+   }
+
+  }else if(
+   [400,401,403,409,503].includes(res.status) &&
+   [
+    'Solicitacao invalida',
+    'Sessao invalida',
+    'Servico indisponivel',
+    'Saldo insuficiente',
+    'Preco alterado',
+    'Autorizacao documental pendente',
+    'Consulta indisponivel'
+   ].includes(d?.mensagem)
+  ){
+
+   clear();
+
+   if(session===active){
+    cvFalhaConsulta(root,cvMensagemErroConsulta(d.mensagem));
+   }
+
+  }else{
+   throw Error('Consulta não confirmada');
+  }
+
+ }catch{
+
+  if(session===active){
+   cvPendenciasServico.add(codigo);
+   cvFalhaConsulta(root,cvErroAConfirmar(httpConsulta,chave));
+  }
+
+ }finally{
+
+  if(session===active){
+
+   try{
+    await cvLoadBalance(active,()=>session===active);
+   }finally{
+
+    if(session===active){
+
+     cvConsultaOcupada=false;
+     cvConsultaCodigoAtivo='';
+
+     by('cv-refresh').disabled=false;
+
+     cvAtualizarBotoesConsulta();
+
+    }
+   }
+  }
+ }
+
+}
 // Código de Segurança do CRV: PDF original do serviço independente.
 async function cvConsultarCodigoCrvPortal(row,placa){
  const active=session,preco=Number(row.preco_centavos);placa=cvNormalizePlate(placa);
@@ -2322,6 +2503,9 @@ function cvRenderServices(){cvAtualizadoresBotoesConsulta.clear();const root=by(
  field.append(ufLabel);
 
  if(r.codigo==='historico_crlv'){
+ input.ccvCrlvUf=uf;
+ price.textContent='Selecione a UF';
+}
 
   const valores={
    AC:4200,
@@ -2389,6 +2573,92 @@ if(r.codigo==='consulta_chassi'){
  const autorizado=cvConsultaAutorizada&&r.habilitado===true;
  cvConfigurarBotaoConsulta(r,input,button,autorizado,cents,()=>cvConsultarVeiculo(input.value));
 }else if(r.codigo==='crlv'){
+ }else if(r.codigo==='historico_crlv'){
+
+ const uf=input.ccvCrlvUf;
+
+ const obterRegistro=()=>cvRows.find(v=>
+  v.codigo==='crlv_uf_'+uf.value.toLowerCase() &&
+  v.uf_documento===uf.value &&
+  v.tipo_acesso==='despachante'
+ );
+
+ const atualizar=()=>{
+
+  const registro=obterRegistro();
+  const cents=Number(registro?.preco_centavos);
+
+  const autorizado=
+   registro?.habilitado===true &&
+   session?.cadastro?.matricula_validada===true &&
+   Number.isSafeInteger(cents) &&
+   cents>0;
+
+  const selecionado=cvConsultaOcupada&&
+   cvConsultaCodigoAtivo===registro?.codigo;
+
+  price.textContent=!uf.value
+   ? 'Selecione a UF'
+   : Number.isSafeInteger(cents)&&cents>0
+    ? new Intl.NumberFormat('pt-BR',{
+       style:'currency',
+       currency:'BRL'
+      }).format(cents/100)
+    : 'Preço indisponível';
+
+  const motivo=
+   cvLoading?'Carregando catálogo':
+   !cvReady?'Catálogo não carregado':
+   !uf.value?'Selecione a UF':
+   !autorizado?'Indisponível':
+   selecionado?'Consulta em andamento':
+   cvConsultaOcupada?'Aguarde':
+   cvPendenteServico(registro.codigo)?'Consulta pendente':
+   registro.cortesia_interna===true?'':
+   cvSaldoCentavos===null?'Saldo não confirmado':
+   cvSaldoCentavos<cents?'Saldo insuficiente':'';
+
+  uf.disabled=cvLoading||cvConsultaOcupada;
+
+  cvAplicarEstadoBotaoConsulta(
+   input,button,motivo,
+   !autorizado||cvLoading||cvConsultaOcupada,
+   motivo||'Consultar CRLV-e',
+   false
+  );
+
+ };
+
+ cvAtualizadoresBotoesConsulta.set(r.codigo,atualizar);
+
+ uf.addEventListener('change',atualizar);
+
+ const iniciar=()=>{
+  if(button.disabled||cvAvisarConsultaOcupada())return;
+
+  const registro=obterRegistro();
+
+  if(!registro)return;
+
+  if(!cvValidPlate(input.value)){
+   input.focus();
+   cvMostrarErroConsulta('Informe uma placa válida.');
+   return;
+  }
+
+  void cvConsultarCrlvUf(registro,input.value);
+ };
+
+ button.addEventListener('click',iniciar);
+
+ input.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+   e.preventDefault();
+   iniciar();
+  }
+ });
+
+ atualizar();
  const cents=Number(r.preco_centavos);
  const autorizado=r.habilitado===true&&r.tipo_acesso==='despachante'&&(!r.uf_documento||r.uf_documento==='RJ')&&Number.isSafeInteger(cents)&&cents>0;
  cvConfigurarBotaoConsulta(r,input,button,autorizado,cents,()=>cvConsultarCrlvRJ(r,input.value));
