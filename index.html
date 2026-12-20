@@ -1227,7 +1227,7 @@ async function cvConsultarCrlvRJ(row,placa){
  const clear=()=>{try{if(localStorage.getItem(pendingKey)===chave)localStorage.removeItem(pendingKey);}catch{}};
  const root=by('cv-query-result');cvLimparCamposConsulta(row.codigo);cvClearReport();cvRequest++;cvConsultaCodigoAtivo=row.codigo;cvConsultaOcupada=true;by('cv-refresh').disabled=true;cvAtualizarBotoesConsulta();root.hidden=true;
  let httpConsulta=0;try{
-  const res=await fetch(SUPABASE_URL+'/functions/v1/crlv-rj',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({codigo:'crlv',placa,preco_centavos:preco,confirmar:true,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(60000)});
+  const res=await fetch(SUPABASE_URL+'/functions/v1/crlv-rj',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({codigo:'crlv',placa,preco_centavos:preco,confirmar:true,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(115000)});
   httpConsulta=res.status;const r=await res.json().catch(()=>null);
   if(res.ok&&r?.sucesso===true&&r.resultado?.placa===placa&&typeof r.protocolo==='string'){
    const doc=cvCrlvOriginalDoc(r.resultado,placa);
