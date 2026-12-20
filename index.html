@@ -2415,12 +2415,7 @@ function cvRenderServices(){cvAtualizadoresBotoesConsulta.clear();const root=by(
  };
  button.addEventListener('click',iniciar);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();iniciar();}});
- input.type='tel';input.inputMode='tel';input.maxLength=15;input.spellcheck=false;input.disabled=false;
- input.addEventListener('input',()=>{
-  const d=input.value.replace(/\D/g,'').slice(0,11);
-  input.value=d.length===0?'':d.length<3?'('+d:d.length<=6?'('+d.slice(0,2)+') '+d.slice(2):'('+d.slice(0,2)+') '+d.slice(2,d.length-4)+'-'+d.slice(-4);
- });
- button.textContent='Consultar';button.disabled=true;button.title='Integração não concluída.';
+
 }else if(r.codigo==='consulta_telefone'){
  const cents=Number(r.preco_centavos);
  input.maxLength=15;input.inputMode='tel';input.placeholder='(00) 00000-0000';
