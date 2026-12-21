@@ -2583,7 +2583,14 @@ if(r.codigo==='consulta_chassi'){
    cvSaldoCentavos<cents?'Saldo insuficiente':'';
 
   uf.disabled=cvLoading||cvConsultaOcupada;
-
+ if(!uf.value&&cvReady&&!cvLoading&&!cvConsultaOcupada){
+ cvAplicarEstadoBotaoConsulta(
+  input,button,'',false,
+  'Selecione a UF para consulta',
+  false
+ );
+ return;
+}
   cvAplicarEstadoBotaoConsulta(
    input,button,motivo,
    !autorizado||cvLoading||cvConsultaOcupada,
@@ -2599,7 +2606,11 @@ if(r.codigo==='consulta_chassi'){
 
  const iniciar=()=>{
   if(button.disabled||cvAvisarConsultaOcupada())return;
-
+if(!uf.value){
+ uf.focus();
+ cvMostrarErroConsulta('Selecione a UF para consulta.');
+ return;
+}
   const registro=obterRegistro();
 
   if(!registro)return;
