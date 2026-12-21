@@ -3157,27 +3157,114 @@ async function cvConsultarFrota(row,docRaw){
 
 // Dados ATPV-e: integração independente, com o mesmo PDF na consulta e no histórico.
 function cvDadosAtpvPdf(r,protocolo,stamp,placa,numero){
+
  if(r?.formato!=='ccv_dados_atpv_v1'||!cvValidPlate(placa)||
     !/^[0-9]{15}$/.test(numero)||r.placa!==placa||r.numero_atpve!==numero||
     r.veiculo?.placa!==placa||r.atpve?.numero_atpve!==numero||
     !cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))
   throw Error('Relatório inválido');
- const veiculo=r.veiculo,atpve=r.atpve;
+
+ const veiculo=r.veiculo;
+ const atpve=r.atpve;
+ const vendedor=r.vendedor??{};
+ const comprador=r.comprador??{};
+
  const valor=String(atpve.valor_venda_decimal??'').trim();
+
  const v={
-  placa,renavam:veiculo.renavam??r.renavam,chassi:veiculo.chassi,
-  numero_crv:veiculo.numero_crv,hodometro:veiculo.hodometro,
+  placa,
+  renavam:veiculo.renavam??r.renavam,
+  chassi:veiculo.chassi,
+  numero_crv:veiculo.numero_crv,
+  hodometro:veiculo.hodometro,
   data_hora_medicao_hodometro:veiculo.data_hora_medicao_hodometro,
-  numero_atpve:numero,cod_intencao_venda:atpve.cod_intencao_venda,
-  desc_intencao_venda:atpve.desc_intencao_venda,uf_registro:atpve.uf_registro,
+  dt_medicao_hodometro:veiculo.dt_medicao_hodometro,
+  hora_medicao_hodometro:veiculo.hora_medicao_hodometro,
+
+  numero_atpve:numero,
+  cod_intencao_venda:atpve.cod_intencao_venda,
+  desc_intencao_venda:atpve.desc_intencao_venda,
+  uf_registro:atpve.uf_registro,
   cod_origem_intencao_venda:atpve.cod_origem_intencao_venda,
   origem_intencao_venda:atpve.origem_intencao_venda,
+
   data_hora_registro:atpve.data_hora_registro,
+  dt_registro:atpve.dt_registro,
+  hora_registro:atpve.hora_registro,
+
   data_hora_atualizacao:atpve.data_hora_atualizacao,
+  dt_atualizacao:atpve.dt_atualizacao,
+  hora_atualizacao:atpve.hora_atualizacao,
+
+  valor_venda_original:atpve.valor_venda,
+
   valor_venda:/^[0-9]+(?:\.[0-9]{1,2})?$/.test(valor)&&Number.isFinite(Number(valor))
-   ?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(valor))
-   :valor
+   ?new Intl.NumberFormat('pt-BR',{
+     style:'currency',
+     currency:'BRL'
+    }).format(Number(valor))
+   :valor,
+
+  vendedor_tipo:vendedor.tipo_documento_descricao,
+  comprador_tipo:comprador.tipo_documento_descricao,
+  comprador_cod_municipio:comprador.cod_municipio,
+  comprador_municipio:comprador.cod_municipio_descricao,
+  comprador_uf:comprador.uf
  };
+
+ const groups=[
+
+  ['Identificação do veículo',[
+   ['placa','Placa'],
+   ['renavam','RENAVAM'],
+   ['chassi','Chassi'],
+   ['numero_crv','Número do CRV']
+  ]],
+
+  ['Quilometragem',[
+   ['hodometro','Hodômetro (km)'],
+   ['dt_medicao_hodometro','Data da medição'],
+   ['hora_medicao_hodometro','Hora da medição'],
+   ['data_hora_medicao_hodometro','Data e hora da medição']
+  ]],
+
+  ['Dados ATPV-e',[
+   ['numero_atpve','Número ATPV-e'],
+   ['cod_intencao_venda','Código da intenção de venda'],
+   ['desc_intencao_venda','Situação da intenção de venda'],
+   ['uf_registro','UF de registro'],
+   ['cod_origem_intencao_venda','Código de origem'],
+   ['origem_intencao_venda','Origem'],
+   ['valor_venda','Valor da venda']
+  ]],
+
+  ['Registro da venda',[
+   ['dt_registro','Data do registro'],
+   ['hora_registro','Hora do registro'],
+   ['data_hora_registro','Data e hora do registro'],
+   ['dt_atualizacao','Data da atualização'],
+   ['hora_atualizacao','Hora da atualização'],
+   ['data_hora_atualizacao','Data e hora da atualização']
+  ]],
+
+  ['Dados cadastrais da operação',[
+   ['vendedor_tipo','Tipo de documento do vendedor'],
+   ['comprador_tipo','Tipo de documento do comprador'],
+   ['comprador_cod_municipio','Código do município'],
+   ['comprador_municipio','Município'],
+   ['comprador_uf','UF']
+  ]]
+
+ ];
+
+ const doc=cvBuildReportPdf(
+  v,protocolo,stamp,groups,'Dados ATPV-e'
+ );
+
+ doc.forcePdf=true;
+ return doc;
+
+}
  const groups=[
   ['Identificação do veículo',[['placa','Placa'],['renavam','RENAVAM'],['chassi','Chassi'],['numero_crv','Número do CRV']]],
   ['Quilometragem',[['hodometro','Hodômetro (km)'],['data_hora_medicao_hodometro','Data e hora da medição']]],
