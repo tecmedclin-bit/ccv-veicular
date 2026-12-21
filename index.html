@@ -536,7 +536,9 @@ function cvPdfHistoricoIndependente(d,row){
  if(!groups.length)
   throw Error('Relatório vazio');
 
- v.placa=r.placa||'';
+ v.placa=codigo==='renavam_frota'
+  ? r.veiculos.map(item=>String(item?.identificacao?.placa??item?.placa??'').toUpperCase().replace(/[\s-]/g,'')).find(cvValidPlate)||''
+  : r.placa||'';
 
  return cvBuildReportPdf(
   v,protocolo,stamp,groups,d.nome
@@ -3100,7 +3102,7 @@ async function cvConsultarFrota(row,docRaw){
    clear();if(session!==active)return;
    try{
     const r=d.resultado,docFmt=doc.length===11?cvBoaVistaCpfTexto(doc):cvBoaVistaPjCnpjTexto(doc);
-    const v={placa:r.veiculos[0]?.identificacao?.placa||'',doc:docFmt,tipo_doc:doc.length===11?'CPF':'CNPJ',qtd:r.quantidade_veiculos};
+    const v={placa:r.veiculos.map(item=>String(item?.identificacao?.placa??item?.placa??'').toUpperCase().replace(/[\s-]/g,'')).find(cvValidPlate)||'',doc:docFmt,tipo_doc:doc.length===11?'CPF':'CNPJ',qtd:r.quantidade_veiculos};
     const groups=[['Resumo da frota',[['tipo_doc','Tipo de documento'],['doc','Documento consultado'],['qtd','Total de veículos encontrados']]]];
     r.veiculos.forEach((item,i)=>{
      const p='fr_'+i+'_',id=item.identificacao||{},car=item.caracteristicas||{},lic=item.licenciamento||{},atu=item.atualizacao||{};
