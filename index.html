@@ -342,8 +342,213 @@ function cvUnifiedName(code){
  if(crlv)return 'CRLV-e '+crlv[1].toUpperCase();
  return cvUnifiedNames[code]||String(code||'Consulta').replaceAll('_',' ');
 }
-function cvUnifiedRpc(code){if(code==='consulta_simples')return 'ccv_relatorio_simples';if(code==='score_credito')return 'ccv_relatorio_boavista_cpf';if(code==='score_empresarial')return 'ccv_relatorio_boavista_pj';if(code==='cnh_historico'||code==='consulta_telefone'||code==='consulta_chassi'||String(code).startsWith('cnh'))return null;return 'ccv_relatorio_lote';}
-async function cvUnifiedOpen(r,b){const active=session,valid=()=>session===active&&!by('client-view').hidden;if(!active||cvConsultaOcupada||!cvUuidPendente(r.consulta_id))return;const rpc=cvUnifiedRpc(r.servico);if(!rpc)return;b.disabled=true;try{const d=await request('/rest/v1/rpc/'+rpc,'POST',{p_consulta_id:r.consulta_id},active.token);if(!valid())return;if(!d?.resultado||!cvUuidPendente(d.protocolo))throw Error('Relatório indisponível');const stamp=new Date(d.consultado_em);let doc;if(rpc==='ccv_relatorio_boavista_cpf')doc=cvBuildBoaVistaPdf(d.resultado,d.protocolo,stamp);else if(rpc==='ccv_relatorio_boavista_pj')doc=cvBuildBoaVistaPjPdf(d.resultado,d.protocolo,stamp);else{if(d.codigo!==r.servico||d.placa!==r.identificacao)throw Error('Relatório inválido');if(rpc==='ccv_relatorio_simples'){doc=cvBuildReportPdf({...d.resultado,placa:d.placa},d.protocolo,stamp);}else{const {v,groups}=cvLoteReportData(d.resultado,d.codigo);if(d.codigo==='historico_veicular_premium'){let fotos=[],erroFotos=false;try{fotos=await request('/rest/v1/rpc/ccv_fotos_leilao','POST',{p_consulta_id:r.consulta_id},active.token);if(!Array.isArray(fotos))throw Error('Fotos indisponíveis');}catch{erroFotos=true;fotos=[];}if(!valid())return;if(d.resultado.itens.some(i=>i?.tipo==='Flagrantes'&&i.codigo==='Quantidade informada'&&Number(i.descricao)>0)&&!fotos.length&&!erroFotos)gruposAvisoFotosHistoricas(v,groups);doc=await cvMontarPdfLeilao(v,groups,d.protocolo,stamp,d.nome,fotos,erroFotos);}else doc=cvBuildReportPdf(v,d.protocolo,stamp,groups,d.nome);}}doc.forcePdf=true;if(valid())cvOpenPdfViewer(doc,valid);}catch{if(valid())alert('Relatório indisponível. Nenhum crédito foi descontado.');}finally{b.disabled=false;}}
+function cvUnifiedRpc(code){
+
+ if(code==='consulta_simples')
+  return 'ccv_relatorio_simples';
+
+ if(code==='score_credito')
+  return 'ccv_relatorio_boavista_cpf';
+
+ if(code==='score_empresarial')
+  return 'ccv_relatorio_boavista_pj';
+
+ if(code==='cnh_historico')
+  return 'ccv_relatorio_cnh_historico';
+
+ if([
+  'historico_atpv',
+  'historico_proprietarios',
+  'comunicacao_venda',
+  'historico_gravames',
+  'renavam_frota',
+  'consulta_telefone',
+  'consulta_chassi'
+ ].includes(code))
+  return 'ccv_relatorio_independente';
+
+ if(String(code).startsWith('cnh')||
+    String(code).startsWith('crlv_uf_'))
+  return null;
+
+ return 'ccv_relatorio_lote';
+}
+function cvPdfHistoricoIndependente(d,row){
+
+ const r=d.resultado;
+ const stamp=new Date(d.consultado_em);
+ const protocolo=d.protocolo;
+ const codigo=d.codigo;
+
+ if(codigo!==row.servico)
+  throw Error('Relatório incompatível');
+
+ if(codigo==='consulta_telefone'){
+  return cvBuildTelefonePdf(
+   r,d.identificacao,protocolo,stamp
+  );
+ }
+
+ if(codigo==='historico_gravames'){
+  const {v,groups}=cvDadosGravames(
+   r,row.identificacao
+  );
+  return cvBuildReportPdf(
+   v,protocolo,stamp,groups,d.nome
+  );
+ }
+
+ if(codigo==='historico_proprietarios'){
+  const {v,groups}=cvDadosHistoricoProprietarios(
+   r,row.identificacao
+  );
+  return cvBuildReportPdf(
+   v,protocolo,stamp,groups,d.nome
+  );
+ }
+
+ if(codigo==='consulta_chassi'){
+  const resultado={
+   formato:'ccv_lote_v1',
+   placa:r.campos?.placa,
+   campos:{...r.campos,chassi:r.chassi},
+   itens:[]
+  };
+  const {v,groups}=cvLoteReportData(resultado,codigo);
+  return cvBuildReportPdf(
+   v,protocolo,stamp,groups,d.nome
+  );
+ }
+
+ const v={};
+ const groups=[];
+
+ const adicionar=(titulo,obj)=>{
+  if(!obj||typeof obj!=='object'||
+     Array.isArray(obj))return;
+
+  const fields=[];
+
+  for(const [k,val] of Object.entries(obj)){
+
+   if(val===null||val===undefined||
+      typeof val==='object')continue;
+
+   if(/^(formato|token|api_key|apikey|secret|fornecedor|provider|endpoint|api_central)$/i.test(k))
+    continue;
+
+   if(!k.endsWith('_iso')&&obj[k+'_iso'])
+    continue;
+
+   const key='hist_'+groups.length+'_'+fields.length;
+
+   v[key]=typeof val==='boolean'
+    ? (val?'Sim':'Não')
+    : String(val);
+
+   const rotulo=k.replace(/_/g,' ')
+    .replace(/^./,c=>c.toUpperCase());
+
+   fields.push([key,rotulo]);
+  }
+
+  if(fields.length)groups.push([titulo,fields]);
+ };
+
+ if(codigo==='historico_atpv'){
+
+  if(r.placa!==row.identificacao||
+     !Array.isArray(r.ocorrencias))
+   throw Error('Relatório inválido');
+
+  adicionar('Dados do veículo',{
+   placa:r.placa,
+   renavam:r.renavam,
+   chassi:r.veiculo?.chassi,
+   quantidade:r.quantidade
+  });
+
+  r.ocorrencias.forEach((item,i)=>{
+   const dados={...item};
+
+   if(dados.numero_documento){
+    const n=String(dados.numero_documento);
+    dados.numero_documento='***'+n.slice(-2);
+   }
+
+   adicionar('Ocorrência '+(i+1),dados);
+  });
+
+ }else if(codigo==='comunicacao_venda'){
+
+  if(r.placa!==row.identificacao||
+     !Array.isArray(r.ocorrencias))
+   throw Error('Relatório inválido');
+
+  adicionar('Dados do veículo',{
+   placa:r.placa,
+   renavam:r.renavam,
+   quantidade:r.quantidade
+  });
+
+  adicionar('Comunicação de venda',r.comunicacao_venda);
+  adicionar('Comprador',r.comprador);
+  adicionar('Endereço do comprador',r.endereco_comprador);
+  adicionar('Origem do registro',r.origem_registro);
+  adicionar('Dados do CRV',r.dados_veiculo_cartorio);
+  adicionar('Dados do cartório',r.dados_cartorio);
+  adicionar('Controle do registro',r.dados_controle);
+
+  r.ocorrencias.forEach((item,i)=>{
+   adicionar('Ocorrência '+(i+1),item);
+  });
+
+ }else if(codigo==='renavam_frota'){
+
+  if(!Array.isArray(r.veiculos))
+   throw Error('Relatório inválido');
+
+  adicionar('Resumo da frota',{
+   tipo_documento:d.identificacao,
+   quantidade:r.quantidade_veiculos
+  });
+
+  r.veiculos.forEach((item,i)=>{
+
+   const titulo='Veículo '+(i+1);
+
+   adicionar(titulo+' — Identificação',item.identificacao);
+   adicionar(titulo+' — Características',item.caracteristicas);
+   adicionar(titulo+' — Licenciamento',item.licenciamento);
+   adicionar(titulo+' — Atualização',item.atualizacao);
+
+   if(Array.isArray(item.restricoes?.descricoes)){
+    adicionar(titulo+' — Restrições',{
+     restricoes:item.restricoes.descricoes.join('; ')
+    });
+   }
+  });
+
+ }else{
+  throw Error('Relatório não suportado');
+ }
+
+ if(!groups.length)
+  throw Error('Relatório vazio');
+
+ v.placa=r.placa||'';
+
+ return cvBuildReportPdf(
+  v,protocolo,stamp,groups,d.nome
+ );
+} 
+async function cvUnifiedOpen(r,b){const active=session,valid=()=>session===active&&!by('client-view').hidden;if(!active||cvConsultaOcupada||!cvUuidPendente(r.consulta_id))return;const rpc=cvUnifiedRpc(r.servico);if(!rpc)return;b.disabled=true;try{const d=await request('/rest/v1/rpc/'+rpc,'POST',{p_consulta_id:r.consulta_id},active.token);if(!valid())return;if(!d?.resultado||!cvUuidPendente(d.protocolo))throw Error('Relatório indisponível');const stamp=new Date(d.consultado_em);let doc;if(rpc==='ccv_relatorio_boavista_cpf')doc=cvBuildBoaVistaPdf(d.resultado,d.protocolo,stamp);else if(rpc==='ccv_relatorio_boavista_pj')doc=cvBuildBoaVistaPjPdf(d.resultado,d.protocolo,stamp);else if(rpc==='ccv_relatorio_cnh_historico'){
+ doc=cvBuildCnhHistoricoPdf(d.resultado,d.protocolo,stamp);
+}
+else if(rpc==='ccv_relatorio_independente'){
+ doc=cvPdfHistoricoIndependente(d,r);
+}
+else{if(d.codigo!==r.servico||d.placa!==r.identificacao)throw Error('Relatório inválido');if(rpc==='ccv_relatorio_simples'){doc=cvBuildReportPdf({...d.resultado,placa:d.placa},d.protocolo,stamp);}else{const {v,groups}=cvLoteReportData(d.resultado,d.codigo);if(d.codigo==='historico_veicular_premium'){let fotos=[],erroFotos=false;try{fotos=await request('/rest/v1/rpc/ccv_fotos_leilao','POST',{p_consulta_id:r.consulta_id},active.token);if(!Array.isArray(fotos))throw Error('Fotos indisponíveis');}catch{erroFotos=true;fotos=[];}if(!valid())return;if(d.resultado.itens.some(i=>i?.tipo==='Flagrantes'&&i.codigo==='Quantidade informada'&&Number(i.descricao)>0)&&!fotos.length&&!erroFotos)gruposAvisoFotosHistoricas(v,groups);doc=await cvMontarPdfLeilao(v,groups,d.protocolo,stamp,d.nome,fotos,erroFotos);}else doc=cvBuildReportPdf(v,d.protocolo,stamp,groups,d.nome);}}doc.forcePdf=true;if(valid())cvOpenPdfViewer(doc,valid);}catch{if(valid())alert('Relatório indisponível. Nenhum crédito foi descontado.');}finally{b.disabled=false;}}
 
 function cvHistRender(k,rows){const root=by('cv-'+k+'-rows');root.replaceChildren();if(!rows.length){const empty=document.createElement('div');empty.className='cv-empty';empty.textContent=cvHistSpecs[k].empty;root.append(empty);return;}
  const table=document.createElement('table');table.className='cv-history-table';const head=document.createElement('thead');const hr=document.createElement('tr');for(const h of cvHistSpecs[k].headers){const th=document.createElement('th');th.scope='col';th.textContent=h;hr.append(th);}head.append(hr);table.append(head);const body=document.createElement('tbody');
