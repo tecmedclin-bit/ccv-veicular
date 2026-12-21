@@ -3265,15 +3265,7 @@ function cvDadosAtpvPdf(r,protocolo,stamp,placa,numero){
  return doc;
 
 }
- const groups=[
-  ['Identificação do veículo',[['placa','Placa'],['renavam','RENAVAM'],['chassi','Chassi'],['numero_crv','Número do CRV']]],
-  ['Quilometragem',[['hodometro','Hodômetro (km)'],['data_hora_medicao_hodometro','Data e hora da medição']]],
-  ['Dados ATPV-e',[['numero_atpve','Número ATPV-e'],['cod_intencao_venda','Código da intenção de venda'],['desc_intencao_venda','Situação da intenção de venda'],['uf_registro','UF de registro'],['cod_origem_intencao_venda','Código de origem'],['origem_intencao_venda','Origem'],['data_hora_registro','Data e hora do registro'],['data_hora_atualizacao','Data e hora da atualização'],['valor_venda','Valor da venda']]]
- ];
- const doc=cvBuildReportPdf(v,protocolo,stamp,groups,'Dados ATPV-e');
- doc.forcePdf=true;
- return doc;
-}
+ 
 async function cvConsultarDadosAtpv(row,valor,numeroRaw){
  const active=session,codigo='dados_atpv',placa=cvNormalizePlate(valor),numero=String(numeroRaw??'').trim(),preco=Number(row.preco_centavos),root=by('cv-query-result');
  if(!active||!cvChassiTestePermitido()||row.codigo!==codigo||row.tipo_acesso!=='despachante'||row.habilitado!==true||!cvReady||cvLoading||cvConsultaOcupada||cvPendenteServico(codigo,active)||preco!==8000||!cvValidPlate(placa)||!/^[0-9]{15}$/.test(numero)||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
