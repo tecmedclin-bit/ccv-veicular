@@ -3923,18 +3923,38 @@ function cvDadosGravames(r,placa){
  if(!obj(r.veiculo))throw Error('Veículo inválido');
  const ve=r.veiculo;
  const valor=x=>typeof x==='string'||typeof x==='number'?x:typeof x==='boolean'?(x?'Sim':'Não'):'';
+ const formatarDocFin=val=>{
+  const n=String(val??'').replace(/\D/g,'');
+  if(!n)return '';
+  if(n.length===14&&n.startsWith('000'))return n.slice(3).replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
+  if(n.length===11)return n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
+  if(n.length===14)return n.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5');
+  return String(val??'').trim();
+ };
  const v={placa,placa_cadastro:valor(r.placa_cadastro),placa_veiculo:valor(ve.placa),chassi:valor(r.chassi||ve.chassi),renavam:valor(r.renavam||ve.renavam),remarcacao:valor(r.remarcacao||ve.remarcacao),remarcacao_descricao:valor(r.remarcacao_descricao||ve.remarcacao_descricao),uf_placa:valor(ve.uf_placa),ano_fab:valor(ve.ano_fab),ano_modelo:valor(ve.ano_modelo),status_veiculo:valor(ve.status_veiculo),status_veiculo_descricao:valor(ve.status_veiculo_descricao),uf_licenciamento:valor(ve.uf_licenciamento),quantidade:total};
  const groups=[['Dados do veículo',[['placa','Placa consultada'],['placa_cadastro','Placa de cadastro'],['placa_veiculo','Placa na base'],['chassi','Chassi'],['renavam','RENAVAM'],['remarcacao','Código de remarcação'],['remarcacao_descricao','Remarcação'],['uf_placa','UF da placa'],['ano_fab','Ano de fabricação'],['ano_modelo','Ano modelo'],['status_veiculo','Código da situação'],['status_veiculo_descricao','Situação na base'],['uf_licenciamento','UF de licenciamento'],['quantidade','Quantidade de gravames']]]];
- const campos=[['numero_restricao','Número da restrição'],['status_veiculo','Código da situação'],['status_veiculo_descricao','Situação do gravame'],['uf_licenciamento','UF de licenciamento'],['codigo_agente','Código do agente financeiro'],['nome_agente','Agente financeiro'],['cnpj_agente','CNPJ do agente financeiro'],['data_contrato','Data do contrato (fonte)'],['data_contrato_iso','Data do contrato'],['informante_restricao','Código do informante'],['informante_restricao_descricao','Informante da restrição'],['indicativo_registro_contrato','Código de registro do contrato'],['indicativo_registro_contrato_descricao','Registro do contrato eletrônico'],['data_status','Data da situação (fonte)'],['data_status_iso','Data da situação'],['hora_status','Hora da situação (fonte)'],['hora_status_iso','Hora da situação'],['uf_detran_atualizacao','UF DETRAN da atualização'],['status_em_iso','Data e hora da situação']];
+ const campos=[['numero_restricao','Número da restrição'],['status_veiculo','Código da situação'],['status_veiculo_descricao','Situação do gravame'],['uf_licenciamento','UF de licenciamento'],['nome_financiado','Nome do financiado'],['documento_financiado','CPF/CNPJ do financiado'],['codigo_agente','Código do agente financeiro'],['nome_agente','Agente financeiro'],['cnpj_agente','CNPJ do agente financeiro'],['numero_contrato','Número do contrato'],['data_contrato','Data do contrato (fonte)'],['data_contrato_iso','Data do contrato'],['informante_restricao','Código do informante'],['informante_restricao_descricao','Informante da restrição'],['indicativo_registro_contrato','Código de registro do contrato'],['indicativo_registro_contrato_descricao','Registro do contrato eletrônico'],['assinatura_eletronica','Assinatura eletrônica'],['chave_consulta','Chave de consulta'],['data_status','Data da situação (fonte)'],['data_status_iso','Data da situação'],['hora_status','Hora da situação (fonte)'],['hora_status_iso','Hora da situação'],['uf_detran_atualizacao','UF DETRAN da atualização'],['status_em_iso','Data e hora da situação']];
+ const conhecidas=new Set(campos.map(c=>c[0]));
  r.gravames.forEach((item,i)=>{
   if(!obj(item))throw Error('Gravame inválido');
   const fields=[];
-  for(const [k,rotulo] of campos){const key='gravame_'+i+'_'+k;v[key]=valor(item[k]);fields.push([key,rotulo]);}
+  for(const [k,rotulo] of campos){
+   const key='gravame_'+i+'_'+k;
+   v[key]=k==='documento_financiado'?formatarDocFin(item[k]):valor(item[k]);
+   fields.push([key,rotulo]);
+  }
+  for(const [k,valRaw] of Object.entries(item)){
+   if(conhecidas.has(k)||valRaw===null||valRaw===undefined||typeof valRaw==='object'||String(valRaw).trim()==='')continue;
+   const key='gravame_'+i+'_extra_'+k;
+   v[key]=valor(valRaw);
+   fields.push([key,k.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())]);
+  }
   groups.push(['Gravame '+(i+1),fields]);
  });
  if(total===0){v.gravames_situacao='Nenhum registro retornado pela fonte';groups.push(['Histórico de gravames',[['gravames_situacao','Situação']]]);}
  return {v,groups};
 }
+
 async function cvConsultarGravames(row,valor){
  const active=session,placa=cvNormalizePlate(valor),codigo='historico_gravames',preco=Number(row.preco_centavos),root=by('cv-query-result');
  if(!cvGravamesPermitido(row,active)||!cvValidPlate(placa)||cvLoading||!cvReady||cvConsultaOcupada||cvPendenteServico(codigo,active)||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
