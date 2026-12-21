@@ -336,7 +336,7 @@ function cvHistMoney(v){const n=Number(v);return v!==null&&v!==undefined&&Number
 function cvHistReset(){for(const [k,state] of Object.entries(cvHistStates)){state.seq++;state.offset=0;state.busy=false;state.more=false;by('cv-'+k+'-rows').replaceChildren();by('cv-'+k+'-status').textContent='';by('cv-'+k+'-pager').hidden=true;by('cv-'+k+'-page').textContent='';by('cv-'+k+'-prev').disabled=true;by('cv-'+k+'-next').disabled=true;}by('cv-history-refresh').disabled=false;by('cv-finance-refresh').disabled=false;}
 function cvHistButtons(k){const st=cvHistStates[k];by('cv-'+k+'-prev').disabled=st.busy||st.offset===0;by('cv-'+k+'-next').disabled=st.busy||!st.more;by('cv-history-refresh').disabled=cvHistStates.history.busy;by('cv-finance-refresh').disabled=cvHistStates.recargas.busy||cvHistStates.movs.busy;}
 
-const cvUnifiedNames={dados_atpv:'Dados ATPV-e',historico_gravames:'Histórico de Gravames',historico_proprietarios:'Histórico de Proprietários',atpv:'Segunda Via ATPV-e',base_estadual:'Base Estadual',codigo_crv:'Número do Código de Segurança do CRV',codigo_crv_portal:'Código de Segurança do CRV',consulta_completa:'Consulta Veicular Completa',consulta_simples:'Consulta Veicular Simples',historico_veicular_premium:'Histórico de Leilão',veiculo_agregados:'Veículo Agregados',consulta_telefone:'Consulta de Telefone',consulta_chassi:'Consulta por Chassi',score_credito:'Boa Vista CPF',score_empresarial:'Boa Vista PJ',cnh_historico:'CNH Histórico Completo'};
+const cvUnifiedNames={consulta_motor:'Consulta por Motor',dados_atpv:'Dados ATPV-e',historico_gravames:'Histórico de Gravames',historico_proprietarios:'Histórico de Proprietários',atpv:'Segunda Via ATPV-e',base_estadual:'Base Estadual',codigo_crv:'Número do Código de Segurança do CRV',codigo_crv_portal:'Código de Segurança do CRV',consulta_completa:'Consulta Veicular Completa',consulta_simples:'Consulta Veicular Simples',historico_veicular_premium:'Histórico de Leilão',veiculo_agregados:'Veículo Agregados',consulta_telefone:'Consulta de Telefone',consulta_chassi:'Consulta por Chassi',score_credito:'Boa Vista CPF',score_empresarial:'Boa Vista PJ',cnh_historico:'CNH Histórico Completo'};
 function cvUnifiedName(code){
  const crlv=String(code||'').match(/^crlv_uf_([a-z]{2})$/);
  if(crlv)return 'CRLV-e '+crlv[1].toUpperCase();
@@ -357,6 +357,7 @@ function cvUnifiedRpc(code){
   return 'ccv_relatorio_cnh_historico';
 
  if([
+  'consulta_motor',
   'dados_atpv',
   'historico_atpv',
   'historico_proprietarios',
@@ -383,7 +384,12 @@ function cvPdfHistoricoIndependente(d,row){
 
  if(codigo!==row.servico)
   throw Error('Relatório incompatível');
-
+ 
+if(codigo==='consulta_motor'){
+ return cvMotorPdf(
+  r,protocolo,stamp,row.identificacao
+ );
+}
  if(codigo==='dados_atpv'){
   return cvDadosAtpvPdf(r,protocolo,stamp,row.identificacao,r?.numero_atpve);
  }
