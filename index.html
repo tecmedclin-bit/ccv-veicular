@@ -3256,7 +3256,39 @@ function cvDadosAtpvPdf(r,protocolo,stamp,placa,numero){
   ]]
 
  ];
+const endereco = r.endereco_comprador ?? {};
 
+const adicionarDadosAtpv = (titulo, campos) => {
+ const lista = [];
+
+ for (const [chave, rotulo, valor] of campos) {
+  if (valor == null || String(valor).trim() === '') continue;
+
+  v[chave] = String(valor);
+  lista.push([chave, rotulo]);
+ }
+
+ if (lista.length) groups.push([titulo, lista]);
+};
+
+adicionarDadosAtpv('Dados do vendedor', [
+ ['vendedor_documento', 'CPF/CNPJ', vendedor.numero_documento],
+ ['vendedor_email', 'E-mail', vendedor.email]
+]);
+
+adicionarDadosAtpv('Dados do comprador', [
+ ['comprador_nome', 'Nome', comprador.nome],
+ ['comprador_documento', 'CPF/CNPJ', comprador.numero_documento],
+ ['comprador_email', 'E-mail', comprador.email]
+]);
+
+adicionarDadosAtpv('Endereço do comprador', [
+ ['endereco_logradouro', 'Logradouro', endereco.logradouro],
+ ['endereco_numero', 'Número', endereco.numero],
+ ['endereco_complemento', 'Complemento', endereco.complemento],
+ ['endereco_bairro', 'Bairro', endereco.bairro],
+ ['endereco_cep', 'CEP', endereco.cep]
+]);
  const doc=cvBuildReportPdf(
   v,protocolo,stamp,groups,'Dados ATPV-e'
  );
