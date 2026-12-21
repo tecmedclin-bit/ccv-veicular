@@ -1351,7 +1351,7 @@ const key='campo_'+(++n);v[key]=typeof x==='boolean'?(k==='lista_parcial'?(x?'Si
   const key='campo_'+(++n);v[key]=i.descricao.trim()||'***';porTipo.get(i.tipo).push([key,i.codigo]);
  }
  for(const [tipo,fields] of porTipo)if(fields.length)groups.push([tipo,fields]);
-  }else if(codigo==='renavam_placa_completo'){
+   }else if(codigo==='renavam_placa_completo'||codigo==='renajud'){
  for(const i of r.itens){if(!i||typeof i.tipo!=='string'||typeof i.descricao!=='string')continue;const fields=[];for(const parte of i.descricao.split(' | ')){const idx=parte.indexOf(': ');if(idx<1)continue;const rotulo=parte.slice(0,idx),valor=parte.slice(idx+2);if(!valor)continue;const key='campo_'+(++n);v[key]=valor;fields.push([key,rotulo]);}if(fields.length)groups.push([i.tipo,fields]);}
 
  }else if(codigo==='historico_veicular_premium'){
