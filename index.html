@@ -3297,7 +3297,232 @@ adicionarDadosAtpv('Endereço do comprador', [
  return doc;
 
 }
- 
+function cvMotorPdf(r,protocolo,stamp,motor){
+ const numero=String(motor??'').trim().toUpperCase();
+
+ if(r?.formato!=='ccv_motor_v1'||
+ r.motor!==numero||
+ !Array.isArray(r.veiculos)||
+ !cvUuidPendente(protocolo)||
+ !Number.isFinite(new Date(stamp).getTime())){
+  throw Error('Relatório inválido');
+ }
+
+ const v={
+  placa:r.veiculos.length===1?r.veiculos[0].placa:'',
+  motor:numero,
+  quantidade:r.veiculos.length
+ };
+
+ const groups=[
+  ['Dados da consulta',[
+   ['motor','Número do motor'],
+   ['quantidade','Quantidade de veículos']
+  ]]
+ ];
+
+ const campos={
+  placa:'Placa',
+  renavam:'RENAVAM',
+  chassi:'Chassi',
+  numero_motor:'Número do motor',
+  marca_modelo:'Marca / Modelo',
+  cor:'Cor',
+  tipo:'Tipo de veículo',
+  carroceria:'Carroceria',
+  ano_fabricacao:'Ano de fabricação',
+  ano_modelo:'Ano modelo',
+  lotacao:'Lotação',
+  municipio_uf:'Município / UF',
+  combustivel:'Combustível',
+  especie:'Espécie',
+  categoria:'Categoria',
+  capacidade_carga:'Capacidade de carga',
+  restricao_1:'Restrição 1',
+  restricao_2:'Restrição 2',
+  restricao_3:'Restrição 3',
+  restricao_4:'Restrição 4',
+  roubo_furto:'Roubo / Furto',
+  restricao_judicial:'Restrição judicial',
+  possui_multa:'Possui multa',
+  emplacado:'Veículo emplacado',
+  ano_ultimo_licenciamento:'Último licenciamento',
+  placa_inutilizada:'Placa inutilizada',
+  placa_pre_mercosul:'Placa pré-Mercosul',
+  ostenta_piv:'Ostenta PIV'
+ };
+
+ r.veiculos.forEach((item,i)=>{
+  const fields=[];
+  for(const [k,label] of Object.entries(campos)){
+   const key='motor_'+i+'_'+k;
+   const valor=item[k];
+   v[key]=typeof valor==='boolean'
+    ?(valor?'Sim':'Não')
+    :(valor??'');
+   fields.push([key,label]);
+  }
+  groups.push(['Veículo '+(i+1),fields]);
+ });
+
+ const doc=cvBuildReportPdf(
+  v,protocolo,stamp,groups,'Consulta por Motor'
+ );
+
+ doc.title='Consulta por Motor — '+numero;
+ doc.filename='CCV-motor-'+numero.replace(/[^A-Z0-9]/g,'')+'.pdf';
+ doc.forcePdf=true;
+ return doc;
+}
+
+async function cvConsultarMotor(row,valor){
+ const active=session;
+ const codigo='consulta_motor';
+ const motor=String(valor??'').trim().toUpperCase();
+ const preco=Number(row.preco_centavos);
+ const root=by('cv-query-result');
+
+ if(!active||!cvChassiTestePermitido()||
+ row.codigo!==codigo||
+ row.habilitado!==true||
+ row.tipo_acesso!=='despachante'||
+ !cvReady||cvLoading||cvConsultaOcupada||
+ cvPendenteServico(codigo,active)||
+ !/^[A-Z0-9][A-Z0-9./ -]{2,39}$/.test(motor)||
+ !Number.isSafeInteger(preco)||preco<=0||
+ (row.cortesia_interna!==true&&
+ (cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
+
+ if(!globalThis.crypto?.randomUUID){
+  cvMostrarErroConsulta('Utilize um navegador atualizado.');
+  return;
+ }
+
+ const chave=crypto.randomUUID();
+ const pendingKey=cvChavePendente(active,codigo);
+
+ try{
+  if(localStorage.getItem(pendingKey))return;
+  localStorage.setItem(pendingKey,chave);
+ }catch{
+  cvMostrarErroConsulta('Não foi possível iniciar a consulta.');
+  return;
+ }
+
+ const clear=()=>{
+  try{
+   if(localStorage.getItem(pendingKey)===chave){
+    localStorage.removeItem(pendingKey);
+    cvPendenciasServico.delete(codigo);
+   }
+  }catch{}
+ };
+
+ cvClearReport();
+ cvRequest++;
+ cvConsultaOcupada=true;
+ cvConsultaCodigoAtivo=codigo;
+ by('cv-refresh').disabled=true;
+ cvAtualizarBotoesConsulta();
+ root.hidden=true;
+
+ let incerta=false;
+
+ try{
+  const res=await fetch(
+   SUPABASE_URL+'/functions/v1/consulta-motor',{
+    method:'POST',
+    headers:{
+     apikey:SUPABASE_PUBLIC_KEY,
+     Authorization:'Bearer '+active.token,
+     'Content-Type':'application/json'
+    },
+    body:JSON.stringify({
+     motor,
+     chave_requisicao:chave,
+     preco_centavos:preco,
+     confirmar:true
+    }),
+    cache:'no-store',
+    signal:AbortSignal.timeout(115000)
+   }
+  );
+
+  const d=await res.json().catch(()=>null);
+
+  if(res.ok&&d?.sucesso===true&&
+     d.status==='concluida'&&
+     cvUuidPendente(d.consulta_id)){
+
+   clear();
+   if(session!==active)return;
+   cvLimparCamposConsulta(codigo);
+
+   if(!d.resultado){
+    cvMostrarErroConsulta(
+     'Consulta concluída. Abra o relatório pelo histórico.'
+    );
+    return;
+   }
+
+   try{
+    const doc=cvMotorPdf(
+     d.resultado,d.protocolo,new Date(),motor
+    );
+    const valid=()=>session===active&&!by('client-view').hidden;
+    if(valid())cvOpenPdfViewer(doc,valid);
+   }catch{
+    cvFalhaConsulta(root,
+     'Consulta concluída. Abra o relatório pelo histórico.');
+   }
+
+  }else if(d?.status==='estornada'&&
+           cvUuidPendente(d.consulta_id)){
+
+   clear();
+   if(session===active){
+    cvFalhaConsulta(root,'Consulta indisponível. Saldo estornado.');
+   }
+
+  }else if([400,401,405,409,503].includes(res.status)&&
+           d?.sucesso===false&&!d.consulta_id){
+
+   clear();
+   if(session===active){
+    cvFalhaConsulta(root,d.mensagem||'Consulta indisponível.');
+   }
+
+  }else{
+   incerta=true;
+   if(session===active){
+    cvPendenciasServico.add(codigo);
+    cvFalhaConsulta(root,'Confira o histórico e o saldo.');
+   }
+  }
+
+ }catch{
+  incerta=true;
+  if(session===active){
+   cvPendenciasServico.add(codigo);
+   cvFalhaConsulta(root,'Consulta sem confirmação.');
+  }
+ }finally{
+  if(session===active){
+   try{
+    await cvLoadBalance(active,()=>session===active);
+   }catch{}
+   finally{
+    if(session===active){
+     cvConsultaOcupada=false;
+     cvConsultaCodigoAtivo='';
+     by('cv-refresh').disabled=false;
+     cvAtualizarBotoesConsulta();
+    }
+   }
+   if(incerta&&session===active)void cvConciliarPendencias();
+  }
+ }
+} 
 async function cvConsultarDadosAtpv(row,valor,numeroRaw){
  const active=session,codigo='dados_atpv',placa=cvNormalizePlate(valor),numero=String(numeroRaw??'').trim(),preco=Number(row.preco_centavos),root=by('cv-query-result');
  if(!active||!cvChassiTestePermitido()||row.codigo!==codigo||row.tipo_acesso!=='despachante'||row.habilitado!==true||!cvReady||cvLoading||cvConsultaOcupada||cvPendenteServico(codigo,active)||preco!==8000||!cvValidPlate(placa)||!/^[0-9]{15}$/.test(numero)||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
