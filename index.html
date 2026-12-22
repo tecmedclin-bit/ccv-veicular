@@ -3443,7 +3443,8 @@ if(!uf.value){
  cvConfigurarBotaoConsulta(r,input,button,autorizado,cents,()=>cvConsultarLote(r,input.value));
 }else{
  button.textContent='Indisponível';button.title='Integração ainda não liberada.';
-}if(r.codigo==='consulta_completa'){card.append(cvEl('small','','Ao clicar em Consultar, você confirma a cobrança e declara possuir autorização ou base legal para consultar este veículo.'));}card.append(button);frag.append(card);}root.append(frag);}
+ card.append(icon,title,price,field);
+ card.append(button);frag.append(card);}root.append(frag);}
 // Consulta por chassi: restrita à conta interna já autorizada no servidor.
 function cvChassiTestePermitido(){const p=session?.perfil;return p.tipo_acesso==='despachante'&&p.status==='ativo'&&!p.administrador&&!p.modo_demo&&session?.cadastro?.matricula_validada===true;}
 async function cvConsultarChassiReal(row,valor){
