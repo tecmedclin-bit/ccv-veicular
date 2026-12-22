@@ -564,7 +564,7 @@ if(codigo==='reg_telefone'){
   v,protocolo,stamp,groups,d.nome
  );
 } 
-async function cvUnifiedOpen(r,b){const active=session,valid=()=>session===active&&!by('client-view').hidden;if(!active||cvConsultaOcupada||!cvUuidPendente(r.consulta_id))return;const rpc=cvUnifiedRpc(r.servico);if(!rpc)return;b.disabled=true;try{const d=await request('/rest/v1/rpc/'+rpc,'POST',{p_consulta_id:r.consulta_id},active.token);if(!valid())return;if(!d?.resultado||!cvUuidPendente(d.protocolo))throw Error('Relatório indisponível');const stamp=new Date(d.consultado_em);let doc;if(rpc==='ccv_relatorio_localiza_cpf')doc=cvLocalizaPdf(d.resultado,d.protocolo,stamp);else if(rpc==='ccv_relatorio_boavista_cpf')doc=cvBuildBoaVistaPdf(d.resultado,d.protocolo,stamp);else if(rpc==='ccv_relatorio_boavista_pj')doc=cvBuildBoaVistaPjPdf(d.resultado,d.protocolo,stamp);else if(rpc==='ccv_relatorio_cnh_historico'){
+async function cvUnifiedOpen(r,b){const active=session,valid=()=>session===active&&!by('client-view').hidden;if(!active||cvConsultaOcupada||!cvUuidPendente(r.consulta_id))return;const rpc=cvUnifiedRpc(r.servico);if(!rpc)return;b.disabled=true;try{const d=await request('/rest/v1/rpc/'+rpc,'POST',{p_consulta_id:r.consulta_id},active.token);if(!valid())return;if(!d?.resultado||!cvUuidPendente(d.protocolo))throw Error('Relatório indisponível');const stamp=new Date(d.consultado_em);let doc;if(rpc==='ccv_relatorio_localiza_cpf')doc=await cvLocalizaPdf(d.resultado,d.protocolo,stamp);else if(rpc==='ccv_relatorio_boavista_cpf')doc=cvBuildBoaVistaPdf(d.resultado,d.protocolo,stamp);else if(rpc==='ccv_relatorio_boavista_pj')doc=cvBuildBoaVistaPjPdf(d.resultado,d.protocolo,stamp);else if(rpc==='ccv_relatorio_cnh_historico'){
  doc=cvBuildCnhHistoricoPdf(d.resultado,d.protocolo,stamp);
 }
 else if(rpc==='ccv_relatorio_independente'){
@@ -2020,8 +2020,31 @@ async function cvHistoricoComCpf(active,off){
  }
  return [...all.values()].sort((a,b)=>Date.parse(b.consultado_em)-Date.parse(a.consultado_em)||String(b.consulta_id).localeCompare(String(a.consulta_id))).slice(off,end);
 }
-function cvLocalizaPdf(data,protocolo,stamp){
+async function cvLocalizaPdf(data,protocolo,stamp){
  if(!data?.pessoa||!cvUuidPendente(protocolo))throw Error('Resultado inválido');
+ // Somente conteúdo incorporado. Nenhum endereço externo é acessado.
+ const imagens=[];
+ function imagem(v,local){
+  let bytes=null,encoded='';
+  const foto=/foto|photo|retrato|imagem|image|base64/i.test(local);
+  if(v?.type==='Buffer'&&Array.isArray(v.data))v=v.data;
+  if(Array.isArray(v)&&v.length>8&&v.every(x=>Number.isInteger(x)&&x>=0&&x<=255)){
+   if(!foto&&![255,137,82,71,66].includes(v[0]))return null;
+   bytes=new Uint8Array(v);
+  }else if(typeof v==='string'){
+   if(foto&&/^https?:\/\//i.test(v.trim()))return 'Imagem disponível apenas por link externo.';
+   if(!foto&&!/^\s*(?:data:image\/|\/9j\/|iVBORw0KGgo|UklGR|R0lGOD)/.test(v))return null;
+   encoded=v.replace(/^\s*data:image\/[^,]+,/i,'').replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/');
+   if(!/^(?:\/9j|iVBOR|UklGR|R0lGOD|Qk)/.test(encoded)&&!(foto&&encoded.length>512))return null;
+   try{bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));}
+   catch{return 'Não foi possível ler a imagem salva.';}
+  }else return null;
+  const magic=String.fromCharCode(...bytes.slice(0,12));
+  const mime=magic.startsWith('\xff\xd8\xff')?'jpeg':magic.startsWith('\x89PNG')?'png':magic.startsWith('GIF8')?'gif':magic.startsWith('BM')?'bmp':magic.startsWith('RIFF')&&magic.endsWith('WEBP')?'webp':'';
+  if(!mime)return foto?'Formato de imagem não reconhecido.':null;
+  const item={blob:new Blob([bytes],{type:'image/'+mime}),local};
+  imagens.push(item);return item;
+ }
  const secoes=[];
  const label=s=>String(s).replaceAll('_',' ').replace(/^[a-z]/,v=>v.toUpperCase()).replace(/\b(cpf|cnpj|cnh|rg|uf|cep|cbo|renach|oab)\b/gi,v=>v.toUpperCase());
  function group(titulo,obj){
@@ -2029,6 +2052,10 @@ function cvLocalizaPdf(data,protocolo,stamp){
   for(const [key,val] of Object.entries(obj)){
    if(/^(api|token|api_central|fornecedor|endpoint|provider|api_key|api_name)$/i.test(key))continue;
    const name=label(key);
+   const picture=imagem(val,titulo+' '+name);
+   if(picture){const field={rotulo:name,valor:typeof picture==='string'?picture:'Imagem salva'};
+    if(typeof picture==='object')picture.field=field;
+    campos.push(field);continue;}
    if(Array.isArray(val)&&val.length){
     val.forEach((v,i)=>sub.push([name+' '+(i+1),v&&typeof v==='object'?v:{valor:v}]));
    }else if(val&&typeof val==='object'&&Object.keys(val).length)sub.push([name,val]);
@@ -2046,6 +2073,18 @@ function cvLocalizaPdf(data,protocolo,stamp){
   for(const [name,value] of sub)group(titulo?titulo+' • '+name:name,value);
  }
  group('Dados',data.pessoa);
+ for(const img of imagens){
+  try{
+   const bitmap=await createImageBitmap(img.blob);
+   try{
+    const scale=Math.min(1,1100/bitmap.width,1100/bitmap.height);
+    const c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));
+    c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);
+    img.field.fotoLocaliza=c;
+   }finally{bitmap.close();}
+  }catch{img.field.valor='Não foi possível abrir a imagem salva.';}
+ }
  if(!secoes.length)throw Error('Sem informações');
  const identificador='CPF: '+data.cpf;
  const doc=cvDocumentoLocal('LOCALIZA CPF','CCV-Localiza-CPF-'+protocolo+'.pdf',
@@ -2075,7 +2114,7 @@ async function cvConsultarLocaliza(row,cpfRaw){
    if(input&&input.value.replace(/\D/g,'')===cpf)input.value='';
    try{
     const valid=()=>session===active&&!by('client-view').hidden;
-    const doc=cvLocalizaPdf(r.resultado,r.protocolo,new Date(r.resultado?.query_date||Date.now()));
+    const doc=await cvLocalizaPdf(r.resultado,r.protocolo,new Date(r.resultado?.query_date||Date.now()));
     if(valid())cvOpenPdfViewer(doc,valid);
    }catch{cvFalhaConsulta(root,'Consulta concluída, mas o relatório não pôde ser exibido.');}
   }else if(r?.status==='estornada'){
@@ -2223,6 +2262,16 @@ function cvBuildTelefonePdfOriginal(r,protocolo,stamp,identificador,tituloPdf='C
   heading(secao.titulo);
   let i=0;
   for(const campo of secao.campos){
+   if(tituloPdf==='LOCALIZA CPF'&&campo.fotoLocaliza){
+    const img=campo.fotoLocaliza;
+    const ratio=Math.min(410/img.width,380/img.height,1);
+    const w=img.width*ratio,h=img.height*ratio;
+    if(y+h+49>limite){finish();page();heading(secao.titulo+' (continuação)');}
+    rect(L,y,R-L,h+42,'#f5f8fa',line);
+    txt(campo.rotulo,L+11,y+17,11,true,muted);
+    ctx.drawImage(img,L+(R-L-w)/2,y+28,w,h);
+    y+=h+42;i++;continue;
+   }
    const ll=wrap(campo.rotulo,R-L-22,10,true),vl=wrap(campo.valor||'***',R-L-22,14,true);
    // Campos extensos continuam na página seguinte, sem cortar o texto.
    let cursor=0;
