@@ -1901,6 +1901,103 @@ async function cvConsultarCnhFoto(row,cpfRaw){
  }catch{if(session===active){cvPendenciasServico.add(codigo);cvFalhaConsulta(root,cvErroAConfirmar(httpConsulta,chave));}}
  finally{if(session===active){try{await cvLoadBalance(active,()=>session===active);}finally{if(session===active){cvConsultaOcupada=false;cvConsultaCodigoAtivo='';by('cv-refresh').disabled=false;cvAtualizarBotoesConsulta();}}}}
 }
+function cvBuildRegTelefonePdf(r,tel,protocolo,stamp){
+ const telFmt=String(tel||'').replace(/\D/g,'').replace(/^(\d{2})(\d{4,5})(\d{4})$/,'($1) $2-$3')||String(tel||'');
+ const v={telefone:telFmt},groups=[['Identificação da consulta',[['telefone','Telefone consultado']]]];
+ let seq=0;
+ const rotulos={cpf:'CPF',cnpj:'CNPJ',documento:'CPF/CNPJ',nome:'Nome completo',razao_social:'Razão social',nome_fantasia:'Nome fantasia',nome_mae:'Nome da mãe',nome_pai:'Nome do pai',data_nascimento:'Data de nascimento',nascimento:'Data de nascimento',idade:'Idade',sexo:'Sexo',genero:'Gênero',estado_civil:'Estado civil',nacionalidade:'Nacionalidade',escolaridade:'Escolaridade',ocupacao:'Ocupação / Profissão',profissao:'Profissão',renda:'Renda estimada',faixa_renda:'Faixa de renda',score:'Score',situacao_cpf:'Situação na Receita Federal',situacao_cadastral:'Situação cadastral',obito:'Indicador de óbito',pep:'Pessoa Exposta Politicamente (PEP)',logradouro:'Logradouro',endereco:'Endereço',numero:'Número',complemento:'Complemento',bairro:'Bairro',cidade:'Cidade',municipio:'Município',uf:'UF',estado:'Estado',cep:'CEP',telefone:'Telefone',ddd:'DDD',operadora:'Operadora',tipo_telefone:'Tipo de telefone',whatsapp:'WhatsApp',email:'E-mail',parentesco:'Parentesco / Vínculo',participacao:'Participação societária',cargo:'Cargo'};
+ const ignorar=new Set(['formato','success','sucesso','error','token','api_central','debitado','timestamp','parametro','api_utilizada','query']);
+ const formatarRotulo=k=>rotulos[k]||k.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+ const formatarValor=(k,val)=>{
+  if(typeof val==='boolean')return val?'Sim':'Não';
+  const s=String(val??'').trim();
+  if(!s)return '';
+  if(/^(cpf|cnpj|documento|documento_.*|cpf_.*|cnpj_.*)$/i.test(k)){
+   const n=s.replace(/\D/g,'');
+   if(n.length===11)return n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
+   if(n.length===14)return n.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5');
+  }
+  return s;
+ };
+ const adicionarObjeto=(titulo,obj)=>{
+  if(!obj||typeof obj!=='object'||Array.isArray(obj))return;
+  const fields=[];
+  for(const [k,val] of Object.entries(obj)){
+   if(ignorar.has(k)||val===null||val===undefined||typeof val==='object')continue;
+   if(!k.endsWith('_iso')&&obj[k+'_iso']!=null&&String(obj[k+'_iso']).trim()!=='')continue;
+   const txt=formatarValor(k,val);
+   if(!txt)continue;
+   const key='regtel_'+(++seq);
+   v[key]=txt;
+   fields.push([key,formatarRotulo(k)]);
+  }
+  if(fields.length)groups.push([titulo,fields]);
+ };
+ const processarBloco=(titulo,dado)=>{
+  if(!dado||typeof dado!=='object')return;
+  if(Array.isArray(dado)){
+   dado.forEach((item,idx)=>{
+    if(item&&typeof item==='object'&&!Array.isArray(item)){
+     adicionarObjeto(titulo+' '+(idx+1),item);
+    }else if(item!==null&&item!==undefined&&String(item).trim()!==''){
+     const key='regtel_'+(++seq);
+     v[key]=String(item).trim();
+     groups.push([titulo+' '+(idx+1),[[key,'Informação']]]);
+    }
+   });
+   return;
+  }
+  adicionarObjeto(titulo,dado);
+  for(const [k,sub] of Object.entries(dado)){
+   if(ignorar.has(k)||!sub||typeof sub!=='object')continue;
+   processarBloco(formatarRotulo(k),sub);
+  }
+ };
+ const raiz=r&&typeof r==='object'?r:{};
+ const fonte=raiz.dados&&typeof raiz.dados==='object'&&!Array.isArray(raiz.dados)?{...raiz,...raiz.dados}:raiz;
+ processarBloco('Dados cadastrais localizados',fonte);
+ const doc=cvBuildReportPdf(v,protocolo,stamp,groups,'Telefone V2');
+ doc.forcePdf=true;
+ return doc;
+}
+
+async function cvConsultarRegTelefone(row,telRaw){
+ const active=session,tel=String(telRaw||'').replace(/\D/g,''),preco=Number(row.preco_centavos),codigo='reg_telefone',root=by('cv-query-result');
+ if(!active||active.perfil.tipo_acesso!=='despachante'||active.perfil.status!=='ativo'||active.perfil.administrador||active.perfil.modo_demo||active.cadastro?.matricula_validada!==true||row.codigo!==codigo||row.tipo_acesso!=='despachante'||row.habilitado!==true||row.uf_documento||!/^[1-9]{2}(?:9\d{8}|\d{8})$/.test(tel)||cvConsultaOcupada||cvLoading||cvPendenteServico(codigo,active)||!Number.isSafeInteger(preco)||preco<=0||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
+ if(!globalThis.crypto?.randomUUID){cvMostrarErroConsulta('Utilize HTTPS e um navegador atualizado.');return;}
+ const chave=crypto.randomUUID(),pendingKey=cvChavePendente(active,codigo);
+ try{
+  if(localStorage.getItem(pendingKey)){cvPendenciasServico.add(codigo);cvAtualizarBotoesConsulta();cvMostrarErroConsulta('Consulta indisponível no momento. Aguarde a confirmação do saldo.');return;}
+  localStorage.setItem(pendingKey,chave);
+ }catch{cvMostrarErroConsulta('Não foi possível iniciar a consulta com segurança.');return;}
+ const clear=()=>{try{if(localStorage.getItem(pendingKey)===chave)localStorage.removeItem(pendingKey);}catch{}};
+ cvClearReport();cvRequest++;cvConsultaOcupada=true;cvConsultaCodigoAtivo=codigo;by('cv-refresh').disabled=true;cvAtualizarBotoesConsulta();root.hidden=true;
+ let httpConsulta=0;
+ try{
+  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-reg-telefone',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({codigo,telefone:tel,preco_centavos:preco,confirmar:true,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(95000)});
+  httpConsulta=res.status;
+  const r=await res.json().catch(()=>null);
+  if(res.ok&&r?.sucesso===true&&cvUuidPendente(r.protocolo)){
+   clear();if(session!==active)return;
+   const input=by('cv-services').querySelector('[data-service-code="reg_telefone"] input');
+   if(input&&input.value.replace(/\D/g,'')===tel)input.value='';
+   try{
+    const valid=()=>session===active&&!by('client-view').hidden;
+    const doc=cvBuildRegTelefonePdf(r.resultado,tel,r.protocolo,new Date());
+    if(valid())cvOpenPdfViewer(doc,valid);
+   }catch{cvFalhaConsulta(root,'Consulta concluída, mas o relatório não pôde ser exibido.');}
+  }else if([502,503].includes(res.status)&&r?.mensagem){
+   clear();if(session===active)cvFalhaConsulta(root,r.mensagem);
+  }else if([400,401,403,409,503].includes(res.status)&&r?.mensagem){
+   clear();if(session===active)cvFalhaConsulta(root,cvMensagemErroConsulta(r.mensagem,r.mensagem));
+  }else throw Error('Consulta não confirmada');
+ }catch{
+  if(session===active){cvPendenciasServico.add(codigo);cvFalhaConsulta(root,cvErroAConfirmar(httpConsulta,chave));}
+ }finally{
+  if(session===active){try{await cvLoadBalance(active,()=>session===active);}finally{if(session===active){cvConsultaOcupada=false;cvConsultaCodigoAtivo='';by('cv-refresh').disabled=false;cvAtualizarBotoesConsulta();}}}
+ }
+}
+ 
 async function cvConsultarTelefone(row,telRaw){
  const active=session,tel=String(telRaw||'').replace(/\D/g,''),preco=Number(row.preco_centavos),codigo='consulta_telefone',root=by('cv-query-result');
  if(!active||active.perfil.tipo_acesso!=='despachante'||active.perfil.status!=='ativo'||active.perfil.administrador||active.perfil.modo_demo||active.cadastro?.matricula_validada!==true||row.codigo!==codigo||row.tipo_acesso!=='despachante'||row.habilitado!==true||row.uf_documento||!/^[1-9]{2}(?:9\d{8}|\d{8})$/.test(tel)||cvConsultaOcupada||cvLoading||cvPendenteServico(codigo,active)||!Number.isSafeInteger(preco)||preco<=0||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
