@@ -2994,7 +2994,7 @@ if(!uf.value){
  button.addEventListener('click',iniciar);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();iniciar();}});
 
-}else if(r.codigo==='consulta_telefone'){
+}else if(r.codigo==='consulta_telefone'||r.codigo==='reg_telefone'){
  const cents=Number(r.preco_centavos);
  input.maxLength=15;input.inputMode='tel';input.placeholder='(00) 00000-0000';
  input.addEventListener('input',()=>{
@@ -3013,8 +3013,9 @@ if(!uf.value){
  const iniciar=()=>{
   if(button.disabled||cvAvisarConsultaOcupada())return;
   if(!/^[1-9]{2}(?:9\d{8}|\d{8})$/.test(input.value.replace(/\D/g,''))){input.focus();cvMostrarErroConsulta('Informe um telefone válido com DDD.');return;}
-  void cvConsultarTelefone(r,input.value);
+  if(r.codigo==='reg_telefone'){void cvConsultarRegTelefone(r,input.value);}else{void cvConsultarTelefone(r,input.value);}
  };
+
  button.addEventListener('click',iniciar);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();iniciar();}});
 
