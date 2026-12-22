@@ -3443,6 +3443,7 @@ if(!uf.value){
  cvConfigurarBotaoConsulta(r,input,button,autorizado,cents,()=>cvConsultarLote(r,input.value));
 }else{
  button.textContent='Indisponível';button.title='Integração ainda não liberada.';
+ }
  card.append(icon,title,price,field);
  card.append(button);frag.append(card);}root.append(frag);}
 // Consulta por chassi: restrita à conta interna já autorizada no servidor.
