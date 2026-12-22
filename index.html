@@ -1748,20 +1748,37 @@ async function cvConsultarAtpvPortal(row,valor,modo,renavam=''){
  finally{if(session===active){try{await cvLoadBalance(active,()=>session===active);}finally{if(session===active){cvConsultaOcupada=false;cvConsultaCodigoAtivo='';by('cv-refresh').disabled=false;cvAtualizarBotoesConsulta();}}}}
 }
 function cvCamposCnhFoto(dados){
- return [
+ const campos = [
   ['Nome',dados.nome||dados.nome_condutor],
-  ['Número de Registro',dados.registro||dados.numero_registro||dados.n_registro],
+  ['Número de Registro',dados.registro||dados.numero_registro||dados.n_registro||dados.numeroRegistro],
   ['Categoria',dados.categoria||dados.categoria_cnh],
-  ['Validade',dados.validade||dados.data_validade],
-  ['Emissão',dados.data_emissao],
+  ['Validade',dados.validade||dados.data_validade||dados.dataValidade],
+  ['Emissão',dados.data_emissao||dados.dataEmissao],
   ['Situação',dados.situacao||dados.status_cnh],
   ['UF Emissão',dados.uf||dados.uf_emissao],
-  ['Validade vencida',dados.validade_vencida],
+  ['Validade vencida',dados.validade_vencida??dados.dataValidadeVencida],
   ['Observações',dados.observacoes],
   ['Mensagem de cursos especializados',dados.mensagem_cursos_especiais],
   ['Cursos especializados',dados.cursos_especiais ?? dados.mensagem_cursos_especiais],
-  ['Retenção administrativa',dados.retencao_administrativa]
+  ['Retenção administrativa',dados.retencao_administrativa??dados.possuiRetencaoAdministrativa]
  ];
+ // Completa o relatório apenas com os dados já fornecidos pela função de CNH.
+ const adicionais = [
+  ['Número do formulário da CNH',dados.numero_formulario??dados.formCnh],
+  ['CPF',dados.cpf],
+  ['CPF sem formatação',dados.cpf_sem_formatacao??dados.cpfDesformatado],
+  ['Nome da mãe',dados.nome_mae??dados.nomeMae],
+  ['Bloqueios',dados.bloqueios],
+  ['Multas',dados.multas],
+  ['Ocorrências',dados.ocorrencias],
+  ['Validade do exame toxicológico',dados.validade_exame_toxicologico??dados.validadeExameToxicologico??dados.dataValidadeExameToxicologico],
+  ['Mensagem do exame toxicológico',dados.mensagem_exame_toxicologico??dados.mensagemExameToxicologico],
+  ['Informação sobre a validade do toxicológico',dados.frase_toxicologico_valido??dados.fraseToxicologicoValido],
+  ['Alerta do exame toxicológico',dados.alerta_toxicologico??dados.mostrarAlertaExameToxicologico]
+ ];
+ const texto=v=>typeof v==='boolean'?(v?'Sim':'Não'):typeof v==='number'?String(v):v;
+ return campos.concat(adicionais.filter(([,v])=>v!=null&&String(v).trim()!==''))
+  .map(([rotulo,valor])=>[rotulo,texto(valor)]);
 }
 async function cvBuildCnhFotoPdf(cpf,dados,fotoRaw,protocol,stamp){
  if(typeof fotoRaw!=='string'||fotoRaw.length>4194450||!/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(fotoRaw))throw Error('Foto inválida');
