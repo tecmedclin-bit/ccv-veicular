@@ -972,8 +972,40 @@ async function cvConciliarPendencias(){
 window.addEventListener('storage',e=>{const active=session;if(active&&(!e.key||e.key.startsWith('ccv_consulta_pendente_'+active.perfil.id))&&!by('client-view').hidden)cvAtualizarBotoesConsulta();});
 
 function cvFecharErroConsulta(){const d=by('ccv-consulta-erro');if(d){if(d.open)d.close();d.remove();}}
+// Mensagens locais. O código HTTP por si só não identifica a causa nem o estorno.
+function cvOrientarConsulta(mensagem){
+ const original=String(mensagem||'Não foi possível concluir a consulta.');
+ const chave=original.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
+  .toLowerCase().replace(/\s+/g,' ').replace(/[.!]+$/,'');
+ const avisos={
+  'informe uma placa valida':'Confira a placa. Use 7 caracteres, como ABC1234 ou ABC1D23.',
+  'placa invalida':'Confira a placa. Use 7 caracteres, como ABC1234 ou ABC1D23.',
+  'informe um cpf valido':'Confira os 11 dígitos do CPF, inclusive os zeros à esquerda.',
+  'cpf invalido':'Confira os 11 dígitos do CPF, inclusive os zeros à esquerda.',
+  'informe um cnpj valido':'Confira os 14 dígitos do CNPJ, inclusive os zeros à esquerda.',
+  'cnpj invalido':'Confira os 14 dígitos do CNPJ, inclusive os zeros à esquerda.',
+  'informe um cpf ou cnpj valido':'Confira o documento. Informe 11 dígitos para CPF ou 14 para CNPJ.',
+  'informe um telefone valido com ddd':'Digite o DDD e o telefone, com 10 ou 11 dígitos no total.',
+  'informe um chassi valido de 17 caracteres':'Confira os 17 caracteres do chassi no documento do veículo.',
+  'informe o renavam com 11 digitos':'Confira os 11 dígitos do RENAVAM, inclusive os zeros à esquerda.',
+  'informe o numero atpv-e com 15 digitos':'Confira os 15 dígitos do número da ATPV-e. Você pode localizar esse número no Histórico ATPV-e.',
+  'sessao invalida':'Sua sessão não está válida. Entre novamente para continuar.',
+  'sessao invalida. entre novamente':'Sua sessão não está válida. Entre novamente para continuar.',
+  'saldo insuficiente':'Saldo insuficiente. Confira o preço da consulta e faça uma recarga.',
+  'preco alterado':'O preço mudou. Atualize o catálogo e confira o novo valor antes de consultar.',
+  'profissional nao verificado':'Seu cadastro profissional ainda não foi verificado. Confira o status do cadastro.',
+  'consulta indisponivel. saldo estornado':'Não foi possível concluir a consulta. O valor foi devolvido ao seu saldo.',
+  'consulta indisponivel no momento. saldo estornado':'Não foi possível concluir a consulta. O valor foi devolvido ao seu saldo.',
+  'consulta indisponivel no momento. aguarde a confirmacao do saldo':'Ainda não foi possível confirmar a consulta. Confira o histórico e o saldo antes de tentar novamente.',
+  'aguarde a confirmacao da consulta anterior':'A consulta anterior ainda está em conferência. Verifique o histórico e o saldo antes de repetir.',
+  'servico temporariamente indisponivel':'Serviço temporariamente indisponível. Tente novamente mais tarde.',
+  'servico indisponivel':'Serviço indisponível no momento. Tente novamente mais tarde.',
+  'placa ou renavam divergente. confira a placa informada. saldo estornado':'A placa ou o RENAVAM retornado não corresponde à consulta. Confira a placa digitada. O valor foi devolvido ao seu saldo.'
+ };
+ return Object.hasOwn(avisos,chave)?avisos[chave]:original;
+}
 function cvMostrarErroConsulta(mensagem){
- const msg=String(mensagem||'Não foi possível concluir a consulta.');
+ const msg=cvOrientarConsulta(mensagem);
  const aviso=by('cv-query-notice');if(aviso){aviso.hidden=true;aviso.textContent='';}
  if(!session||by('client-view').hidden)return;
  cvFecharErroConsulta();const d=cvEl('dialog');d.id='ccv-consulta-erro';d.setAttribute('aria-labelledby','ccv-erro-titulo');d.setAttribute('aria-describedby','ccv-erro-msg');
@@ -985,7 +1017,12 @@ function cvFalhaConsulta(root,mensagem){root.replaceChildren();root.hidden=true;
 function cvErroAConfirmar(http,chave){return 'Consulta indisponível no momento. Aguarde a confirmação do saldo.';}
 function cvMensagemErroConsulta(msg,alternativa='Consulta indisponível ou não autorizada.'){
  const mensagens={'Solicitacao invalida':'Solicitação inválida. Confira os dados informados.','Sessao invalida':'Sessão inválida. Entre novamente.','Servico indisponivel':'Serviço temporariamente indisponível.','Servico temporariamente indisponivel.':'Serviço temporariamente indisponível.','Autorizacao documental pendente':'Autorização documental pendente. Procure a administração.','Preco alterado':'Preço atualizado. Atualize o catálogo.','Saldo insuficiente':'Saldo insuficiente.','Saldo insuficiente. Realize uma recarga.':'Saldo insuficiente. Realize uma recarga.','Profissional nao verificado':'Cadastro profissional não verificado.','Consulta nao autorizada':'Consulta não autorizada. Confira seu acesso.','Acesso negado':'Acesso negado. Confira seu acesso.'};
- return Object.hasOwn(mensagens,msg)?mensagens[msg]:alternativa;
+ if(Object.hasOwn(mensagens,msg))return mensagens[msg];
+ if(typeof msg==='string'&&msg.trim()){
+  const orientacao=cvOrientarConsulta(msg);
+  if(orientacao!==msg)return orientacao;
+ }
+ return alternativa;
 }
 function cvClearReport(){cvFecharErroConsulta();cvClosePdfViewer();const root=by('cv-query-result');root.replaceChildren();root.hidden=true;root.classList.remove('ccv-report-ready','ccv-query-result');}
 const cvReportGroups=[['Identificação do veículo',[['fabricante','Fabricante'],['marca','Marca'],['modelo','Modelo'],['versao','Versão'],['ano_fabricacao','Fabricação'],['ano_modelo','Ano modelo'],['cor','Cor'],['nacionalidade','Origem']]],['Características técnicas',[['motor_descricao','Motor'],['potencia','Potência'],['combustivel','Combustível'],['cilindradas','Cilindradas'],['transmissao_descricao','Transmissão'],['tipo_veiculo','Tipo de veículo'],['especie','Espécie']]]];
