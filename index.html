@@ -1323,6 +1323,9 @@ const key='campo_'+(++n);v[key]=typeof x==='boolean'?(k==='lista_parcial'?(x?'Si
   }
  }
  if(codigo==='consulta_completa'){
+  delete camposRelatorio.codigo_seguranca_crv;
+  if(camposRelatorio.chassi_remarcado===false)camposRelatorio.chassi_remarcado='Não';
+  if(camposRelatorio.chassi_remarcado===true)camposRelatorio.chassi_remarcado='Sim';
   for(const campo of ['potencia','pbt','atualizacao']){
    if(camposRelatorio[campo]==null||String(camposRelatorio[campo]).trim()==='')camposRelatorio[campo]='***';
   }
