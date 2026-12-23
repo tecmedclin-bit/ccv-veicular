@@ -400,6 +400,59 @@ function cvItemAtpv(item){
 
  return dados;
 } 
+function cvPdfOcorrenciasAtpv(r,protocolo,stamp,titulo){
+ const v={placa:r.placa,renavam:r.renavam||r.veiculo?.renavam,chassi:r.veiculo?.chassi||r.chassi,quantidade:r.quantidade??r.ocorrencias.length};
+ const groups=[['Dados do veículo',[['placa','Placa'],['renavam','RENAVAM'],['chassi','Chassi'],['quantidade','Quantidade de ocorrências']]]];
+const campos={numero_atpve:'Número ATPV-e',tipo_documento:'Código do tipo de documento',tipo_documento_descricao:'Tipo de documento',numero_documento:'CPF/CNPJ',nome_comprador:'Nome do comprador',nome:'Nome',cod_municipio:'Código do município',cod_municipio_descricao:'Município',uf_comprador:'UF comprador',uf_registro:'UF registro',cod_intencao_venda:'Código da intenção',desc_intencao_venda:'Situação informada pela fonte',valor_venda_decimal:'Valor da venda',valor_venda:'Valor da venda (bruto)',data_hora_registro:'Data e hora do registro da intenção',dt_registro:'Data do registro da intenção',hora_registro:'Hora do registro da intenção',data_hora_atualizacao:'Data e hora da atualização do registro',dt_atualizacao:'Data da atualização do registro',hora_atualizacao:'Hora da atualização do registro'};
+    const formatarRotuloAtpv=k=>campos[k]||k.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+ const str=x=>typeof x==='string'||typeof x==='number'?String(x).trim():'';
+ const reservado=k=>/^(formato|token|api_key|apikey|secret|fornecedor|provider|endpoint|api_central|payload_bruto|raw|authorization)$/i.test(k);
+ r.ocorrencias.forEach((orig,i)=>{
+  const item=cvItemAtpv(orig||{});
+  const fields=[];
+  const add=(k,label,valor)=>{
+   const key='atpv_'+i+'_'+k;
+   v[key]=valor||'Não informado';
+   fields.push([key,label]);
+  };
+  const doc=str(item.numero_documento)||str(item.numero_documento_comprador)||str(item.cpf_cnpj)||str(item.cpf)||str(item.cnpj);
+  const n=doc.replace(/[.\s\/-]/g,'');
+  const tipo=str(item.tipo_documento_descricao).toUpperCase();
+  const cpf=/^\d{11}$/.test(n),cnpj=/^\d{14}$/.test(n);
+  const classe=cpf?'CPF':cnpj?'CNPJ':tipo==='CPF'?'CPF':['CNPJ','CGC'].includes(tipo)?'CNPJ':'Documento';
+  const numero=cpf?n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):
+   cnpj?n.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):doc;
+  add('numero_atpve','Número ATPV-e',str(item.numero_atpve));
+  add('desc_intencao_venda','Situação da intenção de venda',str(item.desc_intencao_venda));
+  add('numero_documento',classe+' do comprador',numero);
+  add('nome_comprador',classe==='CNPJ'?'Razão social do comprador':'Nome do comprador',str(item.nome_comprador)||'Não informado pela fonte');
+  const usados=new Set(['numero_atpve','desc_intencao_venda','nome_comprador','numero_documento','tipo_documento','tipo_documento_descricao']);
+  if(classe==='Documento'&&(tipo||str(item.tipo_documento)))add('tipo_documento','Tipo de documento',tipo||str(item.tipo_documento));
+  for(const k of new Set([...Object.keys(campos),...Object.keys(item)])){
+   const x=item[k];
+   if(usados.has(k)||reservado(k)||x==null||typeof x==='object'||!String(x).trim())continue;
+   if(['numero_documento_comprador','cpf_cnpj','cpf','cnpj'].includes(k)&&str(x).replace(/[.\s\/-]/g,'')===n)continue;
+   if(['nome','razao_social_comprador'].includes(k)&&str(x)===str(item.nome_comprador))continue;
+   add(k,formatarRotuloAtpv(k),typeof x==='boolean'?(x?'Sim':'Não'):String(x).trim());
+  }
+  groups.push(['Ocorrência '+(i+1),fields]);
+ });
+    const tratadas=new Set(['formato','placa','renavam','chassi','quantidade','veiculo','ocorrencias']);
+    for(const [k,val] of Object.entries(r)){
+     if(reservado(k)||tratadas.has(k)||!val||typeof val!=='object'||Array.isArray(val))continue;
+     const extraFields=[];
+     for(const [subK,subVal] of Object.entries(val)){
+      if(reservado(subK)||subVal===null||subVal===undefined||typeof subVal==='object'||String(subVal).trim()==='')continue;
+      const key='atpv_extra_'+k+'_'+subK;
+      v[key]=String(subVal).trim();
+      extraFields.push([key,formatarRotuloAtpv(subK)]);
+     }
+     if(extraFields.length)groups.push([formatarRotuloAtpv(k),extraFields]);
+    }
+
+ return cvBuildReportPdf(v,protocolo,stamp,groups,titulo);
+}
+
 function cvPdfHistoricoIndependente(d,row){
 
  const r=d.resultado;
@@ -497,18 +550,7 @@ if(codigo==='consulta_motor'){
      !Array.isArray(r.ocorrencias))
    throw Error('Relatório inválido');
 
-  adicionar('Dados do veículo',{
-   placa:r.placa,
-   renavam:r.renavam,
-   chassi:r.veiculo?.chassi,
-   quantidade:r.quantidade
-  });
-
-  r.ocorrencias.forEach((item,i)=>{
-   const dados=cvItemAtpv(item);
-
-   adicionar('Ocorrência '+(i+1),dados);
-  });
+  return cvPdfOcorrenciasAtpv(r,protocolo,stamp,d.nome);
 
  }else if(codigo==='comunicacao_venda'){
 
@@ -3841,43 +3883,9 @@ async function cvConsultarHistoricoAtpv(row,valor){
   if(res.ok&&d?.sucesso===true&&d.resultado?.formato==='ccv_historico_atpv_v1'&&d.resultado.placa===placa&&Array.isArray(d.resultado.ocorrencias)&&typeof d.protocolo==='string'){
    clear();if(session!==active)return;
       try{
-    const r=d.resultado,v={placa,renavam:r.renavam??r.veiculo?.renavam,chassi:r.veiculo?.chassi??r.chassi,quantidade:r.quantidade},groups=[['Dados do veículo',[['placa','Placa'],['renavam','RENAVAM'],['chassi','Chassi'],['quantidade','Quantidade de ocorrências']]]];
-    const campos={numero_atpve:'Número ATPV-e',tipo_documento:'Código do tipo de documento',tipo_documento_descricao:'Tipo de documento',numero_documento:'CPF/CNPJ',nome_comprador:'Nome do comprador',nome:'Nome',cod_municipio:'Código do município',cod_municipio_descricao:'Município',uf_comprador:'UF comprador',uf_registro:'UF registro',cod_intencao_venda:'Código da intenção',desc_intencao_venda:'Situação informada pela fonte',valor_venda_decimal:'Valor da venda',valor_venda:'Valor da venda (bruto)',data_hora_registro:'Data e hora do registro da intenção',dt_registro:'Data do registro da intenção',hora_registro:'Hora do registro da intenção',data_hora_atualizacao:'Data e hora da atualização do registro',dt_atualizacao:'Data da atualização do registro',hora_atualizacao:'Hora da atualização do registro'};
-    const formatarRotuloAtpv=k=>campos[k]||k.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
-    r.ocorrencias.forEach((item,i)=>{
-    item=cvItemAtpv(item);
-     const fields=[],usadas=new Set();
-     for(const [k,label] of Object.entries(campos)){
-      if(!(k in (item||{}))&&k!=='numero_atpve')continue;
-      const valRaw=item?.[k];
-      if((valRaw===null||valRaw===undefined||String(valRaw).trim()==='')&&k!=='numero_atpve')continue;
-      usadas.add(k);
-      const key='atpv_'+i+'_'+k;
-      v[key]=k==='numero_documento'?(()=>{const n=String(valRaw??'').replace(/\D/g,'');return n.length===11?n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):n.length===14?n.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):(String(valRaw??'').trim()||'Não informado');})():(String(valRaw??'').trim()||'Não informado');
-      fields.push([key,label]);
-     }
-     for(const [k,valRaw] of Object.entries(item||{})){
-      if(usadas.has(k)||valRaw===null||valRaw===undefined||typeof valRaw==='object'||String(valRaw).trim()==='')continue;
-      const key='atpv_'+i+'_'+k;
-      v[key]=String(valRaw).trim();
-      fields.push([key,formatarRotuloAtpv(k)]);
-     }
-     groups.push(['Ocorrência '+(i+1),fields]);
-    });
-    const tratadas=new Set(['formato','placa','renavam','chassi','quantidade','veiculo','ocorrencias']);
-    for(const [k,val] of Object.entries(r)){
-     if(tratadas.has(k)||!val||typeof val!=='object'||Array.isArray(val))continue;
-     const extraFields=[];
-     for(const [subK,subVal] of Object.entries(val)){
-      if(subVal===null||subVal===undefined||typeof subVal==='object'||String(subVal).trim()==='')continue;
-      const key='atpv_extra_'+k+'_'+subK;
-      v[key]=String(subVal).trim();
-      extraFields.push([key,formatarRotuloAtpv(subK)]);
-     }
-     if(extraFields.length)groups.push([formatarRotuloAtpv(k),extraFields]);
-    }
     const valid=()=>session===active&&!by('client-view').hidden;
-    const doc=cvBuildReportPdf(v,d.protocolo,new Date(),groups,row.nome);if(valid())cvOpenPdfViewer(doc,valid);
+    const doc=cvPdfOcorrenciasAtpv(d.resultado,d.protocolo,new Date(),row.nome);
+    if(valid())cvOpenPdfViewer(doc,valid);
    }catch{cvFalhaConsulta(root,'Consulta concluída, mas o relatório não pôde ser exibido. Não repita a consulta. Protocolo: '+d.protocolo);}
 
   }else if(res.status===502&&d?.mensagem==='Consulta indisponivel. Saldo estornado.'){
