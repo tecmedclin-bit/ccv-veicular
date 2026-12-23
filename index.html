@@ -430,7 +430,7 @@ const campos={numero_atpve:'Número ATPV-e',tipo_documento:'Código do tipo de d
   if(classe==='Documento'&&(tipo||str(item.tipo_documento)))add('tipo_documento','Tipo de documento',tipo||str(item.tipo_documento));
   for(const k of new Set([...Object.keys(campos),...Object.keys(item)])){
    const x=item[k];
-   if(usados.has(k)||reservado(k)||x==null||typeof x==='object'||!String(x).trim())continue;
+   if(usados.has(k)||reservado(k)||cvCampoTecnicoRelatorio(k,x)||x==null||typeof x==='object'||!String(x).trim())continue;
    if(['numero_documento_comprador','cpf_cnpj','cpf','cnpj'].includes(k)&&str(x).replace(/[.\s\/-]/g,'')===n)continue;
    if(['nome','razao_social_comprador'].includes(k)&&str(x)===str(item.nome_comprador))continue;
    add(k,formatarRotuloAtpv(k),typeof x==='boolean'?(x?'Sim':'Não'):String(x).trim());
@@ -439,10 +439,10 @@ const campos={numero_atpve:'Número ATPV-e',tipo_documento:'Código do tipo de d
  });
     const tratadas=new Set(['formato','placa','renavam','chassi','quantidade','veiculo','ocorrencias']);
     for(const [k,val] of Object.entries(r)){
-     if(reservado(k)||tratadas.has(k)||!val||typeof val!=='object'||Array.isArray(val))continue;
+     if(reservado(k)||cvCampoTecnicoRelatorio(k)||tratadas.has(k)||!val||typeof val!=='object'||Array.isArray(val))continue;
      const extraFields=[];
      for(const [subK,subVal] of Object.entries(val)){
-      if(reservado(subK)||subVal===null||subVal===undefined||typeof subVal==='object'||String(subVal).trim()==='')continue;
+      if(reservado(subK)||cvCampoTecnicoRelatorio(subK,subVal)||subVal===null||subVal===undefined||typeof subVal==='object'||String(subVal).trim()==='')continue;
       const key='atpv_extra_'+k+'_'+subK;
       v[key]=String(subVal).trim();
       extraFields.push([key,formatarRotuloAtpv(subK)]);
@@ -523,7 +523,7 @@ if(codigo==='consulta_motor'){
    if(val===null||val===undefined||
       typeof val==='object')continue;
 
-   if(/^(formato|token|api_key|apikey|secret|fornecedor|provider|endpoint|api_central)$/i.test(k))
+   if(cvCampoTecnicoRelatorio(k,val)||/^(formato|token|api_key|apikey|secret|fornecedor|provider|endpoint|api_central)$/i.test(k))
     continue;
 
    if(!k.endsWith('_iso')&&obj[k+'_iso'])
@@ -1100,6 +1100,14 @@ function cvClosePdfViewer(){cvCloseInlineReport();const d=by('ccv-pdf-viewer');i
 
 // CCV_RESULTADO_HTML_V1 — nenhum acesso ao fornecedor; usa os mesmos dados do PDF.
 const cvCodigosPdfObrigatorio=new Set(['codigo_crv','codigo_crv_portal','crlv','atpv']);
+// Filtro exclusivo de apresentação: não altera o JSON original nem a consulta.
+function cvCampoTecnicoRelatorio(rotulo,valor){
+ const k=String(rotulo??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
+ return /^(api|api central|api utilizada|api name|nome da api|fornecedor|provider|endpoint|parametro utilizado|query fornecida|timestamp|message|error|success|http|http status|status http|http code|codigo http|token|api key|apikey|secret|authorization|payload bruto|raw)$/.test(k)||k==='status'&&/^[1-5]\d{2}$/.test(String(valor??'').trim());
+}
+function cvSecoesSemTecnicos(secoes){
+ return secoes.filter(s=>!cvCampoTecnicoRelatorio(s.titulo)).map(s=>({...s,campos:s.campos.filter(c=>!cvCampoTecnicoRelatorio(c.rotulo,c.valor))})).filter(s=>s.campos.length);
+}
 function cvDocumentoLocal(title,filename,report,gerarPdf){
  let pronto=null;
  const get=()=>pronto||(pronto=gerarPdf());
@@ -1245,6 +1253,7 @@ async function cvMontarPdfLeilao(v,groups,protocol,stamp,name,fotos,erroFotos=fa
 }
 // PDF local: mesmas páginas para visualização, download e impressão, sem nova cobrança.
 function cvBuildReportPdf(v,protocol,stamp,groups=cvReportGroups,reportName="Consulta Veicular Simples",fotosLeilao=[]){
+ groups=groups.filter(([titulo])=>!cvCampoTecnicoRelatorio(titulo)).map(([titulo,fields])=>[titulo,fields.filter(([k,rotulo])=>!cvCampoTecnicoRelatorio(k,v[k])&&!cvCampoTecnicoRelatorio(rotulo,v[k]))]).filter(([,fields])=>fields.length);
  const report=cvDadosRelatorioVeicular(v,protocol,stamp,groups,reportName,fotosLeilao);
  return cvDocumentoLocal(reportName+' — '+cvPlateText(v.placa),'CCV-consulta-'+v.placa+'.pdf',report,()=>cvBuildReportPdfOriginal(v,protocol,stamp,groups,reportName,fotosLeilao));
 }
@@ -2040,16 +2049,26 @@ function cvBoaVistaResultado(r,esperado){
 }
 function cvBuildBoaVistaPdf(resultado,protocolo,stamp){
  const r=cvBoaVistaResultado(resultado);
+ const limpo={...r,secoes:cvSecoesSemTecnicos(r.secoes)};
  if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw Error('Protocolo inválido');
  const report={identificador:'CPF: '+cvBoaVistaCpfTexto(r.cpf),protocolo,stamp,
-  secoes:r.secoes.map(secao=>({titulo:secao.titulo,campos:secao.campos.map(campo=>({rotulo:campo.rotulo,valor:campo.valor||'***'}))})),
+  secoes:limpo.secoes.map(secao=>({titulo:secao.titulo,campos:secao.campos.map(campo=>({rotulo:campo.rotulo,valor:campo.valor||'***'}))})),
   nota:'Relatório informativo. *** = dado não informado pela fonte.'};
- return cvDocumentoLocal(cvBoaVistaTitulo,'CCV-Boa-Vista-CPF-'+protocolo+'.pdf',report,()=>cvBuildBoaVistaPdfOriginal(r,protocolo,stamp));
+ return cvDocumentoLocal(cvBoaVistaTitulo,'CCV-Boa-Vista-CPF-'+protocolo+'.pdf',report,()=>cvBuildBoaVistaPdfOriginal(limpo,protocolo,stamp));
 }
 function cvBuildTelefonePdf(resultado,tel,protocolo,stamp){
  if(resultado?.formato!=='ccv_telefone_v1'||!Array.isArray(resultado.secoes))throw Error('Relatório inválido');
- const tecnico=/^(api|token|fornecedor|provider|endpoint|api_name|api name)$/i;
- const secoes=resultado.secoes.map(s=>({titulo:String(s.titulo||'Resultado'),campos:(Array.isArray(s.campos)?s.campos:[]).filter(c=>!tecnico.test(String(c.rotulo||'').trim())).map(c=>({rotulo:String(c.rotulo||'Campo'),valor:String(c.valor??'***')}))})).filter(s=>s.campos.length);
+ const normalizarRotulo=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[_-]+/g,' ').trim();
+ const tecnico=/^(api|api central|api utilizada|api name|token|fornecedor|provider|endpoint|parametro utilizado|query fornecida|timestamp|message|status http|http status)$/;
+ const secoes=cvSecoesSemTecnicos(resultado.secoes).filter(s=>!tecnico.test(normalizarRotulo(s.titulo))).map(s=>{
+  let telefoneVisto=false;
+  return {titulo:String(s.titulo||'Resultado'),campos:(Array.isArray(s.campos)?s.campos:[]).filter(c=>{
+   const rotulo=normalizarRotulo(c.rotulo);
+   if(tecnico.test(rotulo)||rotulo==='status'&&/^[1-5]\d{2}$/.test(String(c.valor).trim()))return false;
+   if(rotulo==='telefone consultado'){if(telefoneVisto)return false;telefoneVisto=true;}
+   return true;
+  }).map(c=>({rotulo:String(c.rotulo||'Campo'),valor:String(c.valor??'***')}))};
+ }).filter(s=>s.campos.length);
  const identificador='Telefone: '+tel.replace(/^(\d{2})(\d{4,5})(\d{4})$/,'($1) $2-$3');
  const report={identificador,protocolo,stamp,secoes,nota:'Relatório informativo. *** = dado não informado pela fonte.'};
  return cvDocumentoLocal('Consulta Telefone','CCV-Telefone-'+protocolo+'.pdf',report,()=>cvBuildTelefonePdfOriginal({secoes},protocolo,stamp,identificador));
@@ -2347,11 +2366,12 @@ function cvBoaVistaPjResultado(r,esperado){
 }
 function cvBuildBoaVistaPjPdf(resultado,protocolo,stamp){
  const r=cvBoaVistaPjResultado(resultado);
+ const limpo={...r,secoes:cvSecoesSemTecnicos(r.secoes)};
  if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw Error('Protocolo inválido');
  const report={identificador:'CNPJ: '+cvBoaVistaPjCnpjTexto(r.cnpj),protocolo,stamp,
-  secoes:r.secoes.map(secao=>({titulo:secao.titulo,campos:secao.campos.map(campo=>({rotulo:campo.rotulo,valor:campo.valor||'***'}))})),
+  secoes:limpo.secoes.map(secao=>({titulo:secao.titulo,campos:secao.campos.map(campo=>({rotulo:campo.rotulo,valor:campo.valor||'***'}))})),
   nota:'Relatório informativo. *** = dado não informado pela fonte.'};
- return cvDocumentoLocal(cvBoaVistaPjTitulo,'CCV-Boa-Vista-PJ-'+protocolo+'.pdf',report,()=>cvBuildBoaVistaPjPdfOriginal(r,protocolo,stamp));
+ return cvDocumentoLocal(cvBoaVistaPjTitulo,'CCV-Boa-Vista-PJ-'+protocolo+'.pdf',report,()=>cvBuildBoaVistaPjPdfOriginal(limpo,protocolo,stamp));
 }
 function cvBuildBoaVistaPjPdfOriginal(resultado,protocolo,stamp){
  const r=cvBoaVistaPjResultado(resultado);
@@ -2550,11 +2570,12 @@ function cvCnhHistoricoResultado(r,esperado){
 }
 function cvBuildCnhHistoricoPdf(resultado,protocolo,stamp,esperado){
  const r=cvCnhHistoricoResultado(resultado,esperado);
+ const limpo={...r,secoes:cvSecoesSemTecnicos(r.secoes)};
  if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw Error('Protocolo inválido');
  const report={identificador:'CPF: '+r.cpf_mascarado,protocolo,stamp,
-  secoes:r.secoes.map(secao=>({titulo:secao.titulo,campos:secao.campos.filter(c=>c.rotulo!=='CPF consultado')})),
+  secoes:limpo.secoes.map(secao=>({titulo:secao.titulo,campos:secao.campos.filter(c=>c.rotulo!=='CPF consultado')})),
   nota:'Relatório informativo. Não substitui documento oficial. *** = dado não informado pela fonte.'};
- return cvDocumentoLocal(cvCnhHistoricoTitulo,'CCV-CNH-Historico-'+protocolo+'.pdf',report,()=>cvBuildCnhHistoricoPdfOriginal(r,protocolo,stamp));
+ return cvDocumentoLocal(cvCnhHistoricoTitulo,'CCV-CNH-Historico-'+protocolo+'.pdf',report,()=>cvBuildCnhHistoricoPdfOriginal(limpo,protocolo,stamp));
 }
 function cvBuildCnhHistoricoPdfOriginal(resultado,protocolo,stamp){
  const r=cvCnhHistoricoResultado(resultado);
