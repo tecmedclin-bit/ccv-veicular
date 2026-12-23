@@ -1742,7 +1742,9 @@ async function cvConsultarAtpvPortal(row,valor,modo,renavam=''){
 function cvCamposCnhFoto(dados){
  return [
   ['Nome',dados.nome||dados.nome_condutor],
+  ['Nome da mãe',dados.nome_mae],
   ['Número de Registro',dados.registro||dados.numero_registro||dados.n_registro],
+  ['Número do formulário da CNH',dados.numero_formulario],
   ['Categoria',dados.categoria||dados.categoria_cnh],
   ['Validade',dados.validade||dados.data_validade],
   ['Emissão',dados.data_emissao],
@@ -1750,6 +1752,13 @@ function cvCamposCnhFoto(dados){
   ['UF Emissão',dados.uf||dados.uf_emissao],
   ['Validade vencida',dados.validade_vencida],
   ['Observações',dados.observacoes],
+  ['Bloqueios',dados.bloqueios],
+  ['Multas',dados.multas],
+  ['Ocorrências',dados.ocorrencias],
+  ['Validade do exame toxicológico',dados.validade_exame_toxicologico],
+  ['Mensagem do exame toxicológico',dados.mensagem_exame_toxicologico],
+  ['Alerta de exame toxicológico',dados.alerta_toxicologico],
+  ['Informação sobre a validade do exame',dados.frase_toxicologico_valido],
   ['Mensagem de cursos especializados',dados.mensagem_cursos_especiais],
   ['Cursos especializados',dados.cursos_especiais ?? dados.mensagem_cursos_especiais],
   ['Retenção administrativa',dados.retencao_administrativa]
