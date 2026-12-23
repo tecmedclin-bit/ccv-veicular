@@ -3335,7 +3335,7 @@ async function cvConsultarFrota(row,docRaw){
  cvLimparCamposConsulta(codigo);cvClearReport();cvRequest++;cvConsultaOcupada=true;cvConsultaCodigoAtivo=codigo;by('cv-refresh').disabled=true;cvAtualizarBotoesConsulta();root.hidden=true;
  let httpConsulta=0;
  try{
-  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-frota',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({documento:doc,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(100000)});
+  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-frota',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({documento:doc,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(135000)});
   httpConsulta=res.status;const d=await res.json().catch(()=>null);
   if(res.ok&&d?.sucesso===true&&d.resultado?.formato==='ccv_frota_v1'&&Array.isArray(d.resultado.veiculos)&&typeof d.protocolo==='string'){
    clear();if(session!==active)return;
