@@ -483,11 +483,6 @@ if(codigo==='consulta_motor'){
   r.ocorrencias.forEach((item,i)=>{
    const dados={...item};
 
-   if(dados.numero_documento){
-    const n=String(dados.numero_documento);
-    dados.numero_documento='***'+n.slice(-2);
-   }
-
    adicionar('Ocorrência '+(i+1),dados);
   });
 
@@ -3789,6 +3784,18 @@ async function cvConsultarHistoricoAtpv(row,valor){
     const campos={numero_atpve:'Número ATPV-e',tipo_documento:'Código do tipo de documento',tipo_documento_descricao:'Tipo de documento',numero_documento:'CPF/CNPJ',nome_comprador:'Nome do comprador',nome:'Nome',cod_municipio:'Código do município',cod_municipio_descricao:'Município',uf_comprador:'UF comprador',uf_registro:'UF registro',cod_intencao_venda:'Código da intenção',desc_intencao_venda:'Situação informada pela fonte',valor_venda_decimal:'Valor da venda',valor_venda:'Valor da venda (bruto)',data_hora_registro:'Data e hora do registro da intenção',dt_registro:'Data do registro da intenção',hora_registro:'Hora do registro da intenção',data_hora_atualizacao:'Data e hora da atualização do registro',dt_atualizacao:'Data da atualização do registro',hora_atualizacao:'Hora da atualização do registro'};
     const formatarRotuloAtpv=k=>campos[k]||k.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
     r.ocorrencias.forEach((item,i)=>{
+     item = {
+ ...item,
+ ...(item.comprador || {}),
+ nome_comprador:
+  item.nome_comprador ||
+  item.comprador?.nome ||
+  item.comprador?.razao_social ||
+  item.razao_social_comprador ||
+  item.nome
+};
+
+delete item.comprador;
      const fields=[],usadas=new Set();
      for(const [k,label] of Object.entries(campos)){
       if(!(k in (item||{}))&&k!=='numero_atpve')continue;
