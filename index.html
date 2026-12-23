@@ -1020,12 +1020,12 @@ function cvOrientarConsulta(mensagem){
  const chave=original.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
   .toLowerCase().replace(/\s+/g,' ').replace(/[.!]+$/,'');
  const avisos={
-  'informe uma placa valida':'Confira a placa. Use 7 caracteres, como ABC1234 ou ABC1D23.',
-  'placa invalida':'Confira a placa. Use 7 caracteres, como ABC1234 ou ABC1D23.',
-  'informe um cpf valido':'Confira os 11 dígitos do CPF, inclusive os zeros à esquerda.',
-  'cpf invalido':'Confira os 11 dígitos do CPF, inclusive os zeros à esquerda.',
-  'informe um cnpj valido':'Confira os 14 dígitos do CNPJ, inclusive os zeros à esquerda.',
-  'cnpj invalido':'Confira os 14 dígitos do CNPJ, inclusive os zeros à esquerda.',
+  'informe uma placa valida':'Formato de placa inválido. Confira os caracteres informados e tente novamente.',
+  'placa invalida':'Formato de placa inválido. Confira os caracteres informados e tente novamente.',
+  'informe um cpf valido':'CPF inválido. Confira os números informados e tente novamente.',
+  'cpf invalido':'CPF inválido. Confira os números informados e tente novamente.',
+  'informe um cnpj valido':'CNPJ inválido. Confira os caracteres informados e tente novamente.',
+  'cnpj invalido':'CNPJ inválido. Confira os caracteres informados e tente novamente.',
   'informe um cpf ou cnpj valido':'Confira o documento. Informe 11 dígitos para CPF ou 14 para CNPJ.',
   'informe um telefone valido com ddd':'Digite o DDD e o telefone, com 10 ou 11 dígitos no total.',
   'informe um chassi valido de 17 caracteres':'Confira os 17 caracteres do chassi no documento do veículo.',
@@ -1036,14 +1036,19 @@ function cvOrientarConsulta(mensagem){
   'saldo insuficiente':'Saldo insuficiente. Confira o preço da consulta e faça uma recarga.',
   'preco alterado':'O preço mudou. Atualize o catálogo e confira o novo valor antes de consultar.',
   'profissional nao verificado':'Seu cadastro profissional ainda não foi verificado. Confira o status do cadastro.',
-  'consulta indisponivel. saldo estornado':'Não foi possível concluir a consulta. O valor foi devolvido ao seu saldo.',
-  'consulta indisponivel no momento. saldo estornado':'Não foi possível concluir a consulta. O valor foi devolvido ao seu saldo.',
+  'consulta indisponivel. saldo estornado':'Consulta indisponível. Tente novamente mais tarde. O valor foi devolvido ao seu saldo.',
+  'consulta indisponivel no momento. saldo estornado':'Consulta indisponível. Tente novamente mais tarde. O valor foi devolvido ao seu saldo.',
   'consulta indisponivel no momento. aguarde a confirmacao do saldo':'Ainda não foi possível confirmar a consulta. Confira o histórico e o saldo antes de tentar novamente.',
   'aguarde a confirmacao da consulta anterior':'A consulta anterior ainda está em conferência. Verifique o histórico e o saldo antes de repetir.',
-  'servico temporariamente indisponivel':'Serviço temporariamente indisponível. Tente novamente mais tarde.',
-  'servico indisponivel':'Serviço indisponível no momento. Tente novamente mais tarde.',
+  'servico temporariamente indisponivel':'Consulta indisponível. Tente novamente mais tarde.',
+  'servico indisponivel':'Consulta indisponível. Tente novamente mais tarde.',
   'placa ou renavam divergente. confira a placa informada. saldo estornado':'A placa ou o RENAVAM retornado não corresponde à consulta. Confira a placa digitada. O valor foi devolvido ao seu saldo.'
  };
+ const formatoPlaca='Formato de placa inválido. Confira os caracteres informados e tente novamente.';
+ if (['digite uma placa valida de 7 caracteres','digite uma placa valida (abc1234 ou ab c1d23)','digite uma placa valida (abc1234 ou abc1d23)','a placa deve ter 7 caracteres. para 17 caracteres, selecione chassi'].includes(chave)) return formatoPlaca;
+ const falhas=['servico temporariamente indisponivel. tente novamente mais tarde','servico indisponivel no momento','servico indisponivel no momento. tente novamente mais tarde','consulta indisponivel','consulta indisponivel no momento','nao foi possivel concluir a consulta','a consulta retornou informacoes incompletas e nao pode ser confirmada','consulta retornou informacoes incompletas e nao pode ser confirmada','falha na comunicacao com a base de dados','falha interna no servico de consulta','tempo limite da consulta excedido','tempo de resposta da base de dados excedido'];
+ const sufixo=' o valor foi devolvido ao seu saldo';
+ if(falhas.includes(chave)||falhas.includes(chave.replace(/\. o valor foi devolvido ao seu saldo$/,''))) return 'Consulta indisponível. Tente novamente mais tarde.'+(chave.endsWith(sufixo)?' O valor foi devolvido ao seu saldo.':'');
  return Object.hasOwn(avisos,chave)?avisos[chave]:original;
 }
 function cvMostrarErroConsulta(mensagem){
@@ -2785,7 +2790,7 @@ function cvConfigurarBotaoConsulta(row,input,button,autorizado,cents,consultar){
   if(row.codigo==='atpv'&&input.ccvAtpvControle){input.ccvAtpvControle.disabled=input.disabled;if(input.ccvAtpvRenavam)input.ccvAtpvRenavam.disabled=input.disabled||input.dataset.atpvModo!=='placa_renavam';}
  };
  cvAtualizadoresBotoesConsulta.set(row.codigo,atualizar);atualizar();
- const iniciar=()=>{if(button.disabled||cvAvisarConsultaOcupada())return;if(row.codigo==='atpv'&&input.dataset.atpvModo==='placa_renavam'&&!/^\d{11}$/.test(input.ccvAtpvRenavam?.value||'')){input.ccvAtpvRenavam.focus();cvMostrarErroConsulta('Informe o RENAVAM com 11 dígitos.');return;}if(!(row.codigo==='atpv'?cvAtpvIdentificador(input.value,input.dataset.atpvModo,input.ccvAtpvRenavam?.value):cvValidPlate(input.value))){input.focus();cvMostrarErroConsulta(row.codigo==='atpv'?(input.dataset.atpvModo==='chassi'?'Digite um chassi válido de 17 caracteres.':'Digite uma placa válida de 7 caracteres.'):'Digite uma placa válida (ABC1234 ou ABC1D23) para continuar.');return;}void consultar();};
+ const iniciar=()=>{if(button.disabled||cvAvisarConsultaOcupada())return;if(row.codigo==='atpv'&&input.dataset.atpvModo==='placa_renavam'&&!/^\d{11}$/.test(input.ccvAtpvRenavam?.value||'')){input.ccvAtpvRenavam.focus();cvMostrarErroConsulta('Informe o RENAVAM com 11 dígitos.');return;}if(!(row.codigo==='atpv'?cvAtpvIdentificador(input.value,input.dataset.atpvModo,input.ccvAtpvRenavam?.value):cvValidPlate(input.value))){input.focus();cvMostrarErroConsulta(row.codigo==='atpv'?(input.dataset.atpvModo==='chassi'?'Digite um chassi válido de 17 caracteres.':'Informe uma placa válida.'):'Digite uma placa válida (ABC1234 ou ABC1D23) para continuar.');return;}void consultar();};
  button.addEventListener('click',iniciar);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();iniciar();}});
  if(row.codigo==='atpv'&&input.ccvAtpvRenavam)input.ccvAtpvRenavam.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();iniciar();}});
@@ -3888,6 +3893,9 @@ async function cvConsultarHistoricoAtpv(row,valor){
     if(valid())cvOpenPdfViewer(doc,valid);
    }catch{cvFalhaConsulta(root,'Consulta concluída, mas o relatório não pôde ser exibido. Não repita a consulta. Protocolo: '+d.protocolo);}
 
+  }else if(d?.sucesso===false&&typeof d?.estorno_confirmado==='boolean'){
+   if(d.estorno_confirmado){clear();if(session===active)cvFalhaConsulta(root,d.mensagem);}
+   else if(session===active){cvPendenciasServico.add(codigo);cvFalhaConsulta(root,d.mensagem);}
   }else if(res.status===502&&d?.mensagem==='Consulta indisponivel. Saldo estornado.'){
    clear();if(session===active)cvFalhaConsulta(root,'Consulta indisponível. Saldo estornado.');
   }else if([400,401,403,503].includes(res.status)&&d?.mensagem){clear();if(session===active)cvFalhaConsulta(root,d.mensagem);}
