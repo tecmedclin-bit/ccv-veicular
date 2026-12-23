@@ -516,31 +516,7 @@ if(codigo==='consulta_motor'){
   });
 
  }else if(codigo==='renavam_frota'){
-
-  if(!Array.isArray(r.veiculos))
-   throw Error('Relatório inválido');
-
-  adicionar('Resumo da frota',{
-   tipo_documento:d.identificacao,
-   quantidade:r.quantidade_veiculos
-  });
-
-  r.veiculos.forEach((item,i)=>{
-
-   const titulo='Veículo '+(i+1);
-
-   adicionar(titulo+' — Identificação',item.identificacao);
-   adicionar(titulo+' — Características',item.caracteristicas);
-   adicionar(titulo+' — Licenciamento',item.licenciamento);
-   adicionar(titulo+' — Atualização',item.atualizacao);
-
-   if(Array.isArray(item.restricoes?.descricoes)){
-    adicionar(titulo+' — Restrições',{
-     restricoes:item.restricoes.descricoes.join('; ')
-    });
-   }
-  });
-
+  return cvRelatorioFrota(r,d.identificacao??row.identificacao,protocolo,stamp);
  }else{
   throw Error('Relatório não suportado');
  }
@@ -3224,6 +3200,131 @@ async function cvConsultarChassiReal(row,valor){
  }catch{if(session===active){cvPendenciasServico.add(codigo);cvFalhaConsulta(root,cvErroAConfirmar(httpConsulta,chave));}}
  finally{if(session===active){try{await cvLoadBalance(active,()=>session===active);}finally{if(session===active){cvConsultaOcupada=false;cvConsultaCodigoAtivo='';by('cv-refresh').disabled=false;cvAtualizarBotoesConsulta();}}}}
 }
+// Frota: campos explícitos, compartilhados pela consulta e pelo histórico.
+function cvRelatorioFrota(r,documento,protocolo,stamp){
+ if(!cvChassiTestePermitido()||r?.formato!=='ccv_frota_v1'||!Array.isArray(r.veiculos))throw Error('Frota inválida');
+ const texto=x=>typeof x==='boolean'?(x?'Sim':'Não'):typeof x==='number'&&Number.isFinite(x)?String(x):typeof x==='string'&&x.trim()?x.trim():'Não informado';
+ const docTexto=x=>{
+  const t=texto(x),n=t.replace(/\D/g,'');
+  if(!/^[0-9.\/ -]+$/.test(t))return t;
+  return n.length===11?cvBoaVistaCpfTexto(n):n.length===14?cvBoaVistaPjCnpjTexto(n):t;
+ };
+ const secoes=[];
+ function bloco(titulo,pares,veiculo=''){
+  const campos=pares.map(([rotulo,x])=>({rotulo,valor:texto(x)}));
+  secoes.push({titulo,campos,veiculo});
+ }
+ const lista=r.veiculos.filter(v=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length);
+ const original=r.documento??r.documento_consultado??r.consulta?.documento??documento;
+ const digits=String(original??'').replace(/\D/g,'');
+ const tipo=digits.length===11?'CPF':digits.length===14?'CNPJ':r.tipo_documento??r.consulta?.tipo??(['CPF','CNPJ'].includes(documento)?documento:null);
+ const total=r.consulta?.total_veiculos??r.total_veiculos??r.quantidade_veiculos;
+ const resumo=[['Tipo de documento',tipo],['Documento consultado',digits.length===11||digits.length===14?docTexto(original):null],['Total informado',total],['Veículos detalhados',lista.length]];
+ if(lista.length!==r.veiculos.length||(total!=null&&Number(total)!==lista.length))resumo.push(['Cobertura','A quantidade recebida para detalhamento difere do total ou há registros incompletos.']);
+ bloco('Resumo da frota',resumo);
+ function pessoas(t,veiculo=''){
+  for(const [k,titulo] of [['proprietario','Proprietário'],['possuidor','Possuidor']]){
+   const p=t?.[k];if(!p||typeof p!=='object')continue;
+   const pares=[['Nome ou razão social',p.nome],['Tipo de documento',p.tipo_documento??p.documento_tipo],['CPF ou CNPJ',docTexto(p.documento)]];
+   const end=p.enderecos??p.endereco;
+   const enderecos=Array.isArray(end)?end:end?[end]:[];
+   enderecos.forEach((e,i)=>{
+    const valor=e&&typeof e==='object'?['tipo','logradouro','numero','complemento','bairro','municipio','cidade','uf','cep'].map(c=>e[c]).filter(v=>typeof v==='string'||typeof v==='number').join(' • '):e;
+    pares.push(['Endereço '+(i+1),valor]);
+   });
+   bloco(titulo,pares,veiculo);
+  }
+ }
+ pessoas(r.titularidade??r);
+ lista.forEach((v,i)=>{
+  const id=v.identificacao??{},c=v.caracteristicas??{},a=v.atualizacao??{},f=v.faturamento??{},l=v.licenciamento??{},rest=v.restricoes??{},crv=v.documentos?.crv??{},crlv=v.documentos?.crlv??{};
+  const placa=id.placa??v.placa;
+  const veiculo='Veículo '+(i+1)+(placa?' • '+texto(placa):'');
+  const sec=(nome,pares)=>bloco(nome,pares,veiculo);
+  sec('Identificação',[
+   ['Placa',placa],['Placa pré-Mercosul',id.placa_pre_mercosul],['Chassi',id.chassi],['RENAVAM',id.renavam],['Situação',id.situacao],['Município',id.municipio],['UF',id.uf],['UF de jurisdição',id.jurisdicao_uf],['Pré-cadastro de emplacamento',id.precadastro_emplacamento],['Data do emplacamento',id.data_emplacamento]
+  ]);
+  sec('Características',[
+   ['Marca e modelo',c.marca_modelo],['Grupo',c.grupo],['Tipo',c.tipo],['Espécie',c.especie],['Carroceria',c.carroceria],['Cor',c.cor],['Combustível',c.combustivel],['Categoria',c.categoria],['Montagem',c.montagem],['Ano de fabricação',c.ano_fabricacao],['Mês de fabricação',c.mes_fabricacao],['Ano modelo',c.ano_modelo],['Fabricação nacional',c.nacional],['Chassi remarcado',c.remarcacao_chassi],['Número do motor',c.numero_motor],['Potência',c.potencia],['Cilindradas',c.cilindrada??c.cilindradas],['Lotação',c.lotacao],['Eixos',c.eixos],['Peso bruto total',c.peso_bruto_total],['Capacidade de carga',c.capacidade_carga],['Capacidade de tração',c.capacidade_tracao]
+  ]);
+  sec('Faturamento',[['Tipo de documento',f.tipo_documento],['Documento',docTexto(f.documento)],['UF de faturamento',f.uf],['UF de destino',f.uf_destino]]);
+  sec('Documentos do veículo',[
+   ['Número do CRV',crv.numero],['Sequência do CRV',crv.sequencia],['Via do CRV',crv.via],['Emissão do CRV',crv.emissao],['Número do CRLV',crlv.numero],['Via do CRLV',crlv.via],['Emissão do CRLV',crlv.emissao]
+  ]);
+  sec('Licenciamento',[['Último licenciamento',l.ano_ultimo],['Validade',l.validade],['Valor do IPVA',l.valor_ipva],['Licenciado para circulação',l.licenciado_circulacao]]);
+  sec('Atualização',[['Veículo',a.veiculo],['Atualização do veículo',a.veiculo_em],['Replicação',a.replicacao],['Roubo / furto',a.roubo_furto],['Alarme',a.alarme]]);
+  const restricoes=[['Quantidade na base de emplacamento',rest.quantidade_base_emplacamento]];
+  if(Array.isArray(rest.descricoes)&&rest.descricoes.length)rest.descricoes.forEach((d,n)=>restricoes.push(['Restrição '+(n+1),typeof d==='object'?d?.descricao:d]));
+  else restricoes.push(['Restrições',Array.isArray(rest.descricoes)?'Nenhuma descrição retornada':rest.descricoes]);
+  sec('Restrições',restricoes);
+  pessoas(v.titularidade??v,veiculo);
+ });
+ const nome='Consulta de Frota Veicular',filename='CCV-Frota-'+protocolo+'.pdf';
+ const report={identificador:nome,protocolo,stamp,secoes:secoes.map(({titulo,campos,veiculo})=>({titulo:veiculo?veiculo+' — '+titulo:titulo,campos})),nota:'Relatório informativo. Não substitui documento oficial.'};
+ return cvDocumentoLocal(nome,filename,report,()=>cvPdfFrota(secoes,protocolo,stamp,filename));
+}
+function cvPdfFrota(secoes,protocolo,stamp,filename){
+ const W=794,H=1123,scale=1,pages=[],canvas=document.createElement('canvas');
+ canvas.width=W;canvas.height=H;
+ const ctx=canvas.getContext('2d');
+ const faixa=(y,h,cor)=>{ctx.fillStyle=cor;ctx.fillRect(32,y,730,h);};
+ const txt=(v,x,y,font,cor='#203a4b',max=720)=>{ctx.fillStyle=cor;ctx.font=font+'px Arial';ctx.fillText(String(v),x,y,max);};
+ function salvar(){
+  pages.push(Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.9).split(',')[1]),c=>c.charCodeAt(0)));
+ }
+ let y=0,atual=null;
+ function pagina(nome){
+  if(atual!==null)salvar();
+  atual=nome;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  faixa(26,41,'#173448');
+  txt('CCV   /   Frota Veicular',44,53,'bold 19','#fff');
+  txt(cvDateOnly(stamp)+'   '+cvTimeOnly(stamp),612,51,'13','#fff');
+  txt(nome||'Resumo e titularidade',34,93,'bold 18','#146864',336);
+  txt('Protocolo   '+protocolo,388,92,'12','#365769',370);
+  faixa(1076,1,'#8ca8ad');
+  txt('Relatório informativo. Não substitui documento oficial.',34,1096,'11');
+  txt('Pág. '+(pages.length+1),694,1096,'11');
+  y=108;
+ }
+ function linhas(valor,largura){
+  ctx.font='13px Arial';
+  const arr=[];let linha='';
+  for(const c of valor){
+   if(c==='\n'||ctx.measureText(linha+c).width>largura){arr.push(linha);linha='';}
+   if(c!=='\n')linha+=c;
+  }
+  arr.push(linha);return arr;
+ }
+ for(const {titulo,campos,veiculo} of secoes){
+  if(atual!==veiculo)pagina(veiculo);
+  const cols=['Proprietário','Possuidor','Resumo da frota'].includes(titulo)?1:titulo==='Restrições'?2:3;
+  const w=730/cols;
+  let cab=true;
+  for(let i=0;i<campos.length;i+=cols){
+   const itens=campos.slice(i,i+cols).map(c=>({...c,l:linhas(c.valor,w-20)}));
+   let faltam=Math.max(...itens.map(c=>c.l.length));
+   while(faltam){
+    const n=Math.min(faltam,54),h=19+n*15;
+    if(y+h+(cab?24:0)>1068){pagina(veiculo);cab=true;}
+    if(cab){faixa(y,21,'#d9eceb');txt(titulo,41,y+15,'bold 13');y+=24;cab=false;}
+    itens.forEach(({rotulo,l},j)=>{
+     if(!l.length)return;
+     const x=41+j*w;
+     txt(rotulo,x,y+11,'bold 11','#426577',w-19);
+     l.splice(0,n).forEach((v,k)=>txt(v,x,y+26+15*k,'13'));
+    });
+    y+=h;faixa(y-2,1,'#e5eaed');faltam-=n;
+   }
+  }
+  y+=2;
+ }
+ salvar();
+ const enc=new TextEncoder(),chunks=[],offsets=[0];let pos=0;const add=b=>{const x=typeof b==='string'?enc.encode(b):b;chunks.push(x);pos+=x.length;};const obj=(id,parts)=>{offsets[id]=pos;add(id+' 0 obj\n');for(const p of parts)add(p);add('\nendobj\n');};
+ add('%PDF-1.4\n');obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);obj(2,['<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>']);
+ pages.forEach((jpg,i)=>{const id=3+i*3;obj(id,['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>']);obj(id+1,['<< /Type /XObject /Subtype /Image /Width '+(W*scale)+' /Height '+(H*scale)+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n',jpg,'\nendstream']);const contents='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';obj(id+2,['<< /Length '+enc.encode(contents).length+' >>\nstream\n'+contents+'endstream']);});
+ const xref=pos;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(let i=1;i<offsets.length;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');return {blob:new Blob(chunks,{type:'application/pdf'}),pages,filename,title:'Consulta de Frota Veicular'};
+}
+
 async function cvConsultarFrota(row,docRaw){
  const active=session,doc=String(docRaw||'').replace(/\D/g,''),codigo='renavam_frota',preco=Number(row.preco_centavos),root=by('cv-query-result');
  if(!active||!cvChassiTestePermitido()||row.codigo!==codigo||row.habilitado!==true||(!regCPF(doc)&&!cvBoaVistaPjCnpjValido(doc))||cvLoading||!cvReady||cvConsultaOcupada||cvPendenteServico(codigo,active)||!Number.isSafeInteger(preco)||preco<=0||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
@@ -3239,19 +3340,9 @@ async function cvConsultarFrota(row,docRaw){
   if(res.ok&&d?.sucesso===true&&d.resultado?.formato==='ccv_frota_v1'&&Array.isArray(d.resultado.veiculos)&&typeof d.protocolo==='string'){
    clear();if(session!==active)return;
    try{
-    const r=d.resultado,docFmt=doc.length===11?cvBoaVistaCpfTexto(doc):cvBoaVistaPjCnpjTexto(doc);
-    const v={placa:r.veiculos.map(item=>String(item?.identificacao?.placa??item?.placa??'').toUpperCase().replace(/[\s-]/g,'')).find(cvValidPlate)||'',doc:docFmt,tipo_doc:doc.length===11?'CPF':'CNPJ',qtd:r.quantidade_veiculos};
-    const groups=[['Resumo da frota',[['tipo_doc','Tipo de documento'],['doc','Documento consultado'],['qtd','Total de veículos encontrados']]]];
-    r.veiculos.forEach((item,i)=>{
-     const p='fr_'+i+'_',id=item.identificacao||{},car=item.caracteristicas||{},lic=item.licenciamento||{},atu=item.atualizacao||{};
-     v[p+'placa']=id.placa;v[p+'chassi']=id.chassi;v[p+'renavam']=id.renavam;v[p+'uf']=[id.municipio,id.uf].filter(Boolean).join(' / ');v[p+'sit']=id.situacao;
-     v[p+'marca']=car.marca_modelo;v[p+'ano']=[car.ano_fabricacao,car.ano_modelo].filter(Boolean).join('/');v[p+'cor']=car.cor;v[p+'comb']=car.combustivel;v[p+'cat']=car.categoria;v[p+'motor']=car.numero_motor;
-     v[p+'lic']=lic.ano_ultimo;v[p+'circ']=lic.licenciado_circulacao;v[p+'roubo']=atu.roubo_furto;
-     v[p+'rest']=Array.isArray(item.restricoes?.descricoes)&&item.restricoes.descricoes.length?item.restricoes.descricoes.join('; '):'Nenhuma restrição informada';
-     groups.push(['Veículo '+(i+1)+(id.placa?' — '+id.placa:''),[[p+'placa','Placa'],[p+'chassi','Chassi'],[p+'renavam','RENAVAM'],[p+'marca','Marca / Modelo'],[p+'ano','Ano Fab/Mod'],[p+'cor','Cor'],[p+'comb','Combustível'],[p+'cat','Categoria'],[p+'motor','Motor'],[p+'uf','Município / UF'],[p+'sit','Situação'],[p+'lic','Último licenciamento'],[p+'circ','Licenciado circulação'],[p+'roubo','Roubo / Furto'],[p+'rest','Restrições']]]);
-    });
     const valid=()=>session===active&&!by('client-view').hidden;
-    const pdf=cvBuildReportPdf(v,d.protocolo,new Date(),groups,row.nome);if(valid())cvOpenPdfViewer(pdf,valid);
+    const pdf=cvRelatorioFrota(d.resultado,doc,d.protocolo,new Date());
+    if(valid())cvOpenPdfViewer(pdf,valid);
    }catch{cvFalhaConsulta(root,'Consulta concluída, mas o relatório não pôde ser exibido. Não repita a consulta. Protocolo: '+d.protocolo);}
   }else if([400,401,409,503].includes(res.status)&&d?.mensagem){clear();if(session===active)cvFalhaConsulta(root,d.mensagem);}
   else if(res.status===502&&d?.mensagem==='Consulta indisponivel. Saldo estornado.'){clear();if(session===active)cvFalhaConsulta(root,'Consulta indisponível. Saldo estornado.');}
