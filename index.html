@@ -816,10 +816,10 @@ async function cvPixReadPayment(active){
 }
 function cvPixStartPolling(){
  cvPixStopPolling();
- if(cvPixIntent?.id&&cvPixVisible()&&cvPixValid(cvPixSession)){
+ if(cvPixIntent?.key&&cvPixVisible()&&cvPixValid(cvPixSession)){
   const active=cvPixSession;
   void cvPixStartRealtime(active);
-  cvPixPoll=setInterval(()=>{if(!cvPixValid(active)||!cvPixVisible()||!cvPixIntent){cvPixStopPolling();return;}if(!document.hidden&&!cvPixBusy)void cvPixReadPayment(active);},5000);
+  cvPixPoll=setInterval(()=>{if(!cvPixValid(active)||!cvPixVisible()||!cvPixIntent){cvPixStopPolling();return;}if(!document.hidden&&!cvPixBusy&&!cvPixPolling&&!cvPixOpening)void cvPixSend(true,false,true);},5000);
   if(!document.hidden&&!cvPixBusy)void cvPixReadPayment(active);
  }
 }
@@ -837,7 +837,7 @@ async function cvPixOpen(){
  }catch{if(cvPixValid(active)){cvPixRender();cvPixStatus('Não foi possível verificar a recarga. Volte a esta tela para tentar novamente.');}}
  finally{if(cvPixValid(active)){cvPixOpening=false;cvPixTryExpire();}}
 }
-async function cvPixSend(retry=false,expiryCheck=false){
+async function cvPixSend(retry=false,expiryCheck=false,automatic=false){
  const active=session;if(!cvPixValid(active)||cvPixBusy||cvPixOpening||cvPixFinished)return;
  if(!retry){
   if(cvPixIntent||cvPixMinimum===null||!Number.isSafeInteger(cvPixSelected)||cvPixSelected<cvPixMinimum)return;
@@ -851,9 +851,9 @@ async function cvPixSend(retry=false,expiryCheck=false){
  const intent=cvPixIntent;
  const closing=expiryCheck||cvPixTimedOut();
  if(closing){cvPixLastExpiryCheck=Date.now();cvPixClearPayment();cvPixCloseDialog(true);}
- else cvPixDialogDismissed=false;
- cvPixBusy=true;cvPixRender();cvPixStatus(closing?'Confirmando encerramento da recarga…':retry?'Verificando recarga…':'Gerando PIX…');
- if(!closing)cvPixOpenDialog();
+ else if(!automatic)cvPixDialogDismissed=false;
+ cvPixBusy=true;cvPixRender();if(!automatic||closing)cvPixStatus(closing?'Confirmando encerramento da recarga…':retry?'Verificando recarga…':'Gerando PIX…');
+ if(!closing&&!automatic)cvPixOpenDialog();
  try{
   const res=await fetch(SUPABASE_URL+'/functions/v1/mercadopago-criar-pix',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({valor_centavos:intent.amount,chave_requisicao:intent.key,somente_conferir:closing}),cache:'no-store',signal:AbortSignal.timeout(60000)});
   const data=await res.json().catch(()=>null);
@@ -873,11 +873,11 @@ async function cvPixSend(retry=false,expiryCheck=false){
   }else{cvPixClearPayment();cvPixStatus('Aguardando a confirmação da recarga. Você pode verificar novamente.');}
   await cvPixReadPayment(active);
  }catch{if(cvPixValid(active)&&cvPixIntent===intent)cvPixStatus('Não foi possível confirmar a solicitação. Use Verificar pagamento para retomar a mesma recarga.');}
- finally{if(cvPixValid(active)){cvPixBusy=false;cvPixRender();if(cvPixIntent)cvPixStartPolling();}}
+ finally{if(cvPixValid(active)){cvPixBusy=false;cvPixRender();if(cvPixIntent){if(cvPixPoll===null)cvPixStartPolling();else void cvPixStartRealtime(active);}}}
 }
 for(const button of document.querySelectorAll('[data-cv-pix-value]'))button.onclick=()=>{if(cvPixBusy||cvPixIntent||cvPixFinished||cvPixMinimum===null||Number(button.dataset.cvPixValue)<cvPixMinimum)return;cvPixSelected=Number(button.dataset.cvPixValue);by('cv-pix-custom').value='';cvPixRender();};
 by('cv-pix-custom').oninput=()=>{if(cvPixBusy||cvPixIntent||cvPixFinished||cvPixMinimum===null)return;const raw=by('cv-pix-custom').value;if(!raw.trim()){cvPixSelected=null;cvPixRender('Escolha ou informe um valor.');return;}const cents=cvPixParse(raw);if(cents===null){cvPixSelected=null;cvPixRender('Informe um valor válido, com até duas casas decimais.');return;}if(cents<cvPixMinimum){cvPixSelected=null;cvPixRender('A recarga mínima é de '+cvPixFormat(cvPixMinimum)+'.');return;}cvPixSelected=cents;cvPixRender();};
-function cvPixResumeCheck(){if(!document.hidden&&cvPixValid(cvPixSession)&&cvPixVisible()&&cvPixIntent&&!cvPixBusy){if(cvPixPoll===null)cvPixStartPolling();else{void cvPixStartRealtime(cvPixSession);void cvPixReadPayment(cvPixSession);}}}
+function cvPixResumeCheck(){if(!document.hidden&&cvPixValid(cvPixSession)&&cvPixVisible()&&cvPixIntent&&!cvPixBusy){if(cvPixPoll===null)cvPixStartPolling();else{void cvPixStartRealtime(cvPixSession);if(!cvPixPolling&&!cvPixOpening)void cvPixSend(true,false,true);}}}
 document.addEventListener('visibilitychange',cvPixResumeCheck);
 window.addEventListener('focus',cvPixResumeCheck);
 window.addEventListener('pageshow',cvPixResumeCheck);
