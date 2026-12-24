@@ -854,7 +854,7 @@ async function cvPixSend(retry=false,expiryCheck=false,automatic=false){
  if(closing){cvPixLastExpiryCheck=Date.now();cvPixClearPayment();cvPixCloseDialog(true);}
  else if(!automatic)cvPixDialogDismissed=false;
  cvPixBusy=true;cvPixRender();if(!automatic||closing)cvPixStatus(closing?'Confirmando encerramento da recarga…':retry?'Verificando recarga…':'Gerando seu PIX... Aguarde alguns instantes. Estamos preparando seu QR Code para pagamento.');
- if(!closing&&!automatic)cvPixOpenDialog();
+ if(!closing&&!automatic&&retry&&intent.id)cvPixOpenDialog();
  try{
   const res=await fetch(SUPABASE_URL+'/functions/v1/mercadopago-criar-pix',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({valor_centavos:intent.amount,chave_requisicao:intent.key,somente_conferir:closing}),cache:'no-store',signal:AbortSignal.timeout(60000)});
   const data=await res.json().catch(()=>null);
