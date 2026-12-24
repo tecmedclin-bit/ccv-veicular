@@ -2238,9 +2238,10 @@ function cvBuildLocalizaCpfPdf(resultado,protocolo,stamp){
  }
 
  if(!secoes.length)throw Error('Relatório vazio');
- const limpo={formato:'ccv_boavista_v1',cpf,secoes:cvSecoesSemTecnicos(secoes)};
+ const titulo='Consulta Localiza CPF';
+const limpo={formato:'ccv_boavista_v1',titulo,cpf,secoes:cvSecoesSemTecnicos(secoes)};
 if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw Error('Protocolo inválido');
-const titulo='Consulta Localiza CPF';
+
 const report={identificador:'CPF: '+cvBoaVistaCpfTexto(cpf),protocolo,stamp,
   secoes:limpo.secoes.map(s=>({titulo:s.titulo,campos:s.campos.map(c=>({rotulo:c.rotulo,valor:c.valor||'***'}))})),
   nota:'Relatório informativo. *** = dado não informado pela fonte.'};
