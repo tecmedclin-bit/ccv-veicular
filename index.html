@@ -2695,7 +2695,7 @@ function cvBuildBoaVistaPjPdfOriginal(resultado,protocolo,stamp){
   canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;
   ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas indisponível');ctx.scale(scale,scale);
   rect(0,0,W,H,'#ffffff');rect(L,32,5,56,'#3196a8');txt('CCV VEICULAR',49,56,23,true);txt('CENTRAL DE CONSULTAS VEICULARES',49,76,10,false,muted);
-  rect(L,106,R-L,1,line);txt(cvBoaVistaPjTitulo.toUpperCase(),L,136,16,true,accent);
+  rect(L,106,R-L,1,line);txt((resultado.titulo||cvBoaVistaTitulo).toUpperCase(),L,136,16,true,accent);
   txt('CNPJ: '+cvBoaVistaPjCnpjTexto(r.cnpj),L,165,18,true);
   txt('Protocolo: '+protocolo,L,188,11,false,muted);
   txt('Data/hora: '+cvDateOnly(stamp)+' às '+cvTimeOnly(stamp)+' (Brasília)',L,205,11,false,muted);y=222;
