@@ -788,7 +788,7 @@ function cvPixComplete(active,paid,message){
  if(!cvPixValid(active))return;
  try{localStorage.removeItem(cvPixStorage(active));}catch{}
  const confirmedAmount=cvPixIntent?.amount;cvPixStopPolling();cvPixIntent=null;cvPixLastExpiryCheck=0;cvPixFinished=true;cvPixClearPayment();cvPixCloseDialog();if(paid)cvPixMinimum=CV_PIX_MIN;cvPixStatus(message);cvPixRender();
- if(paid){void cvAutoSync();void cvHistLoad('recargas');void cvHistLoad('movs');if(Number.isSafeInteger(confirmedAmount))cvPixShowSuccess(confirmedAmount);}
+ if(paid){cvTab('home');void cvAutoSync();void cvHistLoad('recargas');void cvHistLoad('movs');if(Number.isSafeInteger(confirmedAmount))cvPixShowSuccess(confirmedAmount);}
 }
 async function cvPixReadPayment(active){
  const intent=cvPixIntent;
