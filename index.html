@@ -2077,32 +2077,179 @@ async function cvConsultarCnhFoto(row,cpfRaw){
  finally{if(session===active){try{await cvLoadBalance(active,()=>session===active);}finally{if(session===active){cvConsultaOcupada=false;cvConsultaCodigoAtivo='';by('cv-refresh').disabled=false;cvAtualizarBotoesConsulta();}}}}
 }
 function cvBuildLocalizaCpfPdf(resultado,protocolo,stamp){
+ const cpf=String(resultado?.cpf||'').replace(/\D/g,'');
  const pessoa=resultado?.pessoa||{};
  const secoes=[];
- const formatarRotulo=k=>k.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
- const adicionar=(titulo,obj)=>{
-  if(!obj||typeof obj!=='object'||Array.isArray(obj))return;
+ const str=v=>{
+  if(v===null||v===undefined)return '';
+  if(typeof v==='boolean')return v?'Sim':'Não';
+  const s=String(v).trim();
+  if(!s||s==='null'||s==='undefined')return '';
+  if(/^true$/i.test(s))return 'Sim';
+  if(/^false$/i.test(s))return 'Não';
+  return s;
+ };
+ const fmtData=v=>{
+  const s=str(v);
+  const m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2})?))?/);
+  if(!m)return s;
+  return m[3]+'/'+m[2]+'/'+m[1]+(m[4]?' '+m[4]:'');
+ };
+ const fmtDoc=v=>{
+  const d=String(v||'').replace(/\D/g,'');
+  if(d.length===11)return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
+  if(d.length===14)return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5');
+  return str(v);
+ };
+ const fmtMoeda=v=>{
+  const n=Number(v);
+  return v!==null&&v!==undefined&&v!==''&&Number.isFinite(n)?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n):str(v);
+ };
+ const rotulos={cpf:'CPF',nome:'Nome completo',nome_mae:'Nome da mãe',nome_pai:'Nome do pai',data_nascimento:'Data de nascimento',sexo:'Sexo',nacionalidade:'Nacionalidade',estrangeiro:'Estrangeiro',rg:'RG',titulo_eleitor:'Título de eleitor',numero:'Número',categoria:'Categoria',uf:'UF',emissao:'Emissão',validade:'Validade',validade_vencida:'Validade vencida',renach:'RENACH',observacoes:'Observações',bloqueios:'Bloqueios',multas:'Multas',situacao_cadastral:'Situação cadastral',data_situacao_cadastral:'Data situação cadastral',data_inscricao:'Data de inscrição',data_atualizacao:'Última atualização',estado_civil:'Estado civil',municipio:'Município',residente_exterior:'Residente no exterior',renda:'Renda presumida',csb8:'Score CSB8',csb8_faixa:'Faixa CSB8',csba:'Score CSBA',csba_faixa:'Faixa CSBA',cbo:'CBO',profissao:'Profissão',ocupacao_principal:'Ocupação principal',tipo_ocupacao:'Tipo de ocupação',atual:'Ocupação atual'};
+ const fmtRotulo=k=>rotulos[k]||k.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+ const addBloco=(titulo,pares)=>{
   const campos=[];
-  for(const [k,val] of Object.entries(obj)){
-   if(val===null||val===undefined||typeof val==='object'||cvCampoTecnicoRelatorio(k,val))continue;
-   const txt=typeof val==='boolean'?(val?'Sim':'Não'):String(val).trim();
-   if(txt)campos.push({rotulo:formatarRotulo(k),valor:txt});
+  for(const [rotulo,val] of pares){
+   const txt=str(val);
+   if(txt)campos.push({rotulo,valor:txt});
   }
   if(campos.length)secoes.push({titulo,campos});
  };
- adicionar('Identificação',pessoa.identificacao||pessoa);
- for(const [k,val] of Object.entries(pessoa)){
-  if(k==='identificacao')continue;
-  if(Array.isArray(val)){
-   val.forEach((item,i)=>adicionar(formatarRotulo(k)+' '+(i+1),typeof item==='object'?item:{registro:item}));
-  }else if(val&&typeof val==='object'){
-   adicionar(formatarRotulo(k),val);
+ const addObj=(titulo,obj,ignorar=new Set())=>{
+  if(!obj||typeof obj!=='object'||Array.isArray(obj))return;
+  const pares=[];
+  for(const [k,val] of Object.entries(obj)){
+   if(ignorar.has(k)||val===null||val===undefined||typeof val==='object'||cvCampoTecnicoRelatorio(k,val))continue;
+   let v=val;
+   if(k==='cpf'||k==='documento')v=fmtDoc(val);
+   else if(k==='renda'||k==='valor_acao')v=fmtMoeda(val);
+   else if(k.startsWith('data')||k==='emissao'||k==='validade')v=fmtData(val);
+   pares.push([fmtRotulo(k),v]);
+  }
+  addBloco(titulo,pares);
+ };
+
+ // 1. Identificação e Documentos
+ addObj('Identificação',pessoa.identificacao);
+ const docs=pessoa.documentos||{};
+ addObj('Documentos',docs,new Set(['cnh']));
+ if(docs.cnh&&typeof docs.cnh==='object'){
+  addObj('CNH (Carteira Nacional de Habilitação)',docs.cnh,new Set(['exame_toxicologico']));
+  if(docs.cnh.exame_toxicologico)addObj('Exame Toxicológico',docs.cnh.exame_toxicologico);
+ }
+
+ // 2. Cadastro, Financeiro e Ocupação
+ const cad=pessoa.cadastro||{};
+ addObj('Dados Cadastrais',cad,new Set(['obito']));
+ if(cad.obito&&(cad.obito.ano||cad.obito.data))addObj('Óbito',cad.obito);
+ const fin=pessoa.financeiro||{};
+ addObj('Dados Financeiros',fin,new Set(['score']));
+ if(fin.score)addObj('Score de Crédito',fin.score);
+ addObj('Ocupação Profissional',pessoa.ocupacao,new Set(['historico_caged']));
+ if(Array.isArray(pessoa.ocupacao?.historico_caged)){
+  pessoa.ocupacao.historico_caged.forEach((item,i)=>addObj('Histórico CAGED '+(i+1),item));
+ }
+
+ // 3. Contatos (E-mails, Telefones e Endereços)
+ const cont=pessoa.contatos||{};
+ if(Array.isArray(cont.emails)&&cont.emails.length){
+  addBloco('E-mails',cont.emails.map((e,i)=>['E-mail '+(i+1),e]));
+ }
+ if(Array.isArray(cont.telefones)&&cont.telefones.length){
+  addBloco('Telefones',cont.telefones.map((t,i)=>['Telefone '+(i+1),typeof t==='object'?(t.telefone||t.numero||JSON.stringify(t)):t]));
+ }
+ if(Array.isArray(cont.enderecos)&&cont.enderecos.length){
+  cont.enderecos.forEach((end,i)=>{
+   if(!end||typeof end!=='object')return;
+   const cep=String(end.cep||'').replace(/\D/g,'');
+   addBloco('Endereço '+(i+1),[
+    ['Logradouro',end.logradouro],
+    ['Número',end.numero],
+    ['Complemento',end.complemento],
+    ['Bairro',end.bairro],
+    ['Cidade / UF',[str(end.cidade),str(end.uf)].filter(Boolean).join(' / ')],
+    ['CEP',cep.length===8?cep.replace(/(\d{5})(\d{3})/,'$1-$2'):cep]
+   ]);
+  });
+ }
+
+ // 4. Vínculos (Parentes e Vizinhos)
+ const vinc=pessoa.vinculos||{};
+ if(Array.isArray(vinc.parentes)&&vinc.parentes.length){
+  const pares=[];
+  vinc.parentes.forEach((p,i)=>{
+   if(p&&typeof p==='object'){
+    pares.push([str(p.vinculo)||'Parente '+(i+1),str(p.nome)+(p.cpf?' • CPF: '+fmtDoc(p.cpf):'')]);
+   }
+  });
+  addBloco('Parentes',pares);
+ }
+ if(Array.isArray(vinc.vizinhos)&&vinc.vizinhos.length){
+  const pares=[];
+  vinc.vizinhos.forEach((v,i)=>{
+   if(v&&typeof v==='object'){
+    pares.push(['Vizinho '+(i+1),str(v.nome)+(v.cpf?' • CPF: '+fmtDoc(v.cpf):'')]);
+   }
+  });
+  addBloco('Vizinhos',pares);
+ }
+
+ // 5. Veículos
+ if(Array.isArray(pessoa.veiculos)&&pessoa.veiculos.length){
+  pessoa.veiculos.forEach((veic,i)=>addObj('Veículo '+(i+1),veic));
+ }
+
+ // 6. Jurídico (Processos)
+ const procLista=pessoa.juridico?.processos?.itens;
+ if(Array.isArray(procLista)&&procLista.length){
+  procLista.forEach((proc,i)=>{
+   if(!proc||typeof proc!=='object')return;
+   const pares=[
+    ['Número do processo',proc.numero_processo],
+    ['Tribunal',proc.tribunal],
+    ['Classe',proc.classe],
+    ['Assunto',proc.assunto],
+    ['Data de ajuizamento',fmtData(proc.data_ajuizamento)],
+    ['Órgão julgador',proc.orgao_julgador],
+    ['Valor da ação',fmtMoeda(proc.valor_acao)],
+    ['Ativo',str(proc.ativo)]
+   ];
+   if(proc.ultimo_movimento&&typeof proc.ultimo_movimento==='object'){
+    pares.push(['Último movimento',fmtData(proc.ultimo_movimento.data)+' — '+str(proc.ultimo_movimento.descricao)]);
+   }
+   if(Array.isArray(proc.partes)){
+    proc.partes.forEach((pt,j)=>{
+     if(!pt||typeof pt!=='object')return;
+     const advs=Array.isArray(pt.representantes)?pt.representantes.map(a=>str(a.nome)+(a.oab?' (OAB '+str(a.oab)+')':'')).filter(Boolean).join('; '):'';
+     pares.push(['Parte '+(j+1)+' ('+str(pt.polo)+' - '+str(pt.tipo_parte)+')',str(pt.nome)+(pt.documento?' • Doc: '+fmtDoc(pt.documento):'')+(advs?' • Adv: '+advs:'')]);
+    });
+   }
+   addBloco('Processo Judicial '+(i+1),pares);
+  });
+ }
+
+ // 7. Segurança (Vazamentos)
+ const vaz=pessoa.seguranca?.vazamentos;
+ if(vaz&&typeof vaz==='object'){
+  addObj('Segurança e Vazamentos',vaz,new Set(['registros']));
+  if(Array.isArray(vaz.registros)){
+   vaz.registros.forEach((reg,i)=>addObj('Vazamento '+(i+1),reg));
   }
  }
+
  if(!secoes.length)throw Error('Relatório vazio');
- const cpf=String(resultado?.cpf||'').replace(/\D/g,'');
- return cvBuildBoaVistaPdf({formato:'ccv_boavista_v1',cpf,secoes},protocolo,stamp);
+ const limpo={formato:'ccv_boavista_v1',cpf,secoes:cvSecoesSemTecnicos(secoes)};
+ if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw Error('Protocolo inválido');
+ const titulo='Consulta Localiza CPF';
+ const report={identificador:'CPF: '+cvBoaVistaCpfTexto(cpf),protocolo,stamp,
+  secoes:limpo.secoes.map(s=>({titulo:s.titulo,campos:s.campos.map(c=>({rotulo:c.rotulo,valor:c.valor||'***'}))})),
+  nota:'Relatório informativo. *** = dado não informado pela fonte.'};
+ return cvDocumentoLocal(titulo,'CCV-Localiza-CPF-'+protocolo+'.pdf',report,()=>{
+  const doc=cvBuildBoaVistaPdfOriginal(limpo,protocolo,stamp);
+  return {...doc,title:titulo,filename:'CCV-Localiza-CPF-'+protocolo+'.pdf'};
+ });
 }
+
 async function cvConsultarLocalizaCpf(row,cpfRaw){
  const active=session,cpf=String(cpfRaw||'').replace(/\D/g,''),preco=Number(row.preco_centavos),codigo='localiza_cpf',root=by('cv-query-result');
  if(!active||active.perfil.tipo_acesso!=='despachante'||active.perfil.status!=='ativo'||active.perfil.administrador||active.perfil.modo_demo||active.cadastro?.matricula_validada!==true||row.codigo!==codigo||row.tipo_acesso!=='despachante'||row.habilitado!==true||row.uf_documento||!regCPF(cpf)||cvConsultaOcupada||cvLoading||cvPendenteServico(codigo,active)||!Number.isSafeInteger(preco)||preco<=0||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
@@ -2342,7 +2489,8 @@ function cvBuildBoaVistaPdfOriginal(resultado,protocolo,stamp){
   canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;
   ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas indisponível');ctx.scale(scale,scale);
   rect(0,0,W,H,'#ffffff');rect(L,32,5,56,'#3196a8');txt('CCV VEICULAR',49,56,23,true);txt('CENTRAL DE CONSULTAS VEICULARES',49,76,10,false,muted);
-  rect(L,106,R-L,1,line);txt(cvBoaVistaTitulo.toUpperCase(),L,136,16,true,accent);
+  rect(L,106,R-L,1,line);txt((resultado.titulo||cvBoaVistaTitulo).toUpperCase(),L,136,16,true,accent);
+
   txt('CPF: '+cvBoaVistaCpfTexto(r.cpf),L,165,18,true);
   txt('Protocolo: '+protocolo,L,188,11,false,muted);
   txt('Data/hora: '+cvDateOnly(stamp)+' às '+cvTimeOnly(stamp)+' (Brasília)',L,205,11,false,muted);y=222;
