@@ -1745,23 +1745,73 @@ if(codigo==='base_estadual'){
     chassi:'Chassi',
     renavam:'RENAVAM',
     numero_motor:'Número do motor',
-    codigo_combustivel:'Código do combustível',
+    codigo_combustivel:'Combustível (código RENAVAM)',
     codigo_remarcacao_chassi:'Código de remarcação do chassi',
     codigo_procedencia:'Código de procedência',
     codigo_situacao:'Código de situação cadastral'
   };
 
+  const combustiveis={
+    '01':'Álcool',
+    '02':'Gasolina',
+    '03':'Diesel',
+    '04':'Gasogênio',
+    '05':'Gás metano',
+    '06':'Elétrico (fonte interna)',
+    '07':'Elétrico (fonte externa)',
+    '08':'Gasolina/gás natural combustível',
+    '09':'Álcool/gás natural combustível',
+    '10':'Diesel/gás natural combustível',
+    '11':'Vide campo de observação',
+    '12':'Álcool/GNV',
+    '13':'Gasolina/GNV',
+    '14':'Diesel/GNV',
+    '15':'GNV',
+    '16':'Álcool/gasolina',
+    '17':'Gasolina/álcool/gás natural',
+    '18':'Gasolina/elétrico'
+  };
+
   const fields=[];
+
+  const informado=x=>
+    (typeof x==='string'&&x.trim()!=='')||
+    (typeof x==='number'&&Number.isFinite(x))||
+    typeof x==='boolean';
+
+  const adicionar=(label,valor)=>{
+    const key='campo_'+(++n);
+    v[key]=valor;
+    fields.push([key,label]);
+  };
+
   for(const [k,label] of Object.entries(labels)){
     const x=r.campos[k];
-    if(!((typeof x==='string'&&x.trim())||(typeof x==='number'&&Number.isFinite(x))))continue;
-    const key='campo_'+(++n);
-    v[key]=String(x);
-    fields.push([key,label]);
+
+    let valor=informado(x)
+      ? String(x).trim()
+      : 'Não informado no retorno';
+
+    if(k==='codigo_combustivel'&&informado(x)){
+      const cod=valor.padStart(2,'0');
+
+      if(Object.hasOwn(combustiveis,cod))
+        valor=combustiveis[cod]+' ('+cod+')';
+    }
+
+    adicionar(label,valor);
   }
 
-  if(fields.length)
-    groups.push(['Identificação e dados complementares',fields]);
+  for(const [k,label] of [
+    ['atualizacao','Data da última atualização'],
+    ['indicador_ipva_licenciamento','Indicador de IPVA/licenciamento'],
+    ['indicador_multas','Indicador de multas']
+  ]){
+    if(!informado(r.campos[k]))
+      adicionar(label,'Não informado no retorno');
+  }
+
+  groups.push(['Identificação e dados complementares',fields]);
 }
 
 if(codigo==='consulta_completa'){
