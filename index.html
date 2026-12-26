@@ -3209,8 +3209,8 @@ if(r.codigo==='consulta_chassi'){
  const atualizarChassi=()=>{
   const selecionado=cvConsultaOcupada&&cvConsultaCodigoAtivo===r.codigo;
   const outroOcupado=cvConsultaOcupada&&!selecionado;
-  const motivo=!cvChassiTestePermitido()?'Conta não autorizada':cvLoading?'Carregando catálogo':!cvReady?'Catálogo não carregado':!registro?'Serviço fora do catálogo':registro.habilitado!==true?'Serviço desativado':selecionado?'Consulta em andamento':cvPendenteServico(r.codigo)?'Consulta pendente':!Number.isSafeInteger(Number(r.preco_centavos))||Number(r.preco_centavos)<=0?'Preço inválido':'';
-  cvAplicarEstadoBotaoConsulta(input,button,motivo,!!motivo,motivo||(outroOcupado?'Aguarde a consulta em andamento.':'Consulta real autorizada; custo do fornecedor R$ 0,10.'),outroOcupado);
+  const motivo=!cvChassiTestePermitido()?'Conta não autorizada':cvLoading?'Carregando catálogo':!cvReady?'Catálogo não carregado':!registro?'Serviço fora do catálogo':registro.habilitado!==true?'Serviço desativado':selecionado?'Consulta em andamento':cvPendenteServico(r.codigo)?'Consulta pendente':!Number.isSafeInteger(Number(r.preco_centavos))||Number(r.preco_centavos)<=0?'Preço inválido':registro.cortesia_interna===true?'':cvSaldoCentavos===null?'Saldo não confirmado':cvSaldoCentavos<Number(r.preco_centavos)?'Saldo insuficiente':'';
+  cvAplicarEstadoBotaoConsulta(input,button,motivo,!!motivo,motivo||(outroOcupado?'Aguarde a consulta em andamento.':'Consultar chassi'),outroOcupado);
  };
  cvAtualizadoresBotoesConsulta.set(r.codigo,atualizarChassi);atualizarChassi();
  input.addEventListener('input',()=>{input.value=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,17);});
@@ -3257,7 +3257,7 @@ if(r.codigo==='consulta_chassi'){
   const motivo=
    cvLoading?'Carregando catálogo':
    !cvReady?'Catálogo não carregado':
-   !uf.value?'Selecione a UF':
+   !uf.value?(cvSaldoCentavos===null?'Saldo não confirmado':!cvRows.some(v=>v.codigo.startsWith('crlv_uf_')&&v.tipo_acesso==='despachante'&&v.habilitado===true&&Number.isSafeInteger(Number(v.preco_centavos))&&Number(v.preco_centavos)>0&&(v.cortesia_interna===true||cvSaldoCentavos>=Number(v.preco_centavos)))?'Saldo insuficiente':'Selecione a UF'):
    !autorizado?'Indisponível':
    selecionado?'Consulta em andamento':
    cvConsultaOcupada?'Aguarde':
@@ -3267,17 +3267,9 @@ if(r.codigo==='consulta_chassi'){
    cvSaldoCentavos<cents?'Saldo insuficiente':'';
 
   uf.disabled=cvLoading||cvConsultaOcupada;
- if(!uf.value&&cvReady&&!cvLoading&&!cvConsultaOcupada){
- cvAplicarEstadoBotaoConsulta(
-  input,button,'',false,
-  'Selecione a UF para consulta',
-  false
- );
- return;
-}
   cvAplicarEstadoBotaoConsulta(
    input,button,motivo,
-   !autorizado||cvLoading||cvConsultaOcupada,
+   !!motivo,
    motivo||'Consultar CRLV-e',
    false
   );
@@ -3616,7 +3608,7 @@ function cvChassiTestePermitido(){const p=session?.perfil;return p.tipo_acesso==
 async function cvConsultarChassiReal(row,valor){
  const active=session,chassi=String(valor||'').trim().toUpperCase(),preco=Number(row.preco_centavos);
  const registro=cvRows.find(v=>v.codigo==='consulta_chassi'&&v.tipo_acesso==='despachante');
- if(!cvChassiTestePermitido()||registro?.habilitado!==true||cvLoading||!cvReady||cvConsultaOcupada||cvPendenteServico('consulta_chassi',active)||!Number.isSafeInteger(preco)||preco<=0)return;
+ if(!cvChassiTestePermitido()||registro?.habilitado!==true||cvLoading||!cvReady||cvConsultaOcupada||cvPendenteServico('consulta_chassi',active)||!Number.isSafeInteger(preco)||preco<=0||(registro.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
  if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(chassi)){cvMostrarErroConsulta('Informe um chassi válido de 17 caracteres.');return;}
  if(!globalThis.crypto?.randomUUID){cvMostrarErroConsulta('Utilize HTTPS e um navegador atualizado.');return;}
  
