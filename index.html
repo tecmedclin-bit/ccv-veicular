@@ -2833,7 +2833,12 @@ async function cvConsultarTelefone(row,telRaw){
   for(const campo of secao.campos||[]){
 
    const rotulo=String(campo.rotulo||'Campo');
-   const valor=String(campo.valor??'***');
+   let valor=String(campo.valor??'***');
+
+if (/nasc/i.test(rotulo)) {
+  const data=valor.match(/^(\d{4})[-/](\d{2})[-/](\d{2})(?:[ T].*)?$/);
+  if(data) valor=`${data[3]}/${data[2]}/${data[1]}`;
+}
 
    const m=rotulo.match(/^resultados\s+(\d+)\s*[—–-]\s*(.+)$/i);
 
