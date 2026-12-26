@@ -3478,15 +3478,26 @@ if(r.codigo==='consulta_chassi'){
    cvSaldoCentavos===null?'Saldo não confirmado':
    cvSaldoCentavos<cents?'Saldo insuficiente':'';
 
-  const placaValida=cvValidPlate(input.value);
+  uf.disabled=cvLoading||cvConsultaOcupada;
 
-const motivoFinal=motivo==='Selecione a UF'&&!placaValida
- ?'Informe a placa'
- :motivo||(!placaValida?'Informe a placa':'');
+if(!uf.value&&motivo==='Selecione a UF'&&
+   cvReady&&!cvLoading&&!cvConsultaOcupada){
 
-uf.disabled=cvLoading||!cvReady||cvConsultaOcupada||!placaValida;
+ cvAplicarEstadoBotaoConsulta(
+  input,button,'',false,
+  'Selecione a UF para consulta',
+  false
+ );
+
+ return;
+}
 
 cvAplicarEstadoBotaoConsulta(
+ input,button,motivo,
+ !autorizado||cvLoading||cvConsultaOcupada,
+ motivo||'Consultar CRLV-e',
+ false
+);
  input,button,motivoFinal,
  cvLoading||!cvReady||cvConsultaOcupada,
  motivoFinal||'Consultar CRLV-e',
