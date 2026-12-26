@@ -1002,93 +1002,305 @@ function cvPendenteServico(codigo,active=session){
 // Confere o estado real de cada chave sem consultar o fornecedor.
 async function cvConciliarPendencias(){
  const active=session;
- if(!active||active.perfil.administrador||active.perfil.modo_demo||active.perfil.status!=='ativo'||by('client-view').hidden||cvLoading||cvConsultaOcupada||cvConciliacaoSessao?.active===active)return;
- const run={active,seq:cvRequest};cvConciliacaoSessao=run;
- const atual=()=>session===active&&cvRequest===run.seq&&!cvConsultaOcupada&&!cvLoading&&!by('client-view').hidden;
+ if(!active||active.perfil.administrador||active.perfil.modo_demo||
+ active.perfil.status!=='ativo'||by('client-view').hidden||cvLoading||
+ cvConsultaOcupada||cvConciliacaoSessao?.active===active)return;
+
+ const run={active,seq:cvRequest};
+ cvConciliacaoSessao=run;
+
+ const atual=()=>session===active&&cvRequest===run.seq&&
+ !cvConsultaOcupada&&!cvLoading&&!by('client-view').hidden;
+
  const base='ccv_consulta_pendente_'+active.perfil.id;
+ const vistas=cvConciliarPendencias.vistas??=new Map();
  let mudou=false;
+
  try{
   const entradas=[];
-  try{
-   for(let i=0;i<localStorage.length;i++){
-    const key=localStorage.key(i);
-    if(!key||(key!==base&&!key.startsWith(base+'_')))continue;
-    const codigo=key===base?null:key.slice(base.length+1);
-    const chave=localStorage.getItem(key);
-    if(cvUuidPendente(chave)&&(codigo===null||cvCodigoPendente(codigo)))entradas.push({key,codigo,chave});
+
+  const keys=Array.from(
+   {length:localStorage.length},
+   (_,i)=>localStorage.key(i)
+  );
+
+  for(const key of keys){
+   if(!key||(key!==base&&!key.startsWith(base+'_')))continue;
+
+   const codigo=key===base?null:key.slice(base.length+1);
+
+   if(codigo!==null&&!cvCodigoPendente(codigo))continue;
+
+   const chave=localStorage.getItem(key);
+
+   if(cvUuidPendente(chave)){
+    entradas.push({key,codigo,chave});
+   }else if(chave!==null&&localStorage.getItem(key)===chave){
+    localStorage.removeItem(key);
+    if(codigo!==null)cvPendenciasServico.delete(codigo);
+    mudou=true;
    }
-   if(cvConsultaIncerta){cvConsultaIncerta=false;mudou=true;}
-   // A memória não pode manter um bloqueio que já foi removido por outra aba.
-   if(!localStorage.getItem(base)){
-    for(const codigo of [...cvPendenciasServico]){
-     if(!localStorage.getItem(cvChavePendente(active,codigo))){cvPendenciasServico.delete(codigo);mudou=true;}
-    }
-   }
-  }catch{if(!cvConsultaIncerta){cvConsultaIncerta=true;mudou=true;}return;}
-  if(!entradas.length)return;
-  const lote=entradas.slice(0,40);
-  const chaves=[...new Set(lote.map(e=>e.chave.toLowerCase()))];
-  let registros;
-  try{registros=await request('/rest/v1/rpc/ccv_status_pendencias','POST',{p_chaves:chaves},active.token);}catch{return;}
-  if(!atual()||!Array.isArray(registros))return;
-  const porChave=new Map(registros.filter(r=>r&&cvUuidPendente(r.chave)&&cvCodigoPendente(r.codigo)&&typeof r.status==='string').map(r=>[r.chave.toLowerCase(),r]));
-  try{
-   for(const e of lote){
-    if(!atual()||localStorage.getItem(e.key)!==e.chave)continue;
-    const r=porChave.get(e.chave.toLowerCase());
-    // Para Boa Vista, a RPC invalida atomicamente a chave que não iniciou.
-    // Respeita uma consulta que acabou de começar em outra aba.
-    if(!r&&e.codigo==='score_credito'){
-     const inicio=Number(localStorage.getItem(cvBoaVistaInicioKey(active))||0);
-     if(inicio>0&&Date.now()-inicio<60000)continue;
-     const estado=await cvReconciliarBoaVista(active,e.chave);
-     if(!atual()||localStorage.getItem(e.key)!==e.chave)continue;
-     if(['nao_iniciada','concluida','estornada'].includes(estado)&&cvLimparBoaVistaPendente(active,e.chave))mudou=true;
-     continue;
-    }
-    if(!r&&e.codigo==='score_empresarial'){
-     const inicio=Number(localStorage.getItem(cvBoaVistaPjInicioKey(active))||0);
-     if(inicio>0&&Date.now()-inicio<60000)continue;
-     const estado=await cvReconciliarBoaVistaPj(active,e.chave);
-     if(!atual()||localStorage.getItem(e.key)!==e.chave)continue;
-     if(['nao_iniciada','concluida','estornada'].includes(estado)&&cvLimparBoaVistaPjPendente(active,e.chave))mudou=true;
-     continue;
-    }
-    if(e.codigo==='cnh_historico'){
-     if(r&&r.codigo!=='cnh_historico')continue;
-     if(r&&['concluida','estornada'].includes(r.status)){
-      if(cvLimparCnhHistoricoPendente(active,e.chave))mudou=true;
-      continue;
-     }
-     const inicio=Number(localStorage.getItem(cvCnhHistoricoInicioKey(active))||0);
-     if(inicio>0&&Date.now()-inicio<(r?300000:60000))continue;
-     const estado=await cvReconciliarCnhHistorico(active,e.chave);
-     if(!atual()||localStorage.getItem(e.key)!==e.chave)continue;
-     if(['nao_iniciada','concluida','estornada','ja_estornada'].includes(estado)&&cvLimparCnhHistoricoPendente(active,e.chave))mudou=true;
-     continue;
-    }
-    // As demais consultas conservam a conciliação anterior.
-    if(!r||(e.codigo!==null&&e.codigo!==r.codigo))continue;
-    if(r.status==='concluida'||r.status==='estornada'){
-     if(e.codigo==='score_empresarial'){if(cvLimparBoaVistaPjPendente(active,e.chave))mudou=true;continue;}
-     localStorage.removeItem(e.key);
-     if(!localStorage.getItem(cvChavePendente(active,r.codigo)))cvPendenciasServico.delete(r.codigo);
+  }
+
+  if(cvConsultaIncerta){
+   cvConsultaIncerta=false;
+   mudou=true;
+  }
+
+  if(!localStorage.getItem(base)){
+   for(const codigo of [...cvPendenciasServico]){
+    if(!localStorage.getItem(cvChavePendente(active,codigo))){
+     cvPendenciasServico.delete(codigo);
      mudou=true;
-    }else if(e.codigo===null){
-     // Nas versões antigas a chave era global; migrar só após identificar o serviço real.
-     const destino=cvChavePendente(active,r.codigo);
-     const existe=localStorage.getItem(destino);
-     if(existe===null||existe===e.chave){
-      if(existe===null)localStorage.setItem(destino,e.chave);
-      if(localStorage.getItem(e.key)===e.chave)localStorage.removeItem(e.key);
-      mudou=true;
-     }
     }
    }
-  }catch{if(!cvConsultaIncerta){cvConsultaIncerta=true;mudou=true;}}
+  }
+
+  const ids=new Set(
+   entradas.map(e=>e.chave.toLowerCase())
+  );
+
+  for(const id of vistas.keys()){
+   if(!ids.has(id))vistas.delete(id);
+  }
+
+  const agora=Date.now();
+  const vistaKey='ccv_pendencias_vistas_'+active.perfil.id;
+
+  let salvas={};
+
+  try{
+   salvas=JSON.parse(
+    sessionStorage.getItem(vistaKey)||'{}'
+   )||{};
+  }catch{}
+
+  for(const id of ids){
+   const visto=Number(vistas.get(id)??salvas[id]);
+
+   vistas.set(
+    id,
+    Number.isFinite(visto)&&visto>0&&visto<=agora
+     ?visto:agora
+   );
+  }
+
+  try{
+   sessionStorage.setItem(
+    vistaKey,
+    JSON.stringify(Object.fromEntries(vistas))
+   );
+  }catch{}
+
+  if(!entradas.length)return;
+
+  const lote=entradas.slice(0,40);
+
+  const chaves=[
+   ...new Set(lote.map(e=>e.chave.toLowerCase()))
+  ];
+
+  const encerrar=chaves.filter(
+   id=>agora-vistas.get(id)>=180000
+  );
+
+  let registros;
+
+  try{
+   registros=await request(
+    '/rest/v1/rpc/ccv_recuperar_pendencias_consulta',
+    'POST',
+    {p_chaves:chaves,p_encerrar:encerrar},
+    active.token
+   );
+  }catch{
+   try{
+    registros=await request(
+     '/rest/v1/rpc/ccv_status_pendencias',
+     'POST',
+     {p_chaves:chaves},
+     active.token
+    );
+
+    if(Array.isArray(registros)){
+     registros=registros.filter(
+      r=>r&&cvCodigoPendente(r.codigo)
+     );
+    }
+   }catch{return;}
+  }
+
+  if(!atual()||!Array.isArray(registros))return;
+
+  const porChave=new Map(
+   registros.filter(r=>
+    r&&cvUuidPendente(r.chave)&&
+    typeof r.status==='string'&&
+    (
+     cvCodigoPendente(r.codigo)||
+     (r.codigo===null&&r.status==='nao_iniciada')
+    )
+   ).map(r=>[r.chave.toLowerCase(),r])
+  );
+
+  const finais=[
+   'concluida',
+   'estornada',
+   'falhou',
+   'cancelada'
+  ];
+
+  for(const e of lote){
+
+   if(!atual()||localStorage.getItem(e.key)!==e.chave)
+    continue;
+
+   const r=porChave.get(e.chave.toLowerCase());
+
+   const limpar=()=>{
+
+    if(e.codigo==='score_credito')
+     return cvLimparBoaVistaPendente(active,e.chave);
+
+    if(e.codigo==='score_empresarial')
+     return cvLimparBoaVistaPjPendente(active,e.chave);
+
+    if(e.codigo==='cnh_historico')
+     return cvLimparCnhHistoricoPendente(active,e.chave);
+
+    localStorage.removeItem(e.key);
+
+    const codigo=e.codigo??r?.codigo;
+
+    if(codigo&&!localStorage.getItem(
+     cvChavePendente(active,codigo)
+    )){
+     cvPendenciasServico.delete(codigo);
+    }
+
+    return true;
+   };
+
+   if(
+    r?.codigo===null&&
+    r.status==='nao_iniciada'&&
+    encerrar.includes(e.chave.toLowerCase())
+   ){
+    if(limpar())mudou=true;
+    continue;
+   }
+
+   if(r&&e.codigo!==null&&e.codigo!==r.codigo)
+    continue;
+
+   if(r&&finais.includes(r.status)){
+    if(limpar())mudou=true;
+    continue;
+   }
+
+   if(!r&&e.codigo==='score_credito'){
+
+    const inicio=Number(
+     localStorage.getItem(cvBoaVistaInicioKey(active))||0
+    );
+
+    if(inicio>0&&Date.now()-inicio<60000)continue;
+
+    const estado=await cvReconciliarBoaVista(
+     active,e.chave
+    );
+
+    if(
+     atual()&&
+     localStorage.getItem(e.key)===e.chave&&
+     ['nao_iniciada','concluida','estornada']
+      .includes(estado)&&limpar()
+    )mudou=true;
+
+    continue;
+   }
+
+   if(!r&&e.codigo==='score_empresarial'){
+
+    const inicio=Number(
+     localStorage.getItem(cvBoaVistaPjInicioKey(active))||0
+    );
+
+    if(inicio>0&&Date.now()-inicio<60000)continue;
+
+    const estado=await cvReconciliarBoaVistaPj(
+     active,e.chave
+    );
+
+    if(
+     atual()&&
+     localStorage.getItem(e.key)===e.chave&&
+     ['nao_iniciada','concluida','estornada']
+      .includes(estado)&&limpar()
+    )mudou=true;
+
+    continue;
+   }
+
+   if(e.codigo==='cnh_historico'){
+
+    const inicio=Number(
+     localStorage.getItem(cvCnhHistoricoInicioKey(active))||0
+    );
+
+    if(
+     inicio>0&&
+     Date.now()-inicio<(r?300000:60000)
+    )continue;
+
+    const estado=await cvReconciliarCnhHistorico(
+     active,e.chave
+    );
+
+    if(
+     atual()&&
+     localStorage.getItem(e.key)===e.chave&&
+     ['nao_iniciada','concluida','estornada','ja_estornada']
+      .includes(estado)&&limpar()
+    )mudou=true;
+
+    continue;
+   }
+
+   if(r&&e.codigo===null){
+
+    const destino=cvChavePendente(active,r.codigo);
+    const existe=localStorage.getItem(destino);
+
+    if(existe===null||existe===e.chave){
+
+     if(existe===null)
+      localStorage.setItem(destino,e.chave);
+
+     if(localStorage.getItem(e.key)===e.chave)
+      localStorage.removeItem(e.key);
+
+     mudou=true;
+    }
+   }
+  }
+
+ }catch{
+
+  if(!cvConsultaIncerta){
+   cvConsultaIncerta=true;
+   mudou=true;
+  }
+
  }finally{
-  if(cvConciliacaoSessao===run)cvConciliacaoSessao=null;
-  if(mudou&&atual())cvAtualizarBotoesConsulta();
+
+  if(cvConciliacaoSessao===run)
+   cvConciliacaoSessao=null;
+
+  if(mudou&&atual()){
+   cvAtualizarBotoesConsulta();
+   void cvAutoSync();
+  }
  }
 }
 window.addEventListener('storage',e=>{const active=session;if(active&&(!e.key||e.key.startsWith('ccv_consulta_pendente_'+active.perfil.id))&&!by('client-view').hidden)cvAtualizarBotoesConsulta();});
@@ -3266,19 +3478,26 @@ if(r.codigo==='consulta_chassi'){
    cvSaldoCentavos===null?'Saldo não confirmado':
    cvSaldoCentavos<cents?'Saldo insuficiente':'';
 
-  uf.disabled=cvLoading||cvConsultaOcupada;
-  cvAplicarEstadoBotaoConsulta(
-   input,button,motivo,
-   !!motivo,
-   motivo||'Consultar CRLV-e',
-   false
-  );
+  const placaValida=cvValidPlate(input.value);
+
+const motivoFinal=motivo==='Selecione a UF'&&!placaValida
+ ?'Informe a placa'
+ :motivo||(!placaValida?'Informe a placa':'');
+
+uf.disabled=cvLoading||!cvReady||cvConsultaOcupada||!placaValida;
+
+cvAplicarEstadoBotaoConsulta(
+ input,button,motivoFinal,
+ cvLoading||!cvReady||cvConsultaOcupada,
+ motivoFinal||'Consultar CRLV-e',
+ false
+);
 
  };
 
  cvAtualizadoresBotoesConsulta.set(r.codigo,atualizar);
-
- uf.addEventListener('change',atualizar);
+uf.addEventListener('change',atualizar);
+input.addEventListener('input',atualizar);
 
  const iniciar=()=>{
   if(button.disabled||cvAvisarConsultaOcupada())return;
@@ -4731,6 +4950,8 @@ function cvAutoRender(){
   const input=card.querySelector('input'),code=card.dataset.serviceCode;
   if(!input||input.disabled||!saved.has(code))continue;
   input.value=saved.get(code);
+if(code==='historico_crlv')
+ input.dispatchEvent(new Event('input'));
   if(code==='consulta_simples')cvPlacaDigitada=input.value;
   if(code===focusCode){input.focus({preventScroll:true});if(selection&&selection[0]!==null)input.setSelectionRange(...selection);}
  }
