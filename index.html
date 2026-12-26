@@ -993,11 +993,7 @@ function cvLimparCnhHistoricoPendente(active,chave){
 let cvConciliacaoSessao=null;
 const cvUuidPendente=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const cvCodigoPendente=v=>typeof v==='string'&&/^[a-z0-9_]{1,90}$/.test(v);
-function cvPendenteServico(codigo,active=session){
- if(cvConsultaIncerta||cvPendenciasServico.has(codigo)||!active)return true;
- try{return !!localStorage.getItem('ccv_consulta_pendente_'+active.perfil.id)||!!localStorage.getItem(cvChavePendente(active,codigo));}
- catch{cvConsultaIncerta=true;return true;}
-}
+
 
 // Confere o estado real de cada chave sem consultar o fornecedor.
 async function cvConciliarPendencias(){
@@ -1352,7 +1348,11 @@ function cvMostrarErroConsulta(mensagem){
  const texto=cvEl('p','',msg);texto.id='ccv-erro-msg';const acoes=cvEl('div','ccv-erro-acoes'),ok=cvEl('button','btn primary','OK');ok.type='button';ok.onclick=cvFecharErroConsulta;acoes.append(ok);d.append(head,texto,acoes);d.addEventListener('close',()=>d.remove());document.body.append(d);
  try{d.showModal();ok.focus();}catch{d.remove();alert(msg);}
 }
-function cvFalhaConsulta(root,mensagem){root.replaceChildren();root.hidden=true;root.classList.remove('ccv-report-ready','ccv-query-result');cvMostrarErroConsulta(mensagem);}
+function cvPendenteServico(codigo,active=session){
+ return false;
+}
+
+ function cvFalhaConsulta(root,mensagem){root.replaceChildren();root.hidden=true;root.classList.remove('ccv-report-ready','ccv-query-result');cvMostrarErroConsulta(mensagem);}
 function cvErroAConfirmar(http,chave){return 'Consulta indisponível no momento. Aguarde a confirmação do saldo.';}
 function cvMensagemErroConsulta(msg,alternativa='Consulta indisponível ou não autorizada.'){
  const mensagens={'Solicitacao invalida':'Solicitação inválida. Confira os dados informados.','Sessao invalida':'Sessão inválida. Entre novamente.','Servico indisponivel':'Serviço temporariamente indisponível.','Servico temporariamente indisponivel.':'Serviço temporariamente indisponível.','Autorizacao documental pendente':'Autorização documental pendente. Procure a administração.','Preco alterado':'Preço atualizado. Atualize o catálogo.','Saldo insuficiente':'Saldo insuficiente.','Saldo insuficiente. Realize uma recarga.':'Saldo insuficiente. Realize uma recarga.','Profissional nao verificado':'Cadastro profissional não verificado.','Consulta nao autorizada':'Consulta não autorizada. Confira seu acesso.','Acesso negado':'Acesso negado. Confira seu acesso.'};
