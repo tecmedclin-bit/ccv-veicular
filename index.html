@@ -2733,7 +2733,7 @@ if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw
 const report={identificador:'CPF: '+cvBoaVistaCpfTexto(cpf),protocolo,stamp,
   secoes:limpo.secoes.map(s=>({titulo:s.titulo,campos:s.campos.map(c=>({rotulo:c.rotulo,valor:c.valor||'***'}))})),
   nota:'Relatório informativo. *** = dado não informado pela fonte.'};
- onst filename='CCV-Localiza-CPF-'+protocolo+'.pdf';
+ const filename='CCV-Localiza-CPF-'+protocolo+'.pdf';
 return cvDocumentoLocal(titulo,filename,report,()=>{
  return cvBuildLocalizaPdfOriginal(report,titulo,filename);
 });
@@ -2900,7 +2900,7 @@ async function cvConsultarNome(row,nomeRaw){
    if(input&&input.value.trim().replace(/\s+/g,' ')===nome)input.value='';
    try{
     const valid=()=>session===active&&!by('client-view').hidden;
-    const doc=cvBuildLocalizaNomePdf(d.resultado,d.nome_buscado,d.protocolo,new Date(d.consultado_em));
+    const doc=cvBuildLocalizaNomePdf(r.resultado,nome,r.protocolo,new Date());
     if(valid())cvOpenPdfViewer(doc,valid);
    }catch{cvFalhaConsulta(root,'Consulta concluída, mas o relatório não pôde ser exibido.');}
   }else if(r?.estorno_confirmado===true&&[502,503].includes(res.status)){
@@ -2938,7 +2938,7 @@ async function cvLoadNomeHistory(offset=0){
      const d=await request('/rest/v1/rpc/ccv_relatorio_nome','POST',{p_consulta_id:r.id},active.token);
      if(!atual())return;
      if(d?.protocolo!==r.protocolo||!d.resultado)throw Error('Relatório inválido');
-     const doc=cvDocumentoLocal('LOCALIZA NOME','CCV-Nome-'+d.protocolo+'.pdf',{identificador:'Nome: '+d.nome_buscado,protocolo:d.protocolo,stamp:new Date(d.consultado_em),secoes:d.resultado.secoes,nota:'Relatório informativo. *** = dado não informado pela fonte.'},()=>cvBuildBoaVistaPdfOriginal({formato:'ccv_boavista_v1',cpf:'00000000000',secoes:d.resultado.secoes},d.protocolo,new Date(d.consultado_em)));
+     const doc=cvBuildLocalizaNomePdf(d.resultado,d.nome_buscado,d.protocolo,new Date(d.consultado_em));
      if(atual())cvOpenPdfViewer(doc,atual);
     }catch{if(atual())cvMostrarErroConsulta('Relatório indisponível.');}finally{b.disabled=false;}
    };
