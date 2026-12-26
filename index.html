@@ -307,7 +307,7 @@ const CCV_TERMS_URL="termos-de-uso.html", CCV_PRIVACY_URL="politica-de-privacida
 const CCV_REG_LIVE=CCV_CADASTRO_LIBERADO&&!!CCV_TERMS_URL&&!!CCV_PRIVACY_URL;
 let regStep=1;
 let recoveryMode='',recoveryToken=null;
-const CCV_RECOVERY_REDIRECT='https://tecmedclin-bit.github.io/ccv-veicular/';
+const CCV_RECOVERY_REDIRECT='https://www.ccvveicular.com.br/';
 let profile=-1,reg=false,busy=false,session=null,expiryTimer=null,demoTimer=null,demoDeadline=0,demoWallDeadline=0,endingDemo=false;
 function feedback(message){by('feedback').textContent=message||'';by('feedback').hidden=!message;}
 function showPassword(show){by('auth-password').type=show?'text':'password';by('showpass').textContent=show?'Ocultar':'Mostrar';by('showpass').setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');by('showpass').setAttribute('aria-pressed',String(show));}
