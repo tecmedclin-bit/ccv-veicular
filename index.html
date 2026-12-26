@@ -1738,35 +1738,27 @@ const key='campo_'+(++n);v[key]=typeof x==='boolean'?(k==='lista_parcial'?(x?'Si
    if(camposRelatorio[campo]==null||String(camposRelatorio[campo]).trim()==='')camposRelatorio[campo]='***';
   }
  }
- addGroup(leilao?'Indicadores da base consultada':'Informações da consulta',camposRelatorio,cvLoteFields);
+const camposVisiveis=codigo==='base_estadual'
+  ? new Set([...cvLoteFields].filter(k=>!['combustivel','atualizacao','indicador_ipva_licenciamento','indicador_multas'].includes(k)))
+  : cvLoteFields;
+
+addGroup(leilao?'Indicadores da base consultada':'Informações da consulta',camposRelatorio,camposVisiveis);
 
 if(codigo==='base_estadual'){
-  const labels={
-    chassi:'Chassi',
-    renavam:'RENAVAM',
-    numero_motor:'Número do motor',
-    codigo_combustivel:'Combustível (código RENAVAM)',
-    codigo_remarcacao_chassi:'Código de remarcação do chassi',
-    codigo_procedencia:'Código de procedência',
-    codigo_situacao:'Código de situação cadastral'
-  };
+  const c=r.campos;
+  const ausente='Não informado no retorno';
 
   const combustiveis={
-    '01':'Álcool',
-    '02':'Gasolina',
-    '03':'Diesel',
-    '04':'Gasogênio',
-    '05':'Gás metano',
+    '01':'Álcool','02':'Gasolina','03':'Diesel',
+    '04':'Gasogênio','05':'Gás metano',
     '06':'Elétrico (fonte interna)',
     '07':'Elétrico (fonte externa)',
     '08':'Gasolina/gás natural combustível',
     '09':'Álcool/gás natural combustível',
     '10':'Diesel/gás natural combustível',
     '11':'Vide campo de observação',
-    '12':'Álcool/GNV',
-    '13':'Gasolina/GNV',
-    '14':'Diesel/GNV',
-    '15':'GNV',
+    '12':'Álcool/GNV','13':'Gasolina/GNV',
+    '14':'Diesel/GNV','15':'GNV',
     '16':'Álcool/gasolina',
     '17':'Gasolina/álcool/gás natural',
     '18':'Gasolina/elétrico'
@@ -1774,10 +1766,8 @@ if(codigo==='base_estadual'){
 
   const fields=[];
 
-  const informado=x=>
-    (typeof x==='string'&&x.trim()!=='')||
-    (typeof x==='number'&&Number.isFinite(x))||
-    typeof x==='boolean';
+  const texto=x=>typeof x==='string'?x.trim():
+    typeof x==='number'&&Number.isFinite(x)?String(x):'';
 
   const adicionar=(label,valor)=>{
     const key='campo_'+(++n);
@@ -1785,35 +1775,60 @@ if(codigo==='base_estadual'){
     fields.push([key,label]);
   };
 
-  for(const [k,label] of Object.entries(labels)){
-    const x=r.campos[k];
+  const descricao=x=>{
+    const t=texto(x);
+    if(!t)return ausente;
+    if(/^\d+$/.test(t)||(/^[A-Z0-9]{1,3}$/i.test(t)&&! /^(sim|nao|não)$/i.test(t)))
+      return 'Sem descrição no retorno';
+    return t;
+  };
 
-    let valor=informado(x)
-      ? String(x).trim()
-      : 'Não informado no retorno';
+  const dataBr=x=>{
+    const t=texto(x);
+    if(!t||/^0+$/.test(t))return ausente;
 
-    if(k==='codigo_combustivel'&&informado(x)){
-      const cod=valor.padStart(2,'0');
+    const iso=t.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/);
 
-      if(Object.hasOwn(combustiveis,cod))
-        valor=combustiveis[cod]+' ('+cod+')';
-    }
+    if(iso)return iso[3]+'/'+iso[2]+'/'+iso[1];
 
-    adicionar(label,valor);
+    if(/^\d{8}$/.test(t))
+      return t.slice(0,2)+'/'+t.slice(2,4)+'/'+t.slice(4);
+
+    return t;
+  };
+
+  for(const [k,label] of Object.entries({
+    chassi:'Chassi',
+    renavam:'RENAVAM',
+    numero_motor:'Número do motor',
+    numero_cambio:'Número do câmbio',
+    numero_eixo_traseiro:'Número do eixo traseiro',
+    numero_eixo_auxiliar:'Número do eixo auxiliar',
+    numero_carroceria:'Número da carroceria'
+  })){
+    adicionar(label,texto(c[k])||ausente);
   }
 
-  for(const [k,label] of [
-    ['atualizacao','Data da última atualização'],
-    ['indicador_ipva_licenciamento','Indicador de IPVA/licenciamento'],
-    ['indicador_multas','Indicador de multas']
-  ]){
-    if(!informado(r.campos[k]))
-      adicionar(label,'Não informado no retorno');
-  }
+  const cod=texto(c.codigo_combustivel).padStart(2,'0');
+
+  adicionar('Combustível',
+    Object.hasOwn(combustiveis,cod)?combustiveis[cod]:
+    texto(c.combustivel)?descricao(c.combustivel):
+    texto(c.codigo_combustivel)?'Sem descrição no retorno':ausente);
+
+  adicionar('Data da última atualização',dataBr(c.atualizacao));
+
+  adicionar('Data limite da restrição tributária',
+    dataBr(c.data_limite_restricao_tributaria));
+
+  adicionar('Indicador de IPVA/licenciamento',
+    descricao(c.indicador_ipva_licenciamento));
+
+  adicionar('Indicador de multas',
+    descricao(c.indicador_multas));
 
   groups.push(['Identificação e dados complementares',fields]);
 }
-
 if(codigo==='consulta_completa'){
  const extras={
   'Identificação veicular':{placa_anterior:'Placa anterior',chassi:'Chassi',renavam:'RENAVAM',motor:'Número do motor'},
