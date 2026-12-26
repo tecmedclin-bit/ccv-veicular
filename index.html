@@ -3948,6 +3948,7 @@ if(r.codigo==='consulta_chassi'){
 
   const selecionado=cvConsultaOcupada&&
    cvConsultaCodigoAtivo===registro?.codigo;
+  const outroOcupado=cvConsultaOcupada&&!selecionado;
 
   price.textContent=!uf.value
    ? 'Selecione a UF'
@@ -3964,32 +3965,29 @@ if(r.codigo==='consulta_chassi'){
    !uf.value?(cvSaldoCentavos===null?'Saldo não confirmado':!cvRows.some(v=>v.codigo.startsWith('crlv_uf_')&&v.tipo_acesso==='despachante'&&v.habilitado===true&&Number.isSafeInteger(Number(v.preco_centavos))&&Number(v.preco_centavos)>0&&(v.cortesia_interna===true||cvSaldoCentavos>=Number(v.preco_centavos)))?'Saldo insuficiente':'Selecione a UF'):
    !autorizado?'Indisponível':
    selecionado?'Consulta em andamento':
-   cvConsultaOcupada?'Aguarde':
    cvPendenteServico(registro.codigo)?'Consulta pendente':
    registro.cortesia_interna===true?'':
    cvSaldoCentavos===null?'Saldo não confirmado':
    cvSaldoCentavos<cents?'Saldo insuficiente':'';
 
-  uf.disabled=cvLoading||cvConsultaOcupada;
+  uf.disabled=cvLoading||selecionado;
 
-if(!uf.value&&motivo==='Selecione a UF'&&
-   cvReady&&!cvLoading&&!cvConsultaOcupada){
+  if(!uf.value&&motivo==='Selecione a UF'&&
+     cvReady&&!cvLoading&&!selecionado){
+   cvAplicarEstadoBotaoConsulta(
+    input,button,'',false,
+    outroOcupado?'Aguarde a consulta em andamento.':'Selecione a UF para consulta',
+    outroOcupado
+   );
+   return;
+  }
 
- cvAplicarEstadoBotaoConsulta(
-  input,button,'',false,
-  'Selecione a UF para consulta',
-  false
- );
-
- return;
-}
-
-cvAplicarEstadoBotaoConsulta(
- input,button,motivo,
- !autorizado||cvLoading||cvConsultaOcupada,
- motivo||'Consultar CRLV-e',
- false
-);
+  cvAplicarEstadoBotaoConsulta(
+   input,button,motivo,
+   !autorizado||cvLoading||selecionado,
+   motivo||(outroOcupado?'Aguarde a consulta em andamento.':'Consultar CRLV-e'),
+   outroOcupado
+  );
  
  };
 
