@@ -1811,12 +1811,30 @@ if(codigo==='base_estadual'){
     adicionar(label,texto(c[k])||ausente);
   }
 
+    const fonte=(codigo,descricaoFonte)=>{
+    const cod=texto(codigo),desc=texto(descricaoFonte);
+    if(desc)return cod&&cod!==desc?desc+' (código '+cod+')':desc;
+    if(!cod)return ausente;
+    return /^[A-Z0-9]{1,12}$/i.test(cod)
+      ?'Código '+cod+' (sem descrição no retorno)':cod;
+  };
+
   const cod=texto(c.codigo_combustivel).padStart(2,'0');
 
   adicionar('Combustível',
+    texto(c.descricao_combustivel)?fonte(c.codigo_combustivel,c.descricao_combustivel):
     Object.hasOwn(combustiveis,cod)?combustiveis[cod]:
-    texto(c.combustivel)?descricao(c.combustivel):
-    texto(c.codigo_combustivel)?'Sem descrição no retorno':ausente);
+    texto(c.combustivel)?fonte(c.codigo_combustivel,c.combustivel):
+    fonte(c.codigo_combustivel,null));
+
+  adicionar('Remarcação do chassi',
+    fonte(c.codigo_remarcacao_chassi,c.descricao_remarcacao_chassi));
+
+  adicionar('Procedência do veículo',
+    fonte(c.codigo_procedencia,c.descricao_procedencia));
+
+  adicionar('Situação do veículo',
+    fonte(c.codigo_situacao,c.descricao_situacao));
 
   adicionar('Data da última atualização',dataBr(c.atualizacao));
 
@@ -1824,12 +1842,49 @@ if(codigo==='base_estadual'){
     dataBr(c.data_limite_restricao_tributaria));
 
   adicionar('Indicador de IPVA/licenciamento',
-    descricao(c.indicador_ipva_licenciamento));
+    fonte(c.indicador_ipva_licenciamento,c.descricao_ipva_licenciamento));
 
   adicionar('Indicador de multas',
-    descricao(c.indicador_multas));
+    fonte(c.indicador_multas,c.descricao_multas));
 
   groups.push(['Identificação e dados complementares',fields]);
+
+  const referencias=[];
+  for(const [k,label] of Object.entries({
+    uf_consulta:'UF da consulta',
+    codigo_marca_modelo:'Código de marca/modelo',
+    codigo_combustivel:'Código do combustível',
+    codigo_cor:'Código da cor',
+    codigo_tipo_veiculo:'Código do tipo de veículo',
+    codigo_especie:'Código da espécie',
+    codigo_categoria:'Código da categoria',
+    codigo_tipo_carroceria:'Código da carroceria',
+    codigo_municipio:'Código do município'
+  })){
+    const valor=texto(c[k]);
+    if(!valor)continue;
+    const key='campo_'+(++n);
+    v[key]=valor;
+    referencias.push([key,label]);
+  }
+  if(referencias.length)groups.push(['Referências cadastrais',referencias]);
+
+  if(session?.perfil?.tipo_acesso==='despachante'&&
+     session.perfil.status==='ativo'&&
+     !session.perfil.administrador&&!session.perfil.modo_demo&&
+     session.cadastro?.matricula_validada===true){
+    const titular=[];
+    for(const [label,valor] of [
+      ['Nome do proprietário',texto(c.proprietario_nome)||ausente],
+      ['Tipo de documento',fonte(c.proprietario_codigo_tipo_documento,c.proprietario_tipo_documento)],
+      ['Documento do proprietário',texto(c.proprietario_documento)||ausente]
+    ]){
+      const key='campo_'+(++n);
+      v[key]=valor;
+      titular.push([key,label]);
+    }
+    groups.push(['Proprietário informado pela fonte',titular]);
+  }
 }
 if(codigo==='consulta_completa'){
  const extras={
