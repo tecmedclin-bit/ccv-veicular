@@ -2850,7 +2850,7 @@ async function cvConsultarLocalizaCpf(row,cpfRaw){
  cvClearReport();cvRequest++;cvConsultaOcupada=true;cvConsultaCodigoAtivo=codigo;by('cv-refresh').disabled=true;cvAtualizarBotoesConsulta();root.hidden=true;
  let httpConsulta=0;
  try{
-  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-cpf',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({cpf,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(98000)});
+  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-cpf',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({cpf,chave_requisicao:chave,preco_centavos:preco}),cache:'no-store',signal:AbortSignal.timeout(98000)});
   httpConsulta=res.status;
   const r=await res.json().catch(()=>null);
   if(res.ok&&r?.sucesso===true&&r.resultado&&cvUuidPendente(r.protocolo)){
@@ -4294,7 +4294,7 @@ if(!uf.value){
 
 }else if(r.codigo==='dados_atpv'){
  const cents=Number(r.preco_centavos),numero=input.ccvDadosAtpvNumero;
- const autorizado=r.habilitado===true&&r.tipo_acesso==='despachante'&&session?.cadastro?.matricula_validada===true&&Number.isSafeInteger(cents)&&cents===8000;
+ const autorizado=r.habilitado===true&&r.tipo_acesso==='despachante'&&session?.cadastro?.matricula_validada===true&&Number.isSafeInteger(cents)&&cents>0;
  const atualizar=()=>{
   const selecionado=cvConsultaOcupada&&cvConsultaCodigoAtivo===r.codigo;
   const outroOcupado=cvConsultaOcupada&&!selecionado;
@@ -4538,8 +4538,12 @@ async function cvConsultarFrota(row,docRaw){
  cvLimparCamposConsulta(codigo);cvClearReport();cvRequest++;cvConsultaOcupada=true;cvConsultaCodigoAtivo=codigo;by('cv-refresh').disabled=true;cvAtualizarBotoesConsulta();root.hidden=true;
  let httpConsulta=0;
  try{
-  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-frota',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({documento:doc,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(135000)});
+  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-frota',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({documento:doc,chave_requisicao:chave,preco_centavos:preco}),cache:'no-store',signal:AbortSignal.timeout(135000)});
   httpConsulta=res.status;const d=await res.json().catch(()=>null);
+  if(res.status===409&&d?.mensagem==='Preco alterado'&&!d.consulta_id){
+   clear();if(session===active)cvFalhaConsulta(root,cvMensagemErroConsulta(d.mensagem));
+   return;
+  }
   if(res.ok&&d?.sucesso===true&&d.resultado?.formato==='ccv_frota_v1'&&Array.isArray(d.resultado.veiculos)&&typeof d.protocolo==='string'){
    clear();if(session!==active)return;
    try{
@@ -4924,7 +4928,7 @@ async function cvConsultarMotor(row,valor){
 } 
 async function cvConsultarDadosAtpv(row,valor,numeroRaw){
  const active=session,codigo='dados_atpv',placa=cvNormalizePlate(valor),numero=String(numeroRaw??'').trim(),preco=Number(row.preco_centavos),root=by('cv-query-result');
- if(!active||!cvChassiTestePermitido()||row.codigo!==codigo||row.tipo_acesso!=='despachante'||row.habilitado!==true||!cvReady||cvLoading||cvConsultaOcupada||cvPendenteServico(codigo,active)||preco!==8000||!cvValidPlate(placa)||!/^[0-9]{15}$/.test(numero)||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
+ if(!active||!cvChassiTestePermitido()||row.codigo!==codigo||row.tipo_acesso!=='despachante'||row.habilitado!==true||!cvReady||cvLoading||cvConsultaOcupada||cvPendenteServico(codigo,active)||!Number.isSafeInteger(preco)||preco<=0||!cvValidPlate(placa)||!/^[0-9]{15}$/.test(numero)||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
  if(!globalThis.crypto?.randomUUID){cvMostrarErroConsulta('Utilize HTTPS e um navegador atualizado.');return;}
  const chave=crypto.randomUUID(),pendingKey=cvChavePendente(active,codigo);
  try{
@@ -4939,10 +4943,14 @@ async function cvConsultarDadosAtpv(row,valor,numeroRaw){
   const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-dados-atpv',{
    method:'POST',
    headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},
-   body:JSON.stringify({placa,numero_atpve:numero,chave_requisicao:chave}),
+   body:JSON.stringify({placa,numero_atpve:numero,chave_requisicao:chave,preco_centavos:preco}),
    cache:'no-store',signal:AbortSignal.timeout(115000)
   });
   const d=await res.json().catch(()=>null);
+  if(res.status===409&&d?.mensagem==='Preco alterado'&&!d.consulta_id){
+   clear();if(session===active)cvFalhaConsulta(root,cvMensagemErroConsulta(d.mensagem));
+   return;
+  }
   if(res.ok&&d?.sucesso===true&&d.status==='concluida'&&cvUuidPendente(d.consulta_id)){
    clear();
    if(session!==active)return;
@@ -5046,8 +5054,12 @@ async function cvConsultarHistoricoAtpv(row,valor){
  cvClearReport();cvRequest++;cvConsultaOcupada=true;cvConsultaCodigoAtivo=codigo;by('cv-refresh').disabled=true;cvAtualizarBotoesConsulta();root.hidden=true;
  let httpConsulta=0;
  try{
-  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-historico-atpv',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({placa,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(115000)});
+  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-historico-atpv',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({placa,chave_requisicao:chave,preco_centavos:preco}),cache:'no-store',signal:AbortSignal.timeout(115000)});
   httpConsulta=res.status;const d=await res.json().catch(()=>null);
+  if(res.status===409&&d?.mensagem==='Preco alterado'&&!d.consulta_id){
+   clear();if(session===active)cvFalhaConsulta(root,cvMensagemErroConsulta(d.mensagem));
+   return;
+  }
   if(res.ok&&d?.sucesso===true&&d.resultado?.formato==='ccv_historico_atpv_v1'&&d.resultado.placa===placa&&Array.isArray(d.resultado.ocorrencias)&&typeof d.protocolo==='string'){
    clear();if(session!==active)return;
       try{
@@ -5069,7 +5081,7 @@ async function cvConsultarHistoricoAtpv(row,valor){
  async function cvConsultarComunicacaoVenda(row,valor){
  const active=session,placa=cvNormalizePlate(valor),codigo='comunicacao_venda',preco=Number(row.preco_centavos),root=by('cv-query-result');
 
- if(!active||active.perfil?.tipo_acesso!=='despachante'||active.perfil?.status!=='ativo'||active.perfil?.administrador||active.perfil?.modo_demo||active.cadastro?.matricula_validada!==true||row.codigo!==codigo||row.habilitado!==true||!cvValidPlate(placa)||cvLoading||!cvReady||cvConsultaOcupada||cvPendenteServico(codigo,active)||preco!==2990||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
+ if(!active||active.perfil?.tipo_acesso!=='despachante'||active.perfil?.status!=='ativo'||active.perfil?.administrador||active.perfil?.modo_demo||active.cadastro?.matricula_validada!==true||row.codigo!==codigo||row.habilitado!==true||!cvValidPlate(placa)||cvLoading||!cvReady||cvConsultaOcupada||cvPendenteServico(codigo,active)||!Number.isSafeInteger(preco)||preco<=0||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
 
  if(!globalThis.crypto?.randomUUID){
   cvMostrarErroConsulta('Utilize HTTPS e um navegador atualizado.');
@@ -5113,7 +5125,8 @@ async function cvConsultarHistoricoAtpv(row,valor){
    },
    body:JSON.stringify({
     placa,
-    chave_requisicao:chave
+    chave_requisicao:chave,
+    preco_centavos:preco
    }),
    cache:'no-store',
    signal:AbortSignal.timeout(145000)
@@ -5121,6 +5134,10 @@ async function cvConsultarHistoricoAtpv(row,valor){
 
   httpConsulta=res.status;
   const d=await res.json().catch(()=>null);
+  if(res.status===409&&d?.mensagem==='Preco alterado'&&!d.consulta_id){
+   clear();if(session===active)cvFalhaConsulta(root,cvMensagemErroConsulta(d.mensagem));
+   return;
+  }
 
   if(res.ok&&d?.sucesso===true&&d.resultado?.formato==='ccv_comunicacao_venda_v1'&&d.resultado.placa===placa&&Array.isArray(d.resultado.ocorrencias)&&typeof d.protocolo==='string'){
 
@@ -5276,7 +5293,7 @@ async function cvConsultarHistoricoAtpv(row,valor){
 }
 function cvGravamesPermitido(row,active=session){
  const p=active?.perfil;
- return !!p&&p.tipo_acesso==='despachante'&&p.status==='ativo'&&!p.administrador&&!p.modo_demo&&active.cadastro?.matricula_validada===true&&row?.codigo==='historico_gravames'&&row.tipo_acesso===p.tipo_acesso&&row.habilitado===true&&!row.uf_documento&&Number(row.preco_centavos)===3990;
+ return !!p&&p.tipo_acesso==='despachante'&&p.status==='ativo'&&!p.administrador&&!p.modo_demo&&active.cadastro?.matricula_validada===true&&row?.codigo==='historico_gravames'&&row.tipo_acesso===p.tipo_acesso&&row.habilitado===true&&!row.uf_documento&&Number.isSafeInteger(Number(row.preco_centavos))&&Number(row.preco_centavos)>0;
 }
 function cvDadosGravames(r,placa){
  if(r?.formato!=='ccv_gravames_v1'||r.placa!==placa||!cvValidPlate(placa)||!Array.isArray(r.gravames))throw Error('Relatório inválido');
@@ -5332,8 +5349,12 @@ async function cvConsultarGravames(row,valor){
  cvClearReport();cvRequest++;cvConsultaOcupada=true;cvConsultaCodigoAtivo=codigo;by('cv-refresh').disabled=true;cvAtualizarBotoesConsulta();root.hidden=true;
  let httpConsulta=0;
  try{
-  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-gravames',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({placa,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(115000)});
+  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-gravames',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({placa,chave_requisicao:chave,preco_centavos:preco}),cache:'no-store',signal:AbortSignal.timeout(115000)});
   httpConsulta=res.status;const d=await res.json().catch(()=>null);
+  if(res.status===409&&d?.mensagem==='Preco alterado'&&!d.consulta_id){
+   clear();if(session===active)cvFalhaConsulta(root,cvMensagemErroConsulta(d.mensagem));
+   return;
+  }
   if(res.ok&&d?.sucesso===true&&d.codigo===codigo&&cvUuidPendente(d.consulta_id)&&cvUuidPendente(d.protocolo)){
    clear();if(!valid())return;
    try{
