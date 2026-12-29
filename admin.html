@@ -464,7 +464,7 @@ function specialRenderServices(){
  const fragment=document.createDocumentFragment();
  for(const r of specialRows){
   const tr=el('tr'),normal=specialNumber(r.preco_normal_centavos),personal=specialNumber(r.preco_especial_centavos);
-  const name=el('div');name.append(el('strong',r.nome||r.codigo||'Consulta'));if(r.uf)name.append(el('small',String(r.uf),'muted'));cell(tr,'Consulta',name);
+  const name=el('div');name.append(el('strong',r.nome||r.codigo||'Consulta'));cell(tr,'Consulta',name);
   cell(tr,'Preço normal',normal===null?'Não configurado':money(normal));
   const input=el('input',undefined,'special-price-input');input.type='text';input.inputMode='decimal';input.maxLength=15;input.placeholder='Preço normal';input.value=specialDrafts.has(r.servico_id)?specialDrafts.get(r.servico_id):(personal===null?'':(personal/100).toFixed(2).replace('.',','));input.oninput=()=>specialDrafts.set(r.servico_id,input.value);input.setAttribute('aria-label','Preço especial em reais — '+(r.nome||r.codigo));if(normal===null)input.dataset.specialDisabled='true';
   const save=providerButton('Salvar',()=>{void specialSave(r,input,false);},'btn primary');if(normal===null)save.dataset.specialDisabled='true';
