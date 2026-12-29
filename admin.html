@@ -50,7 +50,21 @@ button[aria-busy="true"]{opacity:1;cursor:progress}
 #special-prices #special-msg{margin:12px 0;overflow-wrap:anywhere}
 @media(max-width:600px){#special-prices .special-price-actions{justify-content:flex-end}#special-prices .special-price-input{max-width:145px}#special-prices #special-search{max-width:none}}
 
-</style></head><body><header><div class="wrap"><a class="brand" href="./index.html"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 13V4h9m16 0h9v9M3 27v9h9m16 0h9v-9" stroke-width="1.25" stroke-linecap="square"/><g stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25"><path d="M7.4 22.4 10 19l3.3-6.2q.6-1.2 2.2-1.2h9q1.6 0 2.2 1.2L30 19l2.6 3.4v6.2q0 1-1.2 1h-4.7l-1.6-1.1H14.9l-1.6 1.1H8.6q-1.2 0-1.2-1zM10 19h20M10 18H7.3M30 18h2.7"/><path d="m8.7 22 6.6 1.6 1.1 2-6.3-1.2zM31.3 22l-6.6 1.6-1.1 2 6.3-1.2z" fill="currentColor" stroke="none"/><path d="m16.7 25.9 1.3.7h4l1.3-.7M9.4 29.6v1.2h4.2v-1.2m12.8 0v1.2h4.2v-1.2"/></g></svg><span>CCV VEICULAR<small>CENTRAL DE CONSULTAS VEICULARES</small></span></a><div class="actions"><a class="btn subtle" href="./index.html">Voltar ao site</a><button class="btn" id="logout" hidden>Sair</button></div></div></header>
+
+/* Histórico administrativo: isolado do layout original das demais abas. */
+#detaildialog.adm-hist-open{width:min(1040px,calc(100vw - 24px));max-width:none}
+#adm-hist{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px}
+#adm-hist h3{margin:0 0 8px}
+#adm-hist .adm-hist-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin:10px 0}
+#adm-hist .adm-hist-table{overflow-x:auto}
+#adm-hist th,#adm-hist td{font-size:13px}
+#adm-hist .adm-hist-status{margin:10px 0;color:var(--muted)}
+#adm-pdfdialog{width:min(1100px,calc(100vw - 20px));max-width:none;max-height:95vh}
+#adm-pdfdialog .heading{gap:8px;flex-wrap:wrap}
+#adm-pdf-frame{display:block;width:100%;height:72vh;border:1px solid var(--line);background:#fff;border-radius:6px}
+#adm-pdf-download{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+@media(max-width:660px){#detaildialog.adm-hist-open{width:calc(100vw - 16px)}#adm-hist{padding:9px}#adm-pdf-frame{height:65vh}}
+</style><script src="./ccv-bin-referencia.js"></script></head><body><header><div class="wrap"><a class="brand" href="./index.html"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 13V4h9m16 0h9v9M3 27v9h9m16 0h9v-9" stroke-width="1.25" stroke-linecap="square"/><g stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25"><path d="M7.4 22.4 10 19l3.3-6.2q.6-1.2 2.2-1.2h9q1.6 0 2.2 1.2L30 19l2.6 3.4v6.2q0 1-1.2 1h-4.7l-1.6-1.1H14.9l-1.6 1.1H8.6q-1.2 0-1.2-1zM10 19h20M10 18H7.3M30 18h2.7"/><path d="m8.7 22 6.6 1.6 1.1 2-6.3-1.2zM31.3 22l-6.6 1.6-1.1 2 6.3-1.2z" fill="currentColor" stroke="none"/><path d="m16.7 25.9 1.3.7h4l1.3-.7M9.4 29.6v1.2h4.2v-1.2m12.8 0v1.2h4.2v-1.2"/></g></svg><span>CCV VEICULAR<small>CENTRAL DE CONSULTAS VEICULARES</small></span></a><div class="actions"><a class="btn subtle" href="./index.html">Voltar ao site</a><button class="btn" id="logout" hidden>Sair</button></div></div></header>
 <main class="wrap"><section class="panel login" id="loginbox"><p class="eyebrow">Acesso restrito</p><h1>Central Administrativa</h1><p class="muted">Entre com sua conta de administrador.</p><form id="loginform"><label>E-mail<input id="email" type="email" autocomplete="username" required></label><label>Senha<span class="password"><input id="password" type="password" autocomplete="current-password" required><button type="button" class="btn" id="show" aria-pressed="false">Mostrar</button></span></label><button type="submit" class="btn primary" id="loginbtn">Entrar</button></form><div class="notice error" id="loginmsg" role="alert" hidden></div></section>
 <section id="app" hidden><p class="eyebrow">Administração · CCV Veicular</p><div class="heading"><div><h1>Central Administrativa</h1><p class="muted" id="who"></p></div><button class="btn" id="refresh">Atualizar</button></div><nav class="nav" aria-label="Seções administrativas"><button class="btn" data-tab="overview" aria-selected="true">Visão geral</button><button class="btn" data-tab="clients" aria-selected="false">Clientes</button><button class="btn" data-tab="professional" aria-selected="false">Despachantes pendentes</button><button class="btn" data-tab="prices" aria-selected="false">Consultas e preços</button><button class="btn" data-tab="special-prices" aria-selected="false">Preços especiais</button><button class="btn" data-tab="demo" aria-selected="false">Acesso demo</button><button class="btn" data-tab="bonus" aria-selected="false">Bônus</button><button class="btn" data-tab="finance" aria-selected="false">Financeiro</button><button class="btn" data-tab="providers" aria-selected="false">Fornecedores</button></nav><div id="msg" class="notice" role="status" hidden></div>
 <section id="overview" class="tab"><div class="kpis" id="kpis"></div><div class="panel bottom"><h2>Operação da plataforma</h2><p class="sectionnote">Acompanhe os clientes e os preços. Consultas reais e recargas PIX ainda não estão disponíveis. Os indicadores são lidos do banco de dados, não são valores simulados.</p></div></section>
@@ -98,7 +112,7 @@ button[aria-busy="true"]{opacity:1;cursor:progress}
 <p id="reconciliation-empty" class="empty" hidden>Nenhuma cobrança pendente de conferência.</p>
 </section>
 </section></section></main>
-<dialog id="detaildialog"><div class="heading"><h2>Cadastro do cliente</h2><button class="btn" id="closedetail" type="button">Fechar</button></div><div id="detailmsg" class="notice" role="status" hidden></div><div id="detailcontent" class="details"></div><button id="reenviarconfirmacao" type="button" class="btn primary" style="width:100%;margin-top:15px" hidden>Reenviar confirmação de e-mail</button><form id="statusform" hidden><h3>Alterar situação</h3><label id="reasonlabel" hidden>Motivo da suspensão<textarea id="reason" minlength="5" maxlength="500" rows="2"></textarea></label><label class="check" id="verifylabel"><input type="checkbox" id="verified"> <span>Conferi os dados e, quando aplicável, as credenciais profissionais e autorizações necessárias.</span></label><button class="btn primary" id="statusbtn" type="submit"></button></form><button id="suspendercliente" type="button" class="btn danger" style="width:100%;margin-top:15px" hidden>SUSPENDER CLIENTE</button><button id="excluircliente" type="button" class="btn danger" style="width:100%;margin-top:20px">EXCLUIR CLIENTE</button></dialog><footer><div class="wrap">© 2026 CCV Veicular · Central de Consultas Veiculares</div></footer>
+<dialog id="detaildialog"><div class="heading"><h2>Cadastro do cliente</h2><button class="btn" id="closedetail" type="button">Fechar</button></div><div id="detailmsg" class="notice" role="status" hidden></div><div id="detailcontent" class="details"></div><button id="adm-hist-toggle" type="button" class="btn" style="width:100%;margin-top:15px" aria-expanded="false" aria-controls="adm-hist" hidden>Histórico de consultas</button><section id="adm-hist" hidden><div class="heading"><h3>Histórico de consultas</h3><button type="button" class="btn" id="adm-hist-refresh">Atualizar</button></div><p class="sectionnote">Relatórios de consultas já realizadas. O valor registrado é o valor da consulta; em caso de estorno, o saldo foi devolvido.</p><div id="adm-hist-status" class="adm-hist-status" role="status" aria-live="polite"></div><div class="adm-hist-table"><table><thead><tr><th>Data e hora</th><th>Consulta</th><th>Identificação</th><th>Valor registrado</th><th>Situação</th><th>Relatório</th></tr></thead><tbody id="adm-hist-rows"></tbody></table></div><div class="adm-hist-tools"><button id="adm-hist-prev" type="button" class="btn" disabled>Anterior</button><span id="adm-hist-page" class="muted"></span><button id="adm-hist-next" type="button" class="btn" disabled>Próxima</button></div></section><button id="reenviarconfirmacao" type="button" class="btn primary" style="width:100%;margin-top:15px" hidden>Reenviar confirmação de e-mail</button><form id="statusform" hidden><h3>Alterar situação</h3><label id="reasonlabel" hidden>Motivo da suspensão<textarea id="reason" minlength="5" maxlength="500" rows="2"></textarea></label><label class="check" id="verifylabel"><input type="checkbox" id="verified"> <span>Conferi os dados e, quando aplicável, as credenciais profissionais e autorizações necessárias.</span></label><button class="btn primary" id="statusbtn" type="submit"></button></form><button id="suspendercliente" type="button" class="btn danger" style="width:100%;margin-top:15px" hidden>SUSPENDER CLIENTE</button><button id="excluircliente" type="button" class="btn danger" style="width:100%;margin-top:20px">EXCLUIR CLIENTE</button></dialog><dialog id="adm-pdfdialog" aria-labelledby="adm-pdf-title"><div class="heading"><h2 id="adm-pdf-title">Relatório</h2><div class="actions"><a id="adm-pdf-download" class="btn primary" href="#" download>Baixar PDF</a><button id="adm-pdf-close" type="button" class="btn">Fechar</button></div></div><p class="sectionnote">Consulta arquivada. Nenhum crédito foi descontado.</p><iframe id="adm-pdf-frame" title="PDF da consulta" referrerpolicy="no-referrer"></iframe></dialog><footer><div class="wrap">© 2026 CCV Veicular · Central de Consultas Veiculares</div></footer>
 <script>
 'use strict';
 const URL_BASE='https://ggzxtyvtksqhxuglkgvb.supabase.co';
@@ -122,7 +136,7 @@ function buttonBusy(b,value){b.disabled=value;if(value)b.setAttribute('aria-busy
 async function req(path,method='GET',data=null,auth=null){const h={apikey:KEY,Accept:'application/json'};if(data!==null)h['Content-Type']='application/json';if(auth)h.Authorization='Bearer '+auth;const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),20000);try{const r=await fetch(URL_BASE+path,{method,headers:h,body:data===null?undefined:JSON.stringify(data),cache:'no-store',signal:ctl.signal});const p=await r.json().catch(()=>null);if(!r.ok){const e=new Error(typeof p?.erro==='string'?p.erro:typeof p?.message==='string'?p.message:'Não foi possível completar a operação.');e.status=r.status;e.code=p?.code||'';throw e;}return p;}finally{clearTimeout(t);}}
 function rpc(name,args={}){if(!token)throw new Error('Sessão encerrada.');return req('/rest/v1/rpc/'+name,'POST',args,token);}
 function safeError(e){if(e.name==='AbortError')return 'Tempo limite excedido. Tente novamente.';if(e instanceof TypeError)return 'Falha de conexão. Verifique sua internet.';if(e.status===401||e.status===403||e.code==='42501')return 'Acesso negado ou sessão expirada.';return String(e.message||'Falha na operação.').slice(0,300);}
-function clear(){resendConfirmationAt.clear();specialReset();bonusReset();proOffset=0;$('pro-rows').replaceChildren();$('pro-count').textContent='';providerClear();generation++;viewRequest++;detailRequest++;viewLoading=false;detailLoading=false;detailAction=false;loaded.clear();priceSignature=null;clientSignature=null;token=null;refreshToken=null;clearTimeout(timer);timer=null;summary=null;clients=[];detail=null;offset=0;tab='overview';busy=false;$('app').removeAttribute('aria-busy');for(const id of ['kpis','financekpis','clientrows','pricerows','detailcontent'])$(id).replaceChildren();$('demoform').reset();$('demoresult').hidden=true;$('democredentials').textContent='';$('search').value='';$('filter').value='';$('reason').value='';$('app').hidden=true;$('logout').hidden=true;$('loginbox').hidden=false;$('password').value='';$('password').type='password';$('show').textContent='Mostrar';$('show').setAttribute('aria-pressed','false');$('who').textContent='';for(const id of ['refresh','loginbtn','statusbtn','excluircliente','suspendercliente','reenviarconfirmacao'])buttonBusy($(id),false);buttonBusy($('demoform').querySelector('button[type=submit]'),false);message('msg');message('detailmsg');if($('detaildialog').open)$('detaildialog').close();}
+function clear(){admHistReset();resendConfirmationAt.clear();specialReset();bonusReset();proOffset=0;$('pro-rows').replaceChildren();$('pro-count').textContent='';providerClear();generation++;viewRequest++;detailRequest++;viewLoading=false;detailLoading=false;detailAction=false;loaded.clear();priceSignature=null;clientSignature=null;token=null;refreshToken=null;clearTimeout(timer);timer=null;summary=null;clients=[];detail=null;offset=0;tab='overview';busy=false;$('app').removeAttribute('aria-busy');for(const id of ['kpis','financekpis','clientrows','pricerows','detailcontent'])$(id).replaceChildren();$('demoform').reset();$('demoresult').hidden=true;$('democredentials').textContent='';$('search').value='';$('filter').value='';$('reason').value='';$('app').hidden=true;$('logout').hidden=true;$('loginbox').hidden=false;$('password').value='';$('password').type='password';$('show').textContent='Mostrar';$('show').setAttribute('aria-pressed','false');$('who').textContent='';for(const id of ['refresh','loginbtn','statusbtn','excluircliente','suspendercliente','reenviarconfirmacao'])buttonBusy($(id),false);buttonBusy($('demoform').querySelector('button[type=submit]'),false);message('msg');message('detailmsg');if($('detaildialog').open)$('detaildialog').close();}
 function schedule(seconds){clearTimeout(timer);timer=setTimeout(()=>{clear();message('loginmsg','Sessão encerrada por segurança. Entre novamente.','error');},Math.max(1000,(Math.min(Number(seconds)||3600,3600)-5)*1000));}
 $('show').onclick=()=>{const s=$('password').type==='password';$('password').type=s?'text':'password';$('show').textContent=s?'Ocultar':'Mostrar';$('show').setAttribute('aria-pressed',String(s));};
 $('loginform').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;buttonBusy($('loginbtn'),true);message('loginmsg');let obtained=null;const g=generation;try{const a=await req('/auth/v1/token?grant_type=password','POST',{email:$('email').value.trim(),password:$('password').value});obtained=a?.access_token;if(!obtained||!a?.user?.id)throw new Error('Sessão não recebida.');if(g!==generation)return;token=obtained;const rows=await req('/rest/v1/perfis?select=nome,administrador,status,modo_demo&id=eq.'+encodeURIComponent(a.user.id),'GET',null,token);const p=rows?.[0];if(!p?.administrador||p.status!=='ativo'||p.modo_demo)throw new Error('Esta conta não possui acesso administrativo.');const data=await rpc('admin_resumo');if(g!==generation)return;summary=data;renderSummary();loaded.add('overview');loaded.add('finance');$('who').textContent=p.nome||'Administrador';selectTab('overview',false);$('loginbox').hidden=true;$('app').hidden=false;$('logout').hidden=false;schedule(a.expires_in);}catch(e){if(obtained)req('/auth/v1/logout?scope=local','POST',null,obtained).catch(()=>{});if(g===generation){clear();message('loginmsg',e.status===400||e.status===401?'Não foi possível entrar. Confira e-mail e senha.':safeError(e),'error');}}finally{if(g===generation){$('password').value='';buttonBusy($('loginbtn'),false);busy=false;}}};
@@ -229,10 +243,2189 @@ async function resendConfirmation(){
   }
 }
 $('reenviarconfirmacao').onclick=()=>void resendConfirmation();
-async function openDetail(id){if(!token||detailLoading||detailAction||$('detaildialog').open)return;detailLoading=true;const g=generation,request=++detailRequest;try{const d=await rpc('admin_detalhar_cliente',{p_cliente_id:id});if(g!==generation||request!==detailRequest||!token||!['clients','professional'].includes(tab))return;detail=d;setHidden($('reenviarconfirmacao'),tab!=='clients'||!canResendConfirmation(d));buttonBusy($('reenviarconfirmacao'),false);const fields=[['Nome',d.nome],['E-mail',d.email],['E-mail confirmado',d.email_confirmado?'Sim':'Não'],['Categoria',kinds[d.tipo_acesso]],['Situação',statusNames[d.status]],['CPF',d.cpf],['CNPJ',d.cnpj],['Telefone',d.telefone],['Razão social',d.razao_social],['Responsável',d.nome_responsavel],['Tipo de despachante',d.tipo_despachante],['Matrícula',d.matricula_profissional],['Órgão emissor',d.orgao_emissor],['UF',d.uf],['Endereço',[d.endereco,d.numero,d.complemento,d.bairro,d.cidade,d.cep].filter(Boolean).join(', ')],['Saldo',money(d.saldo_centavos)],['Criado em',date(d.criado_em)]];if(d.modo_demo)fields.push(['Demo expira em',date(d.demo_expira_em)]);const fragment=document.createDocumentFragment();for(const [k,v] of fields){const x=el('div',undefined,'detail');x.append(el('span',k),el('div',v||'—'));fragment.append(x);}$('detailcontent').replaceChildren(fragment);$('reason').value='';$('verified').checked=false;$('statusform').hidden=!!d.modo_demo||tab==='professional';const approve=d.status!=='ativo';$('reasonlabel').hidden=approve;$('reason').required=!approve;$('verifylabel').hidden=!approve;$('verified').required=approve;$('statusbtn').textContent=approve?(d.status==='suspenso'?'Reativar cliente':'Aprovar cadastro'):'Suspender cliente';$('statusbtn').className='btn '+(approve?'primary':'danger');$('statusform').hidden=$('statusform').hidden||!approve;$('suspendercliente').hidden=!!d.modo_demo||d.status==='suspenso'||tab==='professional';$('excluircliente').hidden=tab==='professional';message('detailmsg');$('detaildialog').showModal();}catch(e){if(g===generation&&request===detailRequest)message('msg',safeError(e),'error');}finally{if(request===detailRequest)detailLoading=false;}}
+// Formatação local reaproveitada do painel CCV. Nenhuma chamada de rede neste módulo.
+async function adminBuildSavedPdf(data,row){
+  if(!data||data.consulta_id!==row.consulta_id||data.codigo!==row.codigo||
+     !data.resultado||typeof data.resultado!=='object'||Array.isArray(data.resultado)||
+     typeof data.protocolo!=='string'||!/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(data.protocolo)||
+     !Number.isFinite(new Date(data.consultado_em).getTime()))throw Error('Relatório inválido.');
+  // Condição de apresentação: a RPC já verifica administrador, cliente real
+  // e matrícula. Não altera sessão, token ou permissões do usuário.
+  const adminDocumentoAutorizado=true;
+function cvItemAtpv(item){
+ const {comprador={}, ...dados}=item;
+ const {nome,razao_social,...outros}=comprador||{};
+
+ for(const [k,v] of Object.entries(outros)){
+  if(!String(dados[k]??'').trim()) dados[k]=v;
+ }
+
+ const n=[
+  dados.nome_comprador,
+  dados.razao_social_comprador,
+  nome,
+  razao_social
+ ].find(v=>typeof v==='string'&&v.trim());
+
+ if(n){
+  dados.nome_comprador=n.trim();
+  if(dados.nome===n) delete dados.nome;
+  if(dados.razao_social_comprador===n)
+   delete dados.razao_social_comprador;
+ }
+
+ return dados;
+} 
+
+function cvPdfOcorrenciasAtpv(r,protocolo,stamp,titulo){
+ const v={placa:r.placa,renavam:r.renavam||r.veiculo?.renavam,chassi:r.veiculo?.chassi||r.chassi,quantidade:r.quantidade??r.ocorrencias.length};
+ const groups=[['Dados do veículo',[['placa','Placa'],['renavam','RENAVAM'],['chassi','Chassi'],['quantidade','Quantidade de ocorrências']]]];
+const campos={numero_atpve:'Número ATPV-e',tipo_documento:'Código do tipo de documento',tipo_documento_descricao:'Tipo de documento',numero_documento:'CPF/CNPJ',nome_comprador:'Nome do comprador',nome:'Nome',cod_municipio:'Código do município',cod_municipio_descricao:'Município',uf_comprador:'UF comprador',uf_registro:'UF registro',cod_intencao_venda:'Código da intenção',desc_intencao_venda:'Situação informada pela fonte',valor_venda_decimal:'Valor da venda',valor_venda:'Valor da venda (bruto)',data_hora_registro:'Data e hora do registro da intenção',dt_registro:'Data do registro da intenção',hora_registro:'Hora do registro da intenção',data_hora_atualizacao:'Data e hora da atualização do registro',dt_atualizacao:'Data da atualização do registro',hora_atualizacao:'Hora da atualização do registro'};
+    const formatarRotuloAtpv=k=>campos[k]||k.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+ const str=x=>typeof x==='string'||typeof x==='number'?String(x).trim():'';
+ const reservado=k=>/^(formato|token|api_key|apikey|secret|fornecedor|provider|endpoint|api_central|payload_bruto|raw|authorization)$/i.test(k);
+ r.ocorrencias.forEach((orig,i)=>{
+  const item=cvItemAtpv(orig||{});
+  const fields=[];
+  const add=(k,label,valor)=>{
+   const key='atpv_'+i+'_'+k;
+   v[key]=valor||'Não informado';
+   fields.push([key,label]);
+  };
+  const doc=str(item.numero_documento)||str(item.numero_documento_comprador)||str(item.cpf_cnpj)||str(item.cpf)||str(item.cnpj);
+  const n=doc.replace(/[.\s\/-]/g,'');
+  const tipo=str(item.tipo_documento_descricao).toUpperCase();
+  const cpf=/^\d{11}$/.test(n),cnpj=/^\d{14}$/.test(n);
+  const classe=cpf?'CPF':cnpj?'CNPJ':tipo==='CPF'?'CPF':['CNPJ','CGC'].includes(tipo)?'CNPJ':'Documento';
+  const numero=cpf?n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):
+   cnpj?n.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):doc;
+  add('numero_atpve','Número ATPV-e',str(item.numero_atpve));
+  add('desc_intencao_venda','Situação da intenção de venda',str(item.desc_intencao_venda));
+  add('numero_documento',classe+' do comprador',numero);
+  add('nome_comprador',classe==='CNPJ'?'Razão social do comprador':'Nome do comprador',str(item.nome_comprador)||'Não informado pela fonte');
+  const usados=new Set(['numero_atpve','desc_intencao_venda','nome_comprador','numero_documento','tipo_documento','tipo_documento_descricao']);
+  if(classe==='Documento'&&(tipo||str(item.tipo_documento)))add('tipo_documento','Tipo de documento',tipo||str(item.tipo_documento));
+  for(const k of new Set([...Object.keys(campos),...Object.keys(item)])){
+   const x=item[k];
+   if(usados.has(k)||reservado(k)||cvCampoTecnicoRelatorio(k,x)||x==null||typeof x==='object'||!String(x).trim())continue;
+   if(['numero_documento_comprador','cpf_cnpj','cpf','cnpj'].includes(k)&&str(x).replace(/[.\s\/-]/g,'')===n)continue;
+   if(['nome','razao_social_comprador'].includes(k)&&str(x)===str(item.nome_comprador))continue;
+   add(k,formatarRotuloAtpv(k),typeof x==='boolean'?(x?'Sim':'Não'):String(x).trim());
+  }
+  groups.push(['Ocorrência '+(i+1),fields]);
+ });
+    const tratadas=new Set(['formato','placa','renavam','chassi','quantidade','veiculo','ocorrencias']);
+    for(const [k,val] of Object.entries(r)){
+     if(reservado(k)||cvCampoTecnicoRelatorio(k)||tratadas.has(k)||!val||typeof val!=='object'||Array.isArray(val))continue;
+     const extraFields=[];
+     for(const [subK,subVal] of Object.entries(val)){
+      if(reservado(subK)||cvCampoTecnicoRelatorio(subK,subVal)||subVal===null||subVal===undefined||typeof subVal==='object'||String(subVal).trim()==='')continue;
+      const key='atpv_extra_'+k+'_'+subK;
+      v[key]=String(subVal).trim();
+      extraFields.push([key,formatarRotuloAtpv(subK)]);
+     }
+     if(extraFields.length)groups.push([formatarRotuloAtpv(k),extraFields]);
+    }
+
+ return cvBuildReportPdf(v,protocolo,stamp,groups,titulo);
+}
+
+function cvPdfHistoricoIndependente(d,row){
+
+ const r=d.resultado;
+ const stamp=new Date(d.consultado_em);
+ const protocolo=d.protocolo;
+ const codigo=d.codigo;
+
+ if(codigo!==row.servico)
+  throw Error('Relatório incompatível');
+ 
+if(codigo==='consulta_motor'){
+ return cvMotorPdf(
+  r,protocolo,stamp,row.identificacao
+ );
+}
+ if(codigo==='dados_atpv'){
+  return cvDadosAtpvPdf(r,protocolo,stamp,row.identificacao,r?.numero_atpve);
+ }
+
+ if(codigo==='consulta_telefone'){
+  return cvBuildTelefonePdf(
+   r,d.identificacao,protocolo,stamp
+  );
+ }
+
+ if(codigo==='historico_gravames'){
+  const {v,groups}=cvDadosGravames(
+   r,row.identificacao
+  );
+  return cvBuildReportPdf(
+   v,protocolo,stamp,groups,d.nome
+  );
+ }
+
+ if(codigo==='historico_proprietarios'){
+  const {v,groups}=cvDadosHistoricoProprietarios(
+   r,row.identificacao
+  );
+  return cvBuildReportPdf(
+   v,protocolo,stamp,groups,d.nome
+  );
+ }
+
+ if(codigo==='consulta_chassi'){
+  const resultado={
+   formato:'ccv_lote_v1',
+   placa:r.campos?.placa,
+   campos:{...r.campos,chassi:r.chassi},
+   itens:[]
+  };
+  const {v,groups}=cvLoteReportData(resultado,codigo);
+  return cvBuildReportPdf(
+   v,protocolo,stamp,groups,d.nome
+  );
+ }
+
+ const v={};
+ const groups=[];
+
+ const adicionar=(titulo,obj)=>{
+  if(!obj||typeof obj!=='object'||
+     Array.isArray(obj))return;
+
+  const fields=[];
+
+  for(const [k,val] of Object.entries(obj)){
+
+   if(val===null||val===undefined||
+      typeof val==='object')continue;
+
+   if(cvCampoTecnicoRelatorio(k,val)||/^(formato|token|api_key|apikey|secret|fornecedor|provider|endpoint|api_central)$/i.test(k))
+    continue;
+
+   if(!k.endsWith('_iso')&&obj[k+'_iso'])
+    continue;
+
+   const key='hist_'+groups.length+'_'+fields.length;
+
+   v[key]=typeof val==='boolean'
+    ? (val?'Sim':'Não')
+    : String(val);
+
+   const rotulo=k.replace(/_/g,' ')
+    .replace(/^./,c=>c.toUpperCase());
+
+   fields.push([key,rotulo]);
+  }
+
+  if(fields.length)groups.push([titulo,fields]);
+ };
+
+ if(codigo==='historico_atpv'){
+
+  if(r.placa!==row.identificacao||
+     !Array.isArray(r.ocorrencias))
+   throw Error('Relatório inválido');
+
+  return cvPdfOcorrenciasAtpv(r,protocolo,stamp,d.nome);
+
+ }else if(codigo==='comunicacao_venda'){
+
+  if(r.placa!==row.identificacao||
+     !Array.isArray(r.ocorrencias))
+   throw Error('Relatório inválido');
+
+  adicionar('Dados do veículo',{
+   placa:r.placa,
+   renavam:r.renavam,
+   quantidade:r.quantidade
+  });
+
+  adicionar('Comunicação de venda',r.comunicacao_venda);
+  adicionar('Comprador',r.comprador);
+  adicionar('Endereço do comprador',r.endereco_comprador);
+  adicionar('Origem do registro',r.origem_registro);
+  adicionar('Dados do CRV',r.dados_veiculo_cartorio);
+  adicionar('Dados do cartório',r.dados_cartorio);
+  adicionar('Controle do registro',r.dados_controle);
+
+  r.ocorrencias.forEach((item,i)=>{
+   adicionar('Ocorrência '+(i+1),item);
+  });
+
+ }else if(codigo==='renavam_frota'){
+  return cvRelatorioFrota(r,d.identificacao??row.identificacao,protocolo,stamp);
+ }else{
+  throw Error('Relatório não suportado');
+ }
+
+ if(!groups.length)
+  throw Error('Relatório vazio');
+
+ v.placa=codigo==='renavam_frota'
+  ? r.veiculos.map(item=>String(item?.identificacao?.placa??item?.placa??'').toUpperCase().replace(/[\s-]/g,'')).find(cvValidPlate)||''
+  : r.placa||'';
+
+ return cvBuildReportPdf(
+  v,protocolo,stamp,groups,d.nome
+ );
+} 
+
+const cvUuidPendente=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+
+const cvReportGroups=[['Identificação do veículo',[['fabricante','Fabricante'],['marca','Marca'],['modelo','Modelo'],['versao','Versão'],['ano_fabricacao','Fabricação'],['ano_modelo','Ano modelo'],['cor','Cor'],['nacionalidade','Origem']]],['Características técnicas',[['motor_descricao','Motor'],['potencia','Potência'],['combustivel','Combustível'],['cilindradas','Cilindradas'],['transmissao_descricao','Transmissão'],['tipo_veiculo','Tipo de veículo'],['especie','Espécie']]]];
+
+const cvValidPlate=v=>/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(v);
+
+const cvMercosul=v=>/^[A-Z]{3}[0-9][A-Z][0-9]{2}$/.test(v);
+
+const cvPlateText=v=>cvMercosul(v)?v:v.slice(0,3)+'-'+v.slice(3);
+
+const cvDateOnly=v=>new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(v));
+
+const cvTimeOnly=v=>new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'America/Sao_Paulo',hourCycle:'h23'}).format(new Date(v));
+
+function cvReportValue(v,k){const x=v[k];if((typeof x!=='string'&&typeof x!=='number')||String(x).trim()==='')return 'Não informado';return String(x);}
+
+function cvCampoTecnicoRelatorio(rotulo,valor){
+ const k=String(rotulo??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
+ return /^(api|api central|api utilizada|api name|nome da api|fornecedor|provider|endpoint|parametro utilizado|query fornecida|timestamp|message|error|success|http|http status|status http|http code|codigo http|token|api key|apikey|secret|authorization|payload bruto|raw)$/.test(k)||k==='status'&&/^[1-5]\d{2}$/.test(String(valor??'').trim());
+}
+
+function cvSecoesSemTecnicos(secoes){
+ return secoes.filter(s=>!cvCampoTecnicoRelatorio(s.titulo)).map(s=>({...s,campos:s.campos.filter(c=>!cvCampoTecnicoRelatorio(c.rotulo,c.valor))})).filter(s=>s.campos.length);
+}
+
+function cvDocumentoLocal(title,filename,report,gerarPdf){
+ let pronto=null;
+ const get=()=>pronto||(pronto=gerarPdf());
+ return {title,filename,report,get blob(){return get().blob;},get pages(){return get().pages;}};
+}
+
+function cvDadosRelatorioVeicular(v,protocol,stamp,groups,reportName,fotosLeilao){
+ return {
+  identificador:cvValidPlate(v.placa)?'Placa: '+cvPlateText(v.placa):'',
+  placa:cvValidPlate(v.placa)?v.placa:'',
+  descricao:[v.marca||v.fabricante,v.modelo,v.versao].filter(Boolean).join(' · '),
+  protocolo:protocol,stamp,
+  secoes:groups.map(([titulo,fields])=>({titulo,campos:fields.map(([k,rotulo])=>({rotulo,valor:cvReportValue(v,k)}))})),
+  fotos:fotosLeilao.map(f=>({canvas:f.canvas,legenda:'Fotografia '+f.indice+' - fornecida pela base consultada'})),
+  nota:(reportName==='Histórico de Leilão'||reportName==='Consulta de Risco Veicular Completa')?'Relatório informativo. Não substitui documento oficial. *** = dado não informado pela fonte.':'Relatório informativo. Não substitui documento oficial do veículo.'
+ };
+}
+
+async function cvPrepararFotosLeilao(fotos){
+ const prontas=[];let falhas=0,total=0;const lista=Array.isArray(fotos)?fotos:[];
+ for(const f of lista.slice(0,8)){
+  let url='';
+  try{
+   const b=f?.base64,idx=Number(f?.indice);
+   if(f?.tipo!=='image/jpeg'||!Number.isSafeInteger(idx)||idx<1||idx>9999||typeof b!=='string'||!b||b.length>2796204||b.length%4!==0||total+b.length>6291456||!/^[A-Za-z0-9+/]+={0,2}$/.test(b))throw Error('Foto inválida');
+   total+=b.length;
+   const raw=atob(b);
+   if(raw.length<8||raw.length>2097152||raw.charCodeAt(0)!==255||raw.charCodeAt(1)!==216||raw.charCodeAt(raw.length-2)!==255||raw.charCodeAt(raw.length-1)!==217)throw Error('Foto inválida');
+   url=URL.createObjectURL(new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))],{type:'image/jpeg'}));
+   const im=new Image();im.src=url;await im.decode();
+   const w=im.naturalWidth,h=im.naturalHeight;
+   if(!w||!h||w>8192||h>8192||w*h>16000000)throw Error('Foto inválida');
+   const fator=Math.min(1,1452/w,1500/h),canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(w*fator));canvas.height=Math.max(1,Math.round(h*fator));
+   const ctx=canvas.getContext('2d');if(!ctx)throw Error('Foto inválida');
+   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height);
+   prontas.push({indice:idx,canvas});im.removeAttribute('src');
+  }catch{falhas++;}
+  finally{if(url)URL.revokeObjectURL(url);}
+ }
+ falhas+=Math.max(0,lista.length-8);
+ return {prontas,falhas};
+}
+
+async function cvMontarPdfLeilao(v,groups,protocol,stamp,name,fotos,erroFotos=false){
+ const {prontas,falhas}=await cvPrepararFotosLeilao(fotos);
+ const dados={...v};const secoes=[...groups];
+ if(erroFotos||falhas>0){
+  dados.aviso_fotos_leilao=erroFotos?'Não foi possível recuperar as fotografias do histórico nesta sessão.':'Uma ou mais fotografias não puderam ser exibidas neste navegador.';
+  secoes.push(['Registros fotográficos',[['aviso_fotos_leilao','Situação']]]);
+ }
+ return cvBuildReportPdf(dados,protocol,stamp,secoes,name,prontas);
+}
+
+function cvBuildReportPdf(v,protocol,stamp,groups=cvReportGroups,reportName="Consulta Veicular Simples",fotosLeilao=[]){
+ groups=groups.filter(([titulo])=>!cvCampoTecnicoRelatorio(titulo)).map(([titulo,fields])=>[titulo,fields.filter(([k,rotulo])=>!cvCampoTecnicoRelatorio(k,v[k])&&!cvCampoTecnicoRelatorio(rotulo,v[k]))]).filter(([,fields])=>fields.length);
+ const report=cvDadosRelatorioVeicular(v,protocol,stamp,groups,reportName,fotosLeilao);
+ return cvDocumentoLocal(reportName+' — '+cvPlateText(v.placa),'CCV-consulta-'+v.placa+'.pdf',report,()=>cvBuildReportPdfOriginal(v,protocol,stamp,groups,reportName,fotosLeilao));
+}
+
+function cvBuildReportPdfOriginal(v,protocol,stamp,groups=cvReportGroups,reportName="Consulta Veicular Simples",fotosLeilao=[]){
+ const W=794,H=1123,scale=2, pages=[];let canvas,ctx,y;
+ const ink='#182b39',muted='#51636e',line='#d5dfe4',accent='#203a4b';
+ function txt(t,x,yy,size=13,bold=false,color=ink){ctx.fillStyle=color;ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';ctx.textBaseline='alphabetic';ctx.fillText(String(t),x,yy);}
+ function rect(x,yy,w,h,fill,stroke){if(fill){ctx.fillStyle=fill;ctx.fillRect(x,yy,w,h);}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.strokeRect(x+.5,yy+.5,w-1,h-1);}}
+ function wrap(t,max,size=13,bold=false){ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';const out=[];let row='';
+ if(reportName==='Histórico de Leilão'){
+  for(const paragraph of String(t).split('\n')){
+   row='';
+   for(const word of paragraph.split(/\s+/).filter(Boolean)){
+    const next=row?row+' '+word:word;
+    if(ctx.measureText(next).width<=max){row=next;continue;}
+    if(row){out.push(row);row='';}
+    for(const ch of word){if(row&&ctx.measureText(row+ch).width>max){out.push(row);row=ch;}else row+=ch;}
+   }
+   out.push(row);
+  }
+  return out;
+ }
+ for(const ch of String(t)){if(ch==='\n'){out.push(row);row='';continue;}if(row&&ctx.measureText(row+ch).width>max){out.push(row);row=ch;}else row+=ch;}if(row||!out.length)out.push(row);return out;}
+ function plate(x,yy){const w=190,h=62,modern=cvMercosul(v.placa);const grad=ctx.createLinearGradient(x,yy,x,yy+h);grad.addColorStop(0,modern?'#ffffff':'#e7e9e9');grad.addColorStop(1,modern?'#e8edf0':'#b4b9bb');ctx.save();ctx.beginPath();ctx.roundRect(x,yy,w,h,5);ctx.clip();rect(x,yy,w,h,grad);if(modern){rect(x,yy,w,19,'#124b92');ctx.textAlign='center';txt('BRASIL',x+w/2,yy+13,10,true,'#ffffff');ctx.textAlign='left';rect(x+w-25,yy+5,16,10,'#13984e');ctx.fillStyle='#ffdf32';ctx.beginPath();ctx.moveTo(x+w-23,yy+10);ctx.lineTo(x+w-17,yy+6);ctx.lineTo(x+w-11,yy+10);ctx.lineTo(x+w-17,yy+14);ctx.closePath();ctx.fill();ctx.fillStyle='#17468e';ctx.beginPath();ctx.arc(x+w-17,yy+10,2.7,0,Math.PI*2);ctx.fill();txt('BR',x+5,yy+h-5,8,true);}ctx.textAlign='center';txt(cvPlateText(v.placa),x+w/2,yy+(modern?49:43),29,true,'#111820');ctx.textAlign='left';ctx.restore();ctx.strokeStyle='#85929a';ctx.beginPath();ctx.roundRect(x+.5,yy+.5,w-1,h-1,5);ctx.stroke();}
+ function page(){canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;ctx=canvas.getContext('2d');ctx.scale(scale,scale);rect(0,0,W,H,'#ffffff');rect(34,32,5,56,'#3196a8');txt('CCV VEICULAR',49,56,23,true);txt('CENTRAL DE CONSULTAS VEICULARES',49,76,10,false,muted);plate(W-224,32);rect(34,106,W-68,1,line);txt(reportName.toUpperCase(),34,132,12,true,accent);const name=wrap([v.marca||v.fabricante,v.modelo,v.versao].filter(Boolean).join(' · '),W-68,19,true);name.forEach((r,i)=>txt(r,34,157+i*23,19,true));y=157+(name.length-1)*23+24;txt('Protocolo: '+protocol,34,y,11,false,muted);txt('Data/hora: '+cvDateOnly(stamp)+' às '+cvTimeOnly(stamp)+' (Brasília)',34,y+17,11,false,muted);y+=33;}
+ function finish(){rect(34,H-58,W-68,1,line);txt((reportName==='Histórico de Leilão'||reportName==='Consulta de Risco Veicular Completa')?'Relatório informativo. Não substitui documento oficial. *** = dado não informado pela fonte.':'Relatório informativo. Não substitui documento oficial do veículo.',34,H-39,11,false,muted);txt('CCV VEICULAR  •  '+(pages.length+1),34,H-24,10,true,accent);const b64=canvas.toDataURL('image/jpeg',.94).split(',')[1];pages.push(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));}
+ function heading(h){rect(34,y,W-68,26,accent);txt(h.toUpperCase(),44,y+17,11,true,'#ffffff');y+=26;}
+ page();for(const [h,fields] of groups){if(y+85>H-75){finish();page();}heading(h);for(let i=0;i<fields.length;i+=2){const pair=fields.slice(i,i+2);const cw=(W-68)/2;const entries=pair.map(([k,label])=>({label,lines:wrap(cvReportValue(v,k),cw-22,14,true)}));const rh=Math.max(45,...entries.map(e=>29+17*e.lines.length));if(y+rh>H-75){finish();page();heading(h+' (continuação)');}for(let j=0;j<2;j++){const x=34+j*cw;rect(x,y,cw,rh,i%4===0?'#f5f8fa':'#ffffff',line);const e=entries[j];if(!e)continue;txt(e.label,x+10,y+15,10,false,muted);e.lines.forEach((l,n)=>txt(l,x+10,y+33+n*17,14,true));}y+=rh;}y+=12;}
+ finish();
+ // Uma página por fotografia, com a placa e o protocolo no cabeçalho.
+ for(const foto of fotosLeilao){
+  page();heading('Registros fotográficos do veículo');
+  txt('Fotografia '+foto.indice+' - fornecida pela base consultada',34,y+22,12,true,accent);
+  y+=40;
+  const cw=W-68,ch=H-85-y,im=foto.canvas;
+  const fator=Math.min(cw/im.width,ch/im.height),w=im.width*fator,h=im.height*fator;
+  rect(34,y,cw,ch,'#f5f8fa',line);
+  ctx.drawImage(im,34+(cw-w)/2,y+(ch-h)/2,w,h);
+  finish();
+ }
+ const enc=new TextEncoder(),chunks=[],offsets=[0];let pos=0;const add=b=>{const x=typeof b==='string'?enc.encode(b):b;chunks.push(x);pos+=x.length;};const obj=(id,parts)=>{offsets[id]=pos;add(id+' 0 obj\n');for(const p of parts)add(p);add('\nendobj\n');};
+ add('%PDF-1.4\n');obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);obj(2,['<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>']);
+ pages.forEach((jpg,i)=>{const id=3+i*3;obj(id,['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>']);obj(id+1,['<< /Type /XObject /Subtype /Image /Width '+(W*scale)+' /Height '+(H*scale)+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n',jpg,'\nendstream']);const contents='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';obj(id+2,['<< /Length '+enc.encode(contents).length+' >>\nstream\n'+contents+'endstream']);});
+ const xref=pos;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(let i=1;i<offsets.length;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');return {blob:new Blob(chunks,{type:'application/pdf'}),pages,filename:'CCV-consulta-'+v.placa+'.pdf',title:reportName+' — '+cvPlateText(v.placa)};
+}
+
+const cvLoteLabels={codigo_seguranca_crv:'Código de segurança do CRV',marca_modelo:'Marca e modelo',ano_fabricacao:'Ano de fabricação',ano_modelo:'Ano modelo',uf:'UF',pbt:'PBT',cmt:'CMT',fipe_valor:'Valor FIPE',fipe_mes:'Referência FIPE',renajud:'RENAJUD',cpf_proprietario:'CPF do proprietário',nome_proprietario:'Nome do proprietário',licenciamento_validade:'Validade do licenciamento',lista_parcial:'Retorno possivelmente parcial',exigivel:'Exigível (segundo a base)',valor_referencia:'Valor de referência da multa',total_registros:'Total informado',registros_exibidos:'Registros exibidos',atualizacao:'Atualização cadastral',score:'Indicador de risco',uf:'UF'};
+
+function cvLoteLabel(k){return cvLoteLabels[k]||k.replaceAll('_',' ').replace(/^./,x=>x.toUpperCase());}
+
+const cvLoteFields=new Set(('codigo_seguranca_crv placa marca_modelo marca modelo cor combustivel ano_fabricacao ano_modelo tipo especie categoria municipio uf potencia cilindradas lotacao eixos pbt carga cmt carroceria atualizacao restricao_1 restricao_2 restricao_3 restricao_4 total_registros registros_exibidos lista_parcial total_restricoes ativas inativas nivel score leilao remarketing_seguradora uso_policial ex_frota_publica ex_locadora remarketing_banco restricao_seguro roubo_furto indenizacao_integral sinistro_recuperado recuperado_sinistro acidente acidente_detalhado atendimento_sinistro danos_avarias chassi_adulterado uso_em_crime taxi_pcd laudo_cautelar quilometragem grande_frotista frota_empresa_privada demanda_judicial salvados exposicao_sinistro fipe_valor fipe_mes renajud alienacao_fiduciaria gravame_registrado recall comunicacao_venda_ativa pendencia_crv vistoria_nao_conforme licenciamento_ano_atual total_multas total_gravames gravames_ativos gravames_baixados total_titulares total_proprietarios licenciamento_validade situacao chassi_remarcado restricoes_total restricoes_administrativas restricoes_renajud indicador_ipva_licenciamento indicador_multas data_pre_cadastro nome_proprietario cpf_proprietario').split(' '));
+
+const cvLoteItemFields=new Set('tipo data hora retirada situacao uf municipio motivo via descricao codigo orgao gravidade pontos valor_referencia exigivel artigo ano empresa tribunal lote'.split(' '));
+
+function cvAgregadosReportData(r,profissional){
+ const v={placa:r.placa},groups=[];
+ const ausente='Não informado no retorno';
+ const valor=x=>(typeof x==='string'&&x.trim()?x.trim():typeof x==='number'&&Number.isFinite(x)?String(x):ausente);
+ const c=r.campos;
+ const item=(tipo,codigo)=>r.itens.find(i=>i&&i.tipo===tipo&&i.codigo===codigo)?.descricao;
+ const ident='Identificação veicular',tec='Características técnicas';
+ const adicionar=(key,label,raw)=>{v[key]=valor(raw);return [key,label];};
+ const dadosIdentificacao=[
+  adicionar('ag_placa','Placa',r.placa),
+  adicionar('ag_marca_modelo','Marca e modelo',c.marca_modelo)
+ ];
+ if(profissional){
+  dadosIdentificacao.push(
+   adicionar('ag_chassi','Chassi',item(ident,'chassi')),
+   adicionar('ag_renavam','RENAVAM',item(ident,'renavam')),
+   adicionar('ag_motor','Número do motor',item(ident,'motor')),
+   adicionar('ag_carroceria_numero','Número da carroceria',item(ident,'numero_carroceria'))
+  );
+ }
+ groups.push(['Identificação do veículo',dadosIdentificacao]);
+ if(typeof c.marca==='string'&&c.marca.trim())v.marca=c.marca.trim();
+ if(typeof c.modelo==='string'&&c.modelo.trim())v.modelo=c.modelo.trim();
+ const local=valor(c.municipio)+' / '+valor(c.uf);
+ groups.push(['Dados cadastrais',[
+  adicionar('ag_marca','Marca',c.marca),
+  adicionar('ag_modelo','Modelo',c.modelo),
+  adicionar('ag_ano_fabricacao','Ano de fabricação',c.ano_fabricacao),
+  adicionar('ag_ano_modelo','Ano modelo',c.ano_modelo),
+  adicionar('ag_cor','Cor',c.cor),
+  adicionar('ag_combustivel','Combustível',c.combustivel),
+  adicionar('ag_categoria','Categoria',c.categoria),
+  adicionar('ag_tipo','Tipo de veículo',c.tipo),
+  adicionar('ag_carroceria','Tipo de carroceria',c.carroceria),
+  adicionar('ag_local','Município / UF',local)
+ ]]);
+ groups.push(['Características técnicas',[
+  adicionar('ag_potencia','Potência',c.potencia),
+  adicionar('ag_cilindradas','Cilindradas',c.cilindradas),
+  adicionar('ag_cambio','Caixa de câmbio',item(tec,'caixa_cambio')),
+  adicionar('ag_lotacao','Capacidade de passageiros',c.lotacao),
+  adicionar('ag_cmt','Capacidade máxima de tração (CMT)',c.cmt),
+  adicionar('ag_pbt','Peso bruto total (PBT)',c.pbt),
+  adicionar('ag_eixo_traseiro','Eixo traseiro diferencial',item(tec,'eixo_traseiro_dif')),
+  adicionar('ag_terceiro_eixo','Número do terceiro eixo',item(tec,'num_terceiro_eixo'))
+ ]]);
+ return {v,groups};
+}
+
+function cvHistoricoProprietariosReportData(r){
+ if(!adminDocumentoAutorizado)throw Error('Relatório não autorizado');
+ const v={placa:r.placa},groups=[];let n=0;
+ const campo=(fields,label,valor)=>{const key='campo_'+(++n);v[key]=String(valor??'Não informado pela fonte');fields.push([key,label]);};
+ const total=r.campos.total_registros,exibidos=r.campos.registros_exibidos;
+ if(!Number.isSafeInteger(total)||total<0||!Number.isSafeInteger(exibidos)||exibidos!==r.itens.length||exibidos>total||typeof r.campos.lista_parcial!=='boolean')throw Error('Relatório inválido');
+ const resumo=[];
+ campo(resumo,'Registros anteriores informados',total);
+ campo(resumo,'Registros exibidos',exibidos);
+ campo(resumo,'Cobertura',r.campos.lista_parcial?'Retorno parcial da fonte':'Registros recebidos da fonte');
+ campo(resumo,'Situação',total?'Proprietário atual excluído do histórico':'Nenhum registro anterior informado'+(r.campos.lista_parcial?' no retorno parcial':''));
+ groups.push(['Resumo do histórico',resumo]);
+ const eventos=new Set(['Transferência de propriedade','Licenciamento','Primeiro emplacamento','Mudança de município','Mudança de UF','Alteração de características','Segunda via','Emissão de CRV','Evento não classificado']);
+ const ufs=new Set('AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' '));
+ r.itens.forEach((i,idx)=>{
+  if(!i||!['Pessoa física','Pessoa jurídica'].includes(i.tipo)||i.codigo!=='Registro anterior '+(idx+1))throw Error('Registro inválido');
+  const fields=[];
+   campo(fields,'Tipo de titular',i.tipo);
+  campo(fields,'Documento',i.descricao||i.codigo||null);
+  campo(fields,'Evento',eventos.has(i.motivo)?i.motivo:'Evento não classificado');
+  campo(fields,'Data',typeof i.data==='string'&&/^(?:0[1-9]|[12]\d|3[01])\/(?:0[1-9]|1[0-2])\/\d{4}$/.test(i.data)?i.data:null);
+  campo(fields,'Hora',typeof i.hora==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(i.hora)?i.hora:null);
+  campo(fields,'Município',typeof i.municipio==='string'&&/^[\p{L}][\p{L} .’'-]{0,69}$/u.test(i.municipio)?i.municipio:null);
+  campo(fields,'UF',ufs.has(i.uf)?i.uf:null);
+  groups.push(['Registro anterior '+(idx+1),fields]);
+ });
+ return {v,groups};
+}
+
+function cvLoteReportData(r,codigo=''){
+ if(codigo==='placa_senatran' &&
+    typeof globalThis.ccvBinTraduzir==='function'){
+   r=globalThis.ccvBinTraduzir(r);
+ }if(r?.formato!=='ccv_lote_v1'||!cvValidPlate(r.placa)||!r.campos||typeof r.campos!=='object'||Array.isArray(r.campos)||!Array.isArray(r.itens)||r.itens.length>200)throw Error('Relatório inválido');if(codigo==='veiculo_agregados')return cvAgregadosReportData(r,adminDocumentoAutorizado);if(codigo==='historico_proprietarios')return cvHistoricoProprietariosReportData(r);const v={placa:r.placa},groups=[];let n=0;const leilao=codigo==='historico_veicular_premium';const textoIndicador=x=>x?'Sim':(leilao?'Não consta na base consultada':codigo==='consulta_veicular_cadastral'?'Não indicado pela fonte':'Não informado como presente');function addGroup(label,o,allowed){if(!o||typeof o!=='object'||Array.isArray(o))throw Error('Item inválido');const fields=[];for(const [k,x] of Object.entries(o)){if(!allowed.has(k))continue;if(typeof x!=='string'&&typeof x!=='number'&&typeof x!=='boolean')continue;
+const key='campo_'+(++n);v[key]=typeof x==='boolean'?(k==='lista_parcial'?(x?'Sim — cobertura não integral confirmada':'Não indicado'):textoIndicador(x)):String(x);fields.push([key,codigo==='consulta_completa'&&k==='atualizacao'?'Data de cadastro':cvLoteLabel(k)]);}if(fields.length)groups.push([label,fields]);}
+ const camposRelatorio=codigo==='consulta_completa'||codigo==='consulta_veicular_cadastral'||leilao?{...r.campos}:r.campos;
+ if(codigo==='consulta_veicular_cadastral'){
+  for(const k of ['nivel','score','roubo_furto','renajud','alienacao_fiduciaria','gravame_registrado','leilao','recall','comunicacao_venda_ativa','pendencia_crv','vistoria_nao_conforme','licenciamento_ano_atual','total_multas','total_gravames','gravames_ativos','gravames_baixados','total_titulares','potencia','cilindradas','pbt','cmt','situacao','atualizacao']){
+   if(camposRelatorio[k]==null||String(camposRelatorio[k]).trim()==='')camposRelatorio[k]='***';
+  }
+ }
+ const detalheValido=x=>(typeof x==='number'&&Number.isFinite(x)||typeof x==='boolean'||typeof x==='string'&&x.trim()&&!/^(?:nada consta|não consta|nao consta|não informado|nao informado|n\/a|\*+|-)$/i.test(x.trim()));
+ const itemHistoricoValido=i=>i&&typeof i.tipo==='string'&&i.tipo.trim()&&Object.entries(i).some(([k,x])=>k!=='tipo'&&cvLoteItemFields.has(k)&&detalheValido(x));
+ if(leilao){
+  // Um indicador ausente não pode ser apresentado como negativo.
+  for(const k of ['leilao','salvados','indenizacao_integral','sinistro_recuperado','recuperado_sinistro','remarketing_seguradora','danos_avarias','acidente','atendimento_sinistro']){
+   if(typeof camposRelatorio[k]!=='boolean')camposRelatorio[k]='***';
+  }
+  // Se os próprios detalhes contradizem um indicador, informar a divergência
+  // em vez de afirmar ausência ou inventar confirmação.
+  for(const [k,tipo] of [['leilao','Leilão'],['indenizacao_integral','Indenização integral'],['salvados','Salvados'],['remarketing_seguradora','Remarketing de seguradora']]){
+   if(camposRelatorio[k]===false&&r.itens.some(i=>i?.tipo===tipo&&itemHistoricoValido(i)))camposRelatorio[k]='Divergência na fonte: há detalhes';
+  }
+ }
+ if(codigo==='consulta_completa'){
+  delete camposRelatorio.codigo_seguranca_crv;
+  if(camposRelatorio.chassi_remarcado===false)camposRelatorio.chassi_remarcado='Não';
+  if(camposRelatorio.chassi_remarcado===true)camposRelatorio.chassi_remarcado='Sim';
+  for(const campo of ['potencia','pbt','atualizacao']){
+   if(camposRelatorio[campo]==null||String(camposRelatorio[campo]).trim()==='')camposRelatorio[campo]='***';
+  }
+ }
+const camposVisiveis=codigo==='base_estadual'
+  ? new Set([...cvLoteFields].filter(k=>!['combustivel','atualizacao','indicador_ipva_licenciamento','indicador_multas'].includes(k)))
+  : cvLoteFields;
+
+addGroup(leilao?'Indicadores da base consultada':'Informações da consulta',camposRelatorio,camposVisiveis);
+
+if(codigo==='base_estadual'){
+  const c=r.campos;
+  const ausente='Não informado no retorno';
+
+  const combustiveis={
+    '01':'Álcool','02':'Gasolina','03':'Diesel',
+    '04':'Gasogênio','05':'Gás metano',
+    '06':'Elétrico (fonte interna)',
+    '07':'Elétrico (fonte externa)',
+    '08':'Gasolina/gás natural combustível',
+    '09':'Álcool/gás natural combustível',
+    '10':'Diesel/gás natural combustível',
+    '11':'Vide campo de observação',
+    '12':'Álcool/GNV','13':'Gasolina/GNV',
+    '14':'Diesel/GNV','15':'GNV',
+    '16':'Álcool/gasolina',
+    '17':'Gasolina/álcool/gás natural',
+    '18':'Gasolina/elétrico'
+  };
+
+  const fields=[];
+
+  const texto=x=>typeof x==='string'?x.trim():
+    typeof x==='number'&&Number.isFinite(x)?String(x):'';
+
+  const adicionar=(label,valor)=>{
+    const key='campo_'+(++n);
+    v[key]=valor;
+    fields.push([key,label]);
+  };
+
+  const descricao=x=>{
+    const t=texto(x);
+    if(!t)return ausente;
+    if(/^\d+$/.test(t)||(/^[A-Z0-9]{1,3}$/i.test(t)&&! /^(sim|nao|não)$/i.test(t)))
+      return 'Sem descrição no retorno';
+    return t;
+  };
+
+  const dataBr=x=>{
+    const t=texto(x);
+    if(!t||/^0+$/.test(t))return ausente;
+
+    const iso=t.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/);
+
+    if(iso)return iso[3]+'/'+iso[2]+'/'+iso[1];
+
+    if(/^\d{8}$/.test(t))
+      return t.slice(0,2)+'/'+t.slice(2,4)+'/'+t.slice(4);
+
+    return t;
+  };
+
+  for(const [k,label] of Object.entries({
+    chassi:'Chassi',
+    renavam:'RENAVAM',
+    numero_motor:'Número do motor',
+    numero_cambio:'Número do câmbio',
+    numero_eixo_traseiro:'Número do eixo traseiro',
+    numero_eixo_auxiliar:'Número do eixo auxiliar',
+    numero_carroceria:'Número da carroceria'
+  })){
+    adicionar(label,texto(c[k])||ausente);
+  }
+
+    const fonte=(codigo,descricaoFonte)=>{
+    const cod=texto(codigo),desc=texto(descricaoFonte);
+    if(desc)return cod&&cod!==desc?desc+' (código '+cod+')':desc;
+    if(!cod)return ausente;
+    return /^[A-Z0-9]{1,12}$/i.test(cod)
+      ?'Código '+cod+' (sem descrição no retorno)':cod;
+  };
+
+  const cod=texto(c.codigo_combustivel).padStart(2,'0');
+
+  adicionar('Combustível',
+    texto(c.descricao_combustivel)?fonte(c.codigo_combustivel,c.descricao_combustivel):
+    Object.hasOwn(combustiveis,cod)?combustiveis[cod]:
+    texto(c.combustivel)?fonte(c.codigo_combustivel,c.combustivel):
+    fonte(c.codigo_combustivel,null));
+
+  adicionar('Remarcação do chassi',
+    fonte(c.codigo_remarcacao_chassi,c.descricao_remarcacao_chassi));
+
+  adicionar('Procedência do veículo',
+    fonte(c.codigo_procedencia,c.descricao_procedencia));
+
+  adicionar('Situação do veículo',
+    fonte(c.codigo_situacao,c.descricao_situacao));
+
+  adicionar('Data da última atualização',dataBr(c.atualizacao));
+
+  adicionar('Data limite da restrição tributária',
+    dataBr(c.data_limite_restricao_tributaria));
+
+  adicionar('Indicador de IPVA/licenciamento',
+    fonte(c.indicador_ipva_licenciamento,c.descricao_ipva_licenciamento));
+
+  adicionar('Indicador de multas',
+    fonte(c.indicador_multas,c.descricao_multas));
+
+  groups.push(['Identificação e dados complementares',fields]);
+
+  const referencias=[];
+  for(const [k,label] of Object.entries({
+    uf_consulta:'UF da consulta',
+    codigo_marca_modelo:'Código de marca/modelo',
+    codigo_combustivel:'Código do combustível',
+    codigo_cor:'Código da cor',
+    codigo_tipo_veiculo:'Código do tipo de veículo',
+    codigo_especie:'Código da espécie',
+    codigo_categoria:'Código da categoria',
+    codigo_tipo_carroceria:'Código da carroceria',
+    codigo_municipio:'Código do município'
+  })){
+    const valor=texto(c[k]);
+    if(!valor)continue;
+    const key='campo_'+(++n);
+    v[key]=valor;
+    referencias.push([key,label]);
+  }
+  if(referencias.length)groups.push(['Referências cadastrais',referencias]);
+
+  if(adminDocumentoAutorizado){
+    const titular=[];
+    for(const [label,valor] of [
+      ['Nome do proprietário',texto(c.proprietario_nome)||ausente],
+      ['Tipo de documento',fonte(c.proprietario_codigo_tipo_documento,c.proprietario_tipo_documento)],
+      ['Documento do proprietário',texto(c.proprietario_documento)||ausente]
+    ]){
+      const key='campo_'+(++n);
+      v[key]=valor;
+      titular.push([key,label]);
+    }
+    groups.push(['Proprietário informado pela fonte',titular]);
+  }
+}
+if(codigo==='consulta_completa'){
+ const extras={
+  'Identificação veicular':{placa_anterior:'Placa anterior',chassi:'Chassi',renavam:'RENAVAM',motor:'Número do motor'},
+  'Características':{grupo:'Grupo',montagem:'Montagem',nacional:'Fabricação nacional'},
+  'Registro e licenciamento':{uf_destino:'UF de destino',emplacado_em:'Data do emplacamento',uf_faturamento:'UF do faturamento',ano_licenciamento:'Ano do licenciamento',via_crv:'Via do CRV'},
+  'Restrições':{restricao_descricao:'Descrição da restrição',descricao_limitada:'Descrições limitadas pela fonte'}
+ };
+ for(const [titulo,labels] of Object.entries(extras)){
+  const fields=[];
+  for(const i of r.itens){
+   if(!i||i.tipo!==titulo||!Object.hasOwn(labels,i.codigo))continue;
+   if(typeof i.descricao!=='string'&&typeof i.descricao!=='number')continue;
+   const key='campo_'+(++n);v[key]=String(i.descricao);fields.push([key,labels[i.codigo]]);
+  }
+  if(titulo==='Registro e licenciamento'){
+   const faltante=label=>{const key='campo_'+(++n);v[key]='***';fields.push([key,label]);};
+   if(!fields.some(([,label])=>label==='Data do emplacamento'))faltante('Data do emplacamento');
+   if(!fields.some(([,label])=>label==='Ano do licenciamento')&&(r.campos.licenciamento_validade==null||String(r.campos.licenciamento_validade).trim()===''))faltante('Ano/validade do licenciamento');
+  }
+  if(fields.length)groups.push([titulo,fields]);
+ }
+ }else if(codigo==='consulta_veicular_cadastral'){
+ const porTipo=new Map();
+ for(const i of r.itens){
+  if(!i||typeof i.tipo!=='string'||typeof i.codigo!=='string'||typeof i.descricao!=='string')continue;
+  if(!porTipo.has(i.tipo))porTipo.set(i.tipo,[]);
+  const key='campo_'+(++n);v[key]=i.descricao.trim()||'***';porTipo.get(i.tipo).push([key,i.codigo]);
+ }
+ for(const [tipo,fields] of porTipo)if(fields.length)groups.push([tipo,fields]);
+   }else if(codigo==='placa_senatran'){
+ const gruposBin=new Map();
+
+ for(const i of r.itens){
+  if(!i||!i.tipo||!i.codigo||i.descricao==null)continue;
+
+  if(!gruposBin.has(i.tipo)){
+   gruposBin.set(i.tipo,[]);
+  }
+
+  const key='campo_'+(++n);
+  v[key]=String(i.descricao);
+  gruposBin.get(i.tipo).push([key,i.codigo]);
+ }
+
+ for(const [titulo,campos] of gruposBin){
+  if(campos.length)groups.push([titulo,campos]);
+ }
+
+}else if(codigo==='renavam_placa_completo'){
+ for(const i of r.itens){if(!i||typeof i.tipo!=='string'||typeof i.descricao!=='string')continue;const fields=[];for(const parte of i.descricao.split(' | ')){const idx=parte.indexOf(': ');if(idx<1)continue;const rotulo=parte.slice(0,idx),valor=parte.slice(idx+2);if(!valor)continue;const key='campo_'+(++n);v[key]=valor;fields.push([key,rotulo]);}if(fields.length)groups.push([i.tipo,fields]);}
+
+ }else if(codigo==='historico_veicular_premium'){
+  const titulos={
+   'Leilão':{empresa:'Leiloeiro'},
+   'Indenização integral':{empresa:'Seguradora'},
+   'Remarketing de seguradora':{empresa:'Seguradora'},
+   'Referência FIPE':{codigo:'Código FIPE',data:'Data da consulta FIPE'},
+   'Grande frotista':{motivo:'Canal de negociação',descricao:'Quantidade de veículos',data:'Data da compra'},
+   'Quilometragem':{data:'Referência',descricao:'Quilometragem'},
+   'Atendimento de sinistro':{municipio:'Local',situacao:'Classificação'},
+   'Acidente detalhado':{municipio:'Local',situacao:'Tipo de sinistro'},
+   'Roubo ou furto':{municipio:'Local'},
+   'Registro judicial':{municipio:'Comarca'},
+   'Registro judicial detalhado':{municipio:'Comarca'},
+   'Circulação':{codigo:'Informação',descricao:'Descrição'},
+   'Alteração cadastral':{codigo:'Informação',descricao:'Descrição'},
+   'Flagrantes':{codigo:'Informação',descricao:'Resultado'},'Histórico DPVAT':{codigo:'Informação',descricao:'Quantidade'}
+  };
+  const detalhesObrigatorios={'Leilão':[['ano','Ano'],['data','Data do leilão'],['empresa','Leiloeiro'],['lote','Lote']],'Indenização integral':[['ano','Ano'],['empresa','Seguradora']]};
+  const gruposComDetalhe=new Set();
+  const adicionarCampo=(fields,label,x)=>{const key='campo_'+(++n);v[key]=detalheValido(x)?(typeof x==='boolean'?textoIndicador(x):String(x)):'***';fields.push([key,label]);};
+  for(const i of r.itens){
+   // Ignora objetos vazios do histórico, inclusive os gravados em versões anteriores.
+   if(!itemHistoricoValido(i))continue;
+   const fields=[],padrao=detalhesObrigatorios[i.tipo]||[];
+   for(const [k,label] of padrao)adicionarCampo(fields,label,i[k]);
+   for(const [k,x] of Object.entries(i)){
+    if(k==='tipo'||!cvLoteItemFields.has(k)||padrao.some(([campo])=>campo===k)||!detalheValido(x))continue;
+    adicionarCampo(fields,titulos[i.tipo]?.[k]||cvLoteLabel(k),x);
+   }
+   if(fields.length){groups.push([i.tipo,fields]);gruposComDetalhe.add(i.tipo);}
+  }
+  // Se o indicador é afirmativo, mas a fonte não forneceu detalhes, mantenha
+  // o indicador positivo e indique a ausência dos campos sem criar uma ocorrência fictícia.
+  for(const [k,tipo] of [['leilao','Leilão'],['indenizacao_integral','Indenização integral']]){
+   if(r.campos[k]!==true||gruposComDetalhe.has(tipo))continue;
+   const fields=[];
+   for(const [,label] of detalhesObrigatorios[tipo])adicionarCampo(fields,label,null);
+   groups.push([tipo+' - detalhes não fornecidos',fields]);
+  }
+ }else r.itens.forEach((i,n)=>addGroup('Registro '+(n+1),i,cvLoteItemFields));if(!groups.length)throw Error('Relatório vazio');return {v,groups};}
+
+ function cvBuildLocalizaPdfOriginal(report,titulo,filename){
+ if(!cvUuidPendente(report.protocolo)||
+    !Number.isFinite(new Date(report.stamp).getTime())||
+    !Array.isArray(report.secoes)||!report.secoes.length)
+    throw Error('Relatório inválido');
+
+ const W=794,H=1123,S=2,L=34,R=W-34,B=H-76,pages=[];
+ const ink='#182b39',muted='#51636e',accent='#203a4b',line='#d5dfe4';
+ let canvas,ctx,y,top;
+
+ const txt=(v,x,z,size=13,bold=false,color=ink)=>{
+  ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';
+  ctx.fillStyle=color;
+  ctx.textBaseline='alphabetic';
+  ctx.fillText(String(v),x,z);
+ };
+
+ function wrap(v,width,size,bold){
+  ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';
+  const lines=[];
+  for(const par of String(v??'').split('\n')){
+   let row='';
+   for(const word of par.split(/\s+/).filter(Boolean)){
+    const next=row?row+' '+word:word;
+    if(ctx.measureText(next).width<=width){row=next;continue;}
+    if(row){lines.push(row);row='';}
+    for(const ch of word){
+     if(row&&ctx.measureText(row+ch).width>width){
+      lines.push(row);row=ch;
+     }else row+=ch;
+    }
+   }
+   lines.push(row);
+  }
+  return lines;
+ }
+
+ function rect(x,z,w,h,c,border=false){
+  ctx.fillStyle=c;
+  ctx.fillRect(x,z,w,h);
+  if(border){
+   ctx.strokeStyle=line;
+   ctx.lineWidth=1;
+   ctx.strokeRect(x+.5,z+.5,w-1,h-1);
+  }
+ }
+
+ function page(){
+  canvas=document.createElement('canvas');
+  canvas.width=W*S;
+  canvas.height=H*S;
+  ctx=canvas.getContext('2d');
+  if(!ctx)throw Error('Canvas indisponível');
+  ctx.scale(S,S);
+
+  rect(0,0,W,H,'#ffffff');
+  rect(L,32,5,56,'#3196a8');
+  txt('CCV VEICULAR',49,56,23,true);
+  txt('CENTRAL DE CONSULTAS VEICULARES',49,76,10,false,muted);
+  rect(L,106,R-L,1,line);
+  txt(titulo.toUpperCase(),L,136,16,true,accent);
+
+  y=160;
+  for(const s of wrap(report.identificador||'',R-L,15,true)){
+   txt(s,L,y,15,true);
+   y+=19;
+  }
+
+  txt('Protocolo: '+report.protocolo,L,y+5,11,false,muted);
+  txt('Data/hora: '+cvDateOnly(report.stamp)+' às '+
+      cvTimeOnly(report.stamp)+' (Brasília)',L,y+22,11,false,muted);
+  y+=42;
+  top=y;
+ }
+
+ function finish(){
+  rect(L,H-58,R-L,1,line);
+  txt('Relatório informativo. *** = dado não informado pela fonte.',
+      L,H-39,11,false,muted);
+  txt('CCV VEICULAR • '+(pages.length+1),L,H-24,10,true,accent);
+
+  const b64=canvas.toDataURL('image/jpeg',.92).split(',')[1];
+  pages.push(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));
+ }
+
+ const headingHeight=name=>14+15*wrap(name,R-L-20,11,true).length;
+
+ function heading(name){
+  const ls=wrap(name,R-L-20,11,true);
+  const h=14+15*ls.length;
+  rect(L,y,R-L,h,accent);
+  ls.forEach((s,i)=>txt(s,L+10,y+17+15*i,11,true,'#ffffff'));
+  y+=h;
+ }
+
+ const fieldHeight=(label,value)=>
+  14+14*wrap(label,R-L-22,10,true).length+
+  16*wrap(value,R-L-22,13,true).length;
+
+ page();
+
+ for(const sec of report.secoes){
+  if(!Array.isArray(sec?.campos)||!sec.campos.length)continue;
+
+  const nome=String(sec.titulo||'Registro').toUpperCase();
+
+  const campos=sec.campos.map(c=>({
+   rotulo:String(c.rotulo||'Campo'),
+   valor:String(c.valor??'***')||'***'
+  }));
+
+  const hBloco=headingHeight(nome)+
+   campos.reduce((h,c)=>h+fieldHeight(c.rotulo,c.valor),0)+20;
+
+  if((hBloco<=B-top&&y+hBloco>B)||
+     (y+headingHeight(nome)+65>B)){
+   finish();
+   page();
+  }
+
+  heading(nome);
+
+  for(let i=0;i<campos.length;i++){
+   const c=campos[i];
+   const label=wrap(c.rotulo,R-L-22,10,true);
+   const value=wrap(c.valor,R-L-22,13,true);
+   const hLabel=14*label.length+14;
+   let at=0;
+
+   while(at<value.length){
+    if(y+hLabel+16>B){
+     finish();
+     page();
+     heading(nome+' (CONTINUAÇÃO)');
+    }
+
+    const n=Math.min(value.length-at,
+                     Math.floor((B-y-hLabel)/16));
+
+    if(n<1)throw Error('Campo extenso');
+
+    const h=hLabel+16*n;
+
+    rect(L,y,R-L,h,i%2?'#ffffff':'#f5f8fa',true);
+
+    label.forEach((s,j)=>
+     txt(s,L+11,y+13+j*14,10,true,muted));
+
+    value.slice(at,at+n).forEach((s,j)=>
+     txt(s,L+11,y+hLabel+16*j-2,13,true));
+
+    y+=h;
+    at+=n;
+
+    if(at<value.length){
+     finish();
+     page();
+     heading(nome+' (CONTINUAÇÃO)');
+    }
+   }
+  }
+
+  y+=20;
+ }
+
+ finish();
+
+ const enc=new TextEncoder(),chunks=[],offsets=[0];
+ let pos=0;
+
+ const add=v=>{
+  const b=typeof v==='string'?enc.encode(v):v;
+  chunks.push(b);
+  pos+=b.length;
+ };
+
+ const obj=(id,parts)=>{
+  offsets[id]=pos;
+  add(id+' 0 obj\n');
+  parts.forEach(add);
+  add('\nendobj\n');
+ };
+
+ add('%PDF-1.4\n');
+ obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);
+
+ obj(2,[
+  '<< /Type /Pages /Count '+pages.length+
+  ' /Kids ['+
+  pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>'
+ ]);
+
+ pages.forEach((jpg,i)=>{
+  const id=3+i*3;
+  const content='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
+
+  obj(id,[
+   '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+
+   (id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>'
+  ]);
+
+  obj(id+1,[
+   '<< /Type /XObject /Subtype /Image /Width '+W*S+
+   ' /Height '+H*S+
+   ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+
+   jpg.length+' >>\nstream\n',
+   jpg,
+   '\nendstream'
+  ]);
+
+  obj(id+2,[
+   '<< /Length '+enc.encode(content).length+' >>\nstream\n'+
+   content+'endstream'
+  ]);
+ });
+
+ const xref=pos;
+ add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+
+ for(let i=1;i<offsets.length;i++)
+  add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+
+ add('trailer\n<< /Size '+offsets.length+
+     ' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+
+ return {
+  blob:new Blob(chunks,{type:'application/pdf'}),
+  pages,
+  title:titulo,
+  filename
+ };
+}
+
+function cvBuildLocalizaCpfPdf(resultado,protocolo,stamp){
+ const cpf=String(resultado?.cpf||'').replace(/\D/g,'');
+ const pessoa=resultado?.pessoa||{};
+ const secoes=[];
+ const str=v=>{
+  if(v===null||v===undefined)return '';
+  if(typeof v==='boolean')return v?'Sim':'Não';
+  const s=String(v).trim();
+  if(!s||s==='null'||s==='undefined')return '';
+  if(/^true$/i.test(s))return 'Sim';
+  if(/^false$/i.test(s))return 'Não';
+  return s;
+ };
+ const fmtData=v=>{
+  const s=str(v);
+  const m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2})?))?/);
+  if(!m)return s;
+  return m[3]+'/'+m[2]+'/'+m[1]+(m[4]?' '+m[4]:'');
+ };
+ const fmtDoc=v=>{
+  const d=String(v||'').replace(/\D/g,'');
+  if(d.length===11)return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
+  if(d.length===14)return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5');
+  return str(v);
+ };
+ const fmtMoeda=v=>{
+  const n=Number(v);
+  return v!==null&&v!==undefined&&v!==''&&Number.isFinite(n)?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n):str(v);
+ };
+ const rotulos={cpf:'CPF',nome:'Nome completo',nome_mae:'Nome da mãe',nome_pai:'Nome do pai',data_nascimento:'Data de nascimento',sexo:'Sexo',nacionalidade:'Nacionalidade',estrangeiro:'Estrangeiro',rg:'RG',titulo_eleitor:'Título de eleitor',numero:'Número',categoria:'Categoria',uf:'UF',emissao:'Emissão',validade:'Validade',validade_vencida:'Validade vencida',renach:'RENACH',observacoes:'Observações',bloqueios:'Bloqueios',multas:'Multas',situacao_cadastral:'Situação cadastral',data_situacao_cadastral:'Data situação cadastral',data_inscricao:'Data de inscrição',data_atualizacao:'Última atualização',estado_civil:'Estado civil',municipio:'Município',residente_exterior:'Residente no exterior',renda:'Renda presumida',csb8:'Score CSB8',csb8_faixa:'Faixa CSB8',csba:'Score CSBA',csba_faixa:'Faixa CSBA',cbo:'CBO',profissao:'Profissão',ocupacao_principal:'Ocupação principal',tipo_ocupacao:'Tipo de ocupação',atual:'Ocupação atual'};
+ const fmtRotulo=k=>rotulos[k]||k.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+ const addBloco=(titulo,pares)=>{
+  const campos=[];
+  for(const [rotulo,val] of pares){
+   const txt=str(val);
+   if(txt)campos.push({rotulo,valor:txt});
+  }
+  if(campos.length)secoes.push({titulo,campos});
+ };
+ const addObj=(titulo,obj,ignorar=new Set())=>{
+  if(!obj||typeof obj!=='object'||Array.isArray(obj))return;
+  const pares=[];
+  for(const [k,val] of Object.entries(obj)){
+   if(ignorar.has(k)||val===null||val===undefined||typeof val==='object'||cvCampoTecnicoRelatorio(k,val))continue;
+   let v=val;
+   if(k==='cpf'||k==='documento')v=fmtDoc(val);
+   else if(k==='renda'||k==='valor_acao')v=fmtMoeda(val);
+   else if(k.startsWith('data')||k==='emissao'||k==='validade')v=fmtData(val);
+   pares.push([fmtRotulo(k),v]);
+  }
+  addBloco(titulo,pares);
+ };
+
+ // 1. Identificação e Documentos
+ addObj('Identificação',pessoa.identificacao);
+ const docs=pessoa.documentos||{};
+ addObj('Documentos',docs,new Set(['cnh']));
+ if(docs.cnh&&typeof docs.cnh==='object'){
+  addObj('CNH (Carteira Nacional de Habilitação)',docs.cnh,new Set(['exame_toxicologico']));
+  if(docs.cnh.exame_toxicologico)addObj('Exame Toxicológico',docs.cnh.exame_toxicologico);
+ }
+
+ // 2. Cadastro, Financeiro e Ocupação
+ const cad=pessoa.cadastro||{};
+ addObj('Dados Cadastrais',cad,new Set(['obito']));
+ if(cad.obito&&(cad.obito.ano||cad.obito.data))addObj('Óbito',cad.obito);
+ const fin=pessoa.financeiro||{};
+ addObj('Dados Financeiros',fin,new Set(['score']));
+ if(fin.score)addObj('Score de Crédito',fin.score);
+ addObj('Ocupação Profissional',pessoa.ocupacao,new Set(['historico_caged']));
+ if(Array.isArray(pessoa.ocupacao?.historico_caged)){
+  pessoa.ocupacao.historico_caged.forEach((item,i)=>addObj('Histórico CAGED '+(i+1),item));
+ }
+
+ // 3. Contatos (E-mails, Telefones e Endereços)
+ const cont=pessoa.contatos||{};
+ if(Array.isArray(cont.emails)&&cont.emails.length){
+  addBloco('E-mails',cont.emails.map((e,i)=>['E-mail '+(i+1),e]));
+ }
+ if(Array.isArray(cont.telefones)&&cont.telefones.length){
+  addBloco('Telefones',cont.telefones.map((t,i)=>['Telefone '+(i+1),typeof t==='object'?(t.telefone||t.numero||JSON.stringify(t)):t]));
+ }
+ if(Array.isArray(cont.enderecos)&&cont.enderecos.length){
+  cont.enderecos.forEach((end,i)=>{
+   if(!end||typeof end!=='object')return;
+   const cep=String(end.cep||'').replace(/\D/g,'');
+   addBloco('Endereço '+(i+1),[
+    ['Logradouro',end.logradouro],
+    ['Número',end.numero],
+    ['Complemento',end.complemento],
+    ['Bairro',end.bairro],
+    ['Cidade / UF',[str(end.cidade),str(end.uf)].filter(Boolean).join(' / ')],
+    ['CEP',cep.length===8?cep.replace(/(\d{5})(\d{3})/,'$1-$2'):cep]
+   ]);
+  });
+ }
+
+ // 4. Vínculos (Parentes e Vizinhos)
+ const vinc=pessoa.vinculos||{};
+ if(Array.isArray(vinc.parentes)&&vinc.parentes.length){
+  const pares=[];
+  vinc.parentes.forEach((p,i)=>{
+   if(p&&typeof p==='object'){
+    pares.push([str(p.vinculo)||'Parente '+(i+1),str(p.nome)+(p.cpf?' • CPF: '+fmtDoc(p.cpf):'')]);
+   }
+  });
+  addBloco('Parentes',pares);
+ }
+ if(Array.isArray(vinc.vizinhos)&&vinc.vizinhos.length){
+  const pares=[];
+  vinc.vizinhos.forEach((v,i)=>{
+   if(v&&typeof v==='object'){
+    pares.push(['Vizinho '+(i+1),str(v.nome)+(v.cpf?' • CPF: '+fmtDoc(v.cpf):'')]);
+   }
+  });
+  addBloco('Vizinhos',pares);
+ }
+
+ // 5. Veículos
+ if(Array.isArray(pessoa.veiculos)&&pessoa.veiculos.length){
+  pessoa.veiculos.forEach((veic,i)=>addObj('Veículo '+(i+1),veic));
+ }
+
+ // 6. Jurídico (Processos)
+ const procLista=pessoa.juridico?.processos?.itens;
+ if(Array.isArray(procLista)&&procLista.length){
+  procLista.forEach((proc,i)=>{
+   if(!proc||typeof proc!=='object')return;
+   const pares=[
+    ['Número do processo',proc.numero_processo],
+    ['Tribunal',proc.tribunal],
+    ['Classe',proc.classe],
+    ['Assunto',proc.assunto],
+    ['Data de ajuizamento',fmtData(proc.data_ajuizamento)],
+    ['Órgão julgador',proc.orgao_julgador],
+    ['Valor da ação',fmtMoeda(proc.valor_acao)],
+    ['Ativo',str(proc.ativo)]
+   ];
+   if(proc.ultimo_movimento&&typeof proc.ultimo_movimento==='object'){
+    pares.push(['Último movimento',fmtData(proc.ultimo_movimento.data)+' — '+str(proc.ultimo_movimento.descricao)]);
+   }
+   if(Array.isArray(proc.partes)){
+    proc.partes.forEach((pt,j)=>{
+     if(!pt||typeof pt!=='object')return;
+     const advs=Array.isArray(pt.representantes)?pt.representantes.map(a=>str(a.nome)+(a.oab?' (OAB '+str(a.oab)+')':'')).filter(Boolean).join('; '):'';
+     pares.push(['Parte '+(j+1)+' ('+str(pt.polo)+' - '+str(pt.tipo_parte)+')',str(pt.nome)+(pt.documento?' • Doc: '+fmtDoc(pt.documento):'')+(advs?' • Adv: '+advs:'')]);
+    });
+   }
+   addBloco('Processo Judicial '+(i+1),pares);
+  });
+ }
+
+ // 7. Segurança (Vazamentos)
+ const vaz=pessoa.seguranca?.vazamentos;
+ if(vaz&&typeof vaz==='object'){
+  addObj('Segurança e Vazamentos',vaz,new Set(['registros']));
+  if(Array.isArray(vaz.registros)){
+   vaz.registros.forEach((reg,i)=>addObj('Vazamento '+(i+1),reg));
+  }
+ }
+
+ if(!secoes.length)throw Error('Relatório vazio');
+ const titulo='Consulta Localiza CPF';
+const limpo={formato:'ccv_boavista_v1',titulo,cpf,secoes:cvSecoesSemTecnicos(secoes)};
+if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw Error('Protocolo inválido');
+
+const report={identificador:'CPF: '+cvBoaVistaCpfTexto(cpf),protocolo,stamp,
+  secoes:limpo.secoes.map(s=>({titulo:s.titulo,campos:s.campos.map(c=>({rotulo:c.rotulo,valor:c.valor||'***'}))})),
+  nota:'Relatório informativo. *** = dado não informado pela fonte.'};
+ const filename='CCV-Localiza-CPF-'+protocolo+'.pdf';
+return cvDocumentoLocal(titulo,filename,report,()=>{
+ return cvBuildLocalizaPdfOriginal(report,titulo,filename);
+});
+}
+
+ function cvBuildLocalizaNomePdf(resultado,nome,protocolo,stamp){
+
+ if(!Array.isArray(resultado?.secoes))
+  throw Error('Relatório inválido');
+
+ const secoes=[];
+
+ for(const secao of resultado.secoes){
+
+  const grupos=new Map();
+  const outros=[];
+
+  for(const campo of secao.campos||[]){
+
+   const rotulo=String(campo.rotulo||'Campo');
+   let valor=String(campo.valor??'***');
+
+if (/nasc/i.test(rotulo)) {
+  const data=valor.match(/^(\d{4})[-/](\d{2})[-/](\d{2})(?:[ T].*)?$/);
+  if(data) valor=`${data[3]}/${data[2]}/${data[1]}`;
+}
+
+   const m=rotulo.match(/^resultados\s+(\d+)\s*[—–-]\s*(.+)$/i);
+
+   if(m){
+    const numero=Number(m[1]);
+
+    if(!grupos.has(numero))
+     grupos.set(numero,[]);
+
+    grupos.get(numero).push({
+     rotulo:m[2],
+     valor
+    });
+
+   }else{
+    outros.push({rotulo,valor});
+   }
+  }
+
+  if(outros.length){
+   secoes.push({
+    titulo:secao.titulo,
+    campos:outros
+   });
+  }
+
+  for(const [numero,campos] of grupos){
+   secoes.push({
+    titulo:'Registro Localizado '+numero,
+    campos
+   });
+  }
+ }
+
+ const titulo='LOCALIZA NOME';
+ const filename='CCV-Nome-'+protocolo+'.pdf';
+
+ const report={
+  identificador:'Nome: '+String(nome||'').toUpperCase(),
+  protocolo,
+  stamp,
+  secoes:cvSecoesSemTecnicos(secoes),
+  nota:'Relatório informativo. *** = dado não informado pela fonte.'
+ };
+
+ return cvDocumentoLocal(titulo,filename,report,()=>{
+  return cvBuildLocalizaPdfOriginal(report,titulo,filename);
+ });
+}
+
+const cvBoaVistaTitulo='Consulta Boa Vista CPF';
+
+const cvBoaVistaCpfTexto=v=>String(v||'').replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
+
+function cvBoaVistaResultado(r,esperado){
+ if(r?.formato!=='ccv_boavista_v1'||!regCPF(r.cpf)||esperado&&r.cpf!==esperado||!Array.isArray(r.secoes)||!r.secoes.length||r.secoes.length>200)throw Error('Relatório inválido');
+ if(new TextEncoder().encode(JSON.stringify(r)).length>250000)throw Error('Relatório extenso');
+ let total=0;
+ for(const s of r.secoes){
+  if(typeof s?.titulo!=='string'||!s.titulo.trim()||s.titulo.length>250||!Array.isArray(s.campos))throw Error('Seção inválida');
+  for(const c of s.campos){
+   if(++total>1200||typeof c?.rotulo!=='string'||!c.rotulo.trim()||c.rotulo.length>1200||typeof c.valor!=='string'||c.valor.length>12000)throw Error('Campo inválido');
+  }
+ }
+ if(!total)throw Error('Relatório vazio');
+ return r;
+}
+
+function cvBuildBoaVistaPdf(resultado,protocolo,stamp){
+ const r=cvBoaVistaResultado(resultado);
+ const limpo={...r,secoes:cvSecoesSemTecnicos(r.secoes)};
+ if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw Error('Protocolo inválido');
+ const report={identificador:'CPF: '+cvBoaVistaCpfTexto(r.cpf),protocolo,stamp,
+  secoes:limpo.secoes.map(secao=>({titulo:secao.titulo,campos:secao.campos.map(campo=>({rotulo:campo.rotulo,valor:campo.valor||'***'}))})),
+  nota:'Relatório informativo. *** = dado não informado pela fonte.'};
+ return cvDocumentoLocal(cvBoaVistaTitulo,'CCV-Boa-Vista-CPF-'+protocolo+'.pdf',report,()=>cvBuildBoaVistaPdfOriginal(limpo,protocolo,stamp));
+}
+
+function cvBuildTelefonePdf(resultado,tel,protocolo,stamp){
+ if(resultado?.formato!=='ccv_telefone_v1'||!Array.isArray(resultado.secoes))throw Error('Relatório inválido');
+ const normalizarRotulo=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[_-]+/g,' ').trim();
+ const tecnico=/^(api|api central|api utilizada|api name|token|fornecedor|provider|endpoint|parametro utilizado|query fornecida|timestamp|message|status http|http status)$/;
+ const secoes=cvSecoesSemTecnicos(resultado.secoes).filter(s=>!tecnico.test(normalizarRotulo(s.titulo))).map(s=>{
+  let telefoneVisto=false;
+  return {titulo:String(s.titulo||'Resultado'),campos:(Array.isArray(s.campos)?s.campos:[]).filter(c=>{
+   const rotulo=normalizarRotulo(c.rotulo);
+   if(tecnico.test(rotulo)||rotulo==='status'&&/^[1-5]\d{2}$/.test(String(c.valor).trim()))return false;
+   if(rotulo==='telefone consultado'){if(telefoneVisto)return false;telefoneVisto=true;}
+   return true;
+  }).map(c=>({rotulo:String(c.rotulo||'Campo'),valor:String(c.valor??'***')}))};
+ }).filter(s=>s.campos.length);
+ const identificador='Telefone: '+tel.replace(/^(\d{2})(\d{4,5})(\d{4})$/,'($1) $2-$3');
+ const report={identificador,protocolo,stamp,secoes,nota:'Relatório informativo. *** = dado não informado pela fonte.'};
+ return cvDocumentoLocal('Consulta Telefone','CCV-Telefone-'+protocolo+'.pdf',report,()=>cvBuildTelefonePdfOriginal({secoes},protocolo,stamp,identificador));
+}
+
+function cvBuildTelefonePdfOriginal(r,protocolo,stamp,identificador){
+ if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw Error('Protocolo inválido');
+ const W=794,H=1123,scale=2,pages=[],L=34,R=W-34,limite=H-76;
+ const ink='#182b39',muted='#51636e',line='#d5dfe4',accent='#203a4b';
+ let canvas,ctx,y;
+ const txt=(t,x,yy,size=13,bold=false,color=ink)=>{ctx.fillStyle=color;ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';ctx.textBaseline='alphabetic';ctx.fillText(String(t),x,yy);};
+ function rect(x,yy,w,h,fill,stroke){if(fill){ctx.fillStyle=fill;ctx.fillRect(x,yy,w,h);}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.strokeRect(x+.5,yy+.5,w-1,h-1);}}
+ function wrap(t,max,size=13,bold=false){
+  ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';
+  const out=[];
+  for(const paragraph of String(t).split('\n')){
+   let row='';
+   for(const word of paragraph.split(/\s+/).filter(Boolean)){
+    const next=row?row+' '+word:word;
+    if(ctx.measureText(next).width<=max){row=next;continue;}
+    if(row){out.push(row);row='';}
+    for(const ch of word){if(row&&ctx.measureText(row+ch).width>max){out.push(row);row=ch;}else row+=ch;}
+   }
+   out.push(row);
+  }
+  return out;
+ }
+ function page(){
+  canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;
+  ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas indisponível');ctx.scale(scale,scale);
+  rect(0,0,W,H,'#ffffff');rect(L,32,5,56,'#3196a8');txt('CCV VEICULAR',49,56,23,true);txt('CENTRAL DE CONSULTAS VEICULARES',49,76,10,false,muted);
+  rect(L,106,R-L,1,line);txt('CONSULTA TELEFONE',L,136,16,true,accent);
+  txt(identificador,L,165,18,true);
+  txt('Protocolo: '+protocolo,L,188,11,false,muted);
+  txt('Data/hora: '+cvDateOnly(stamp)+' às '+cvTimeOnly(stamp)+' (Brasília)',L,205,11,false,muted);y=222;
+ }
+ function finish(){
+  rect(L,H-58,R-L,1,line);txt('Relatório informativo. *** = dado não informado pela fonte.',L,H-39,11,false,muted);
+  txt('CCV VEICULAR  •  '+(pages.length+1),L,H-24,10,true,accent);
+  const b64=canvas.toDataURL('image/jpeg',.92).split(',')[1];pages.push(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));
+ }
+ function heading(name){
+  const ls=wrap(name.toUpperCase(),R-L-20,11,true),h=12+15*ls.length;
+  rect(L,y,R-L,h,accent);ls.forEach((l,n)=>txt(l,L+10,y+15+n*15,11,true,'#ffffff'));y+=h;
+ }
+ page();
+ for(const secao of r.secoes){
+  if(y+90>limite){finish();page();}
+  heading(secao.titulo);
+  let i=0;
+  for(const campo of secao.campos){
+   const ll=wrap(campo.rotulo,R-L-22,10,true),vl=wrap(campo.valor||'***',R-L-22,14,true);
+   // Campos extensos continuam na página seguinte, sem cortar o texto.
+   let cursor=0;
+   while(cursor<vl.length){
+    const caption=cursor===0?ll:wrap(campo.rotulo+' (continuação)',R-L-22,10,true);
+    const top=13+14*caption.length;
+    if(y+top+17+10>limite){finish();page();heading(secao.titulo+' (continuação)');}
+    const quant=Math.min(vl.length-cursor,Math.floor((limite-y-top-10)/17));
+    if(quant<=0)throw Error('Campo extenso');
+    const h=top+quant*17+10;
+    rect(L,y,R-L,h,i%2===0?'#f5f8fa':'#ffffff',line);
+    caption.forEach((l,n)=>txt(l,L+11,y+15+n*14,10,true,muted));
+    vl.slice(cursor,cursor+quant).forEach((l,n)=>txt(l,L+11,y+top+15+n*17,14,true));
+    y+=h;cursor+=quant;
+    if(cursor<vl.length){finish();page();heading(secao.titulo+' (continuação)');}
+   }
+   i++;
+  }
+  y+=10;
+ }
+ finish();
+ const enc=new TextEncoder(),chunks=[],offsets=[0];let pos=0;
+ const add=b=>{const x=typeof b==='string'?enc.encode(b):b;chunks.push(x);pos+=x.length;};
+ const obj=(id,parts)=>{offsets[id]=pos;add(id+' 0 obj\n');for(const p of parts)add(p);add('\nendobj\n');};
+ add('%PDF-1.4\n');obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);obj(2,['<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>']);
+ pages.forEach((jpg,i)=>{const id=3+i*3;obj(id,['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>']);obj(id+1,['<< /Type /XObject /Subtype /Image /Width '+(W*scale)+' /Height '+(H*scale)+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n',jpg,'\nendstream']);const content='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';obj(id+2,['<< /Length '+enc.encode(content).length+' >>\nstream\n'+content+'endstream']);});
+ const xref=pos;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+ for(let i=1;i<offsets.length;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ return {blob:new Blob(chunks,{type:'application/pdf'}),pages,filename:'CCV-Telefone-'+protocolo+'.pdf',title:'Consulta Telefone'};
+}
+
+function cvBuildBoaVistaPdfOriginal(resultado,protocolo,stamp){
+ const r=cvBoaVistaResultado(resultado);
+ if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw Error('Protocolo inválido');
+ const W=794,H=1123,scale=2,pages=[],L=34,R=W-34,limite=H-76;
+ const ink='#182b39',muted='#51636e',line='#d5dfe4',accent='#203a4b';
+ let canvas,ctx,y;
+ const txt=(t,x,yy,size=13,bold=false,color=ink)=>{ctx.fillStyle=color;ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';ctx.textBaseline='alphabetic';ctx.fillText(String(t),x,yy);};
+ function rect(x,yy,w,h,fill,stroke){if(fill){ctx.fillStyle=fill;ctx.fillRect(x,yy,w,h);}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.strokeRect(x+.5,yy+.5,w-1,h-1);}}
+ function wrap(t,max,size=13,bold=false){
+  ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';
+  const out=[];
+  for(const paragraph of String(t).split('\n')){
+   let row='';
+   for(const word of paragraph.split(/\s+/).filter(Boolean)){
+    const next=row?row+' '+word:word;
+    if(ctx.measureText(next).width<=max){row=next;continue;}
+    if(row){out.push(row);row='';}
+    for(const ch of word){if(row&&ctx.measureText(row+ch).width>max){out.push(row);row=ch;}else row+=ch;}
+   }
+   out.push(row);
+  }
+  return out;
+ }
+ function page(){
+  canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;
+  ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas indisponível');ctx.scale(scale,scale);
+  rect(0,0,W,H,'#ffffff');rect(L,32,5,56,'#3196a8');txt('CCV VEICULAR',49,56,23,true);txt('CENTRAL DE CONSULTAS VEICULARES',49,76,10,false,muted);
+  rect(L,106,R-L,1,line);txt((resultado.titulo||cvBoaVistaTitulo).toUpperCase(),L,136,16,true,accent);
+
+  txt('CPF: '+cvBoaVistaCpfTexto(r.cpf),L,165,18,true);
+  txt('Protocolo: '+protocolo,L,188,11,false,muted);
+  txt('Data/hora: '+cvDateOnly(stamp)+' às '+cvTimeOnly(stamp)+' (Brasília)',L,205,11,false,muted);y=222;
+ }
+ function finish(){
+  rect(L,H-58,R-L,1,line);txt('Relatório informativo. *** = dado não informado pela fonte.',L,H-39,11,false,muted);
+  txt('CCV VEICULAR  •  '+(pages.length+1),L,H-24,10,true,accent);
+  const b64=canvas.toDataURL('image/jpeg',.92).split(',')[1];pages.push(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));
+ }
+ function heading(name){
+  const ls=wrap(name.toUpperCase(),R-L-20,11,true),h=12+15*ls.length;
+  rect(L,y,R-L,h,accent);ls.forEach((l,n)=>txt(l,L+10,y+15+n*15,11,true,'#ffffff'));y+=h;
+ }
+ page();
+ for(const secao of r.secoes){
+  if(y+90>limite){finish();page();}
+  heading(secao.titulo);
+  let i=0;
+  for(const campo of secao.campos){
+   const ll=wrap(campo.rotulo,R-L-22,10,true),vl=wrap(campo.valor||'***',R-L-22,14,true);
+   // Campos extensos continuam na página seguinte, sem cortar o texto.
+   let cursor=0;
+   while(cursor<vl.length){
+    const caption=cursor===0?ll:wrap(campo.rotulo+' (continuação)',R-L-22,10,true);
+    const top=13+14*caption.length;
+    if(y+top+17+10>limite){finish();page();heading(secao.titulo+' (continuação)');}
+    const quant=Math.min(vl.length-cursor,Math.floor((limite-y-top-10)/17));
+    if(quant<=0)throw Error('Campo extenso');
+    const h=top+quant*17+10;
+    rect(L,y,R-L,h,i%2===0?'#f5f8fa':'#ffffff',line);
+    caption.forEach((l,n)=>txt(l,L+11,y+15+n*14,10,true,muted));
+    vl.slice(cursor,cursor+quant).forEach((l,n)=>txt(l,L+11,y+top+15+n*17,14,true));
+    y+=h;cursor+=quant;
+    if(cursor<vl.length){finish();page();heading(secao.titulo+' (continuação)');}
+   }
+   i++;
+  }
+  y+=10;
+ }
+ finish();
+ const enc=new TextEncoder(),chunks=[],offsets=[0];let pos=0;
+ const add=b=>{const x=typeof b==='string'?enc.encode(b):b;chunks.push(x);pos+=x.length;};
+ const obj=(id,parts)=>{offsets[id]=pos;add(id+' 0 obj\n');for(const p of parts)add(p);add('\nendobj\n');};
+ add('%PDF-1.4\n');obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);obj(2,['<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>']);
+ pages.forEach((jpg,i)=>{const id=3+i*3;obj(id,['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>']);obj(id+1,['<< /Type /XObject /Subtype /Image /Width '+(W*scale)+' /Height '+(H*scale)+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n',jpg,'\nendstream']);const content='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';obj(id+2,['<< /Length '+enc.encode(content).length+' >>\nstream\n'+content+'endstream']);});
+ const xref=pos;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+ for(let i=1;i<offsets.length;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ return {blob:new Blob(chunks,{type:'application/pdf'}),pages,filename:'CCV-Boa-Vista-CPF-'+protocolo+'.pdf',title:cvBoaVistaTitulo};
+}
+
+const cvBoaVistaPjTitulo='Consulta Boa Vista PJ';
+
+const cvBoaVistaPjCnpjTexto=v=>{
+ const d=String(v||'').replace(/\D/g,'').slice(0,14);
+ return d.slice(0,2)+(d.length>2?'.'+d.slice(2,5):'')+(d.length>5?'.'+d.slice(5,8):'')+(d.length>8?'/'+d.slice(8,12):'')+(d.length>12?'-'+d.slice(12,14):'');
+};
+
+function cvBoaVistaPjCnpjValido(c){
+ if(typeof c!=='string'||!/^\d{14}$/.test(c)||/^(\d)\1{13}$/.test(c))return false;
+ const dig=(n)=>{let sum=0;for(let i=0;i<n;i++)sum+=Number(c[i])*(2+(n-1-i)%8);const resto=sum%11;return resto<2?0:11-resto;};
+ return dig(12)===Number(c[12])&&dig(13)===Number(c[13]);
+}
+
+function cvBoaVistaPjResultado(r,esperado){
+ if(r?.formato!=='ccv_boavista_pj_v1'||!cvBoaVistaPjCnpjValido(r.cnpj)||esperado&&r.cnpj!==esperado||!Array.isArray(r.secoes)||!r.secoes.length||r.secoes.length>1200)throw Error('Relatório inválido');
+ if(new TextEncoder().encode(JSON.stringify(r)).length>250000)throw Error('Relatório extenso');
+ let total=0;
+ for(const s of r.secoes){
+  if(typeof s?.titulo!=='string'||!s.titulo.trim()||s.titulo.length>250||!Array.isArray(s.campos))throw Error('Seção inválida');
+  for(const c of s.campos){
+   if(++total>1200||typeof c?.rotulo!=='string'||!c.rotulo.trim()||c.rotulo.length>1200||typeof c.valor!=='string'||c.valor.length>12000)throw Error('Campo inválido');
+  }
+ }
+ if(!total)throw Error('Relatório vazio');
+ return r;
+}
+
+function cvBuildBoaVistaPjPdf(resultado,protocolo,stamp){
+ const r=cvBoaVistaPjResultado(resultado);
+ const limpo={...r,secoes:cvSecoesSemTecnicos(r.secoes)};
+ if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw Error('Protocolo inválido');
+ const report={identificador:'CNPJ: '+cvBoaVistaPjCnpjTexto(r.cnpj),protocolo,stamp,
+  secoes:limpo.secoes.map(secao=>({titulo:secao.titulo,campos:secao.campos.map(campo=>({rotulo:campo.rotulo,valor:campo.valor||'***'}))})),
+  nota:'Relatório informativo. *** = dado não informado pela fonte.'};
+ return cvDocumentoLocal(cvBoaVistaPjTitulo,'CCV-Boa-Vista-PJ-'+protocolo+'.pdf',report,()=>cvBuildBoaVistaPjPdfOriginal(limpo,protocolo,stamp));
+}
+
+function cvBuildBoaVistaPjPdfOriginal(resultado,protocolo,stamp){
+ const r=cvBoaVistaPjResultado(resultado);
+ if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw Error('Protocolo inválido');
+ const W=794,H=1123,scale=2,pages=[],L=34,R=W-34,limite=H-76;
+ const ink='#182b39',muted='#51636e',line='#d5dfe4',accent='#203a4b';
+ let canvas,ctx,y;
+ const txt=(t,x,yy,size=13,bold=false,color=ink)=>{ctx.fillStyle=color;ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';ctx.textBaseline='alphabetic';ctx.fillText(String(t),x,yy);};
+ function rect(x,yy,w,h,fill,stroke){if(fill){ctx.fillStyle=fill;ctx.fillRect(x,yy,w,h);}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.strokeRect(x+.5,yy+.5,w-1,h-1);}}
+ function wrap(t,max,size=13,bold=false){
+  ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';
+  const out=[];
+  for(const paragraph of String(t).split('\n')){
+   let row='';
+   for(const word of paragraph.split(/\s+/).filter(Boolean)){
+    const next=row?row+' '+word:word;
+    if(ctx.measureText(next).width<=max){row=next;continue;}
+    if(row){out.push(row);row='';}
+    for(const ch of word){if(row&&ctx.measureText(row+ch).width>max){out.push(row);row=ch;}else row+=ch;}
+   }
+   out.push(row);
+  }
+  return out;
+ }
+ function page(){
+  canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;
+  ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas indisponível');ctx.scale(scale,scale);
+  rect(0,0,W,H,'#ffffff');rect(L,32,5,56,'#3196a8');txt('CCV VEICULAR',49,56,23,true);txt('CENTRAL DE CONSULTAS VEICULARES',49,76,10,false,muted);
+  rect(L,106,R-L,1,line);txt((resultado.titulo||cvBoaVistaTitulo).toUpperCase(),L,136,16,true,accent);
+  txt('CNPJ: '+cvBoaVistaPjCnpjTexto(r.cnpj),L,165,18,true);
+  txt('Protocolo: '+protocolo,L,188,11,false,muted);
+  txt('Data/hora: '+cvDateOnly(stamp)+' às '+cvTimeOnly(stamp)+' (Brasília)',L,205,11,false,muted);y=222;
+ }
+ function finish(){
+  rect(L,H-58,R-L,1,line);txt('Relatório informativo. *** = dado não informado pela fonte.',L,H-39,11,false,muted);
+  txt('CCV VEICULAR  •  '+(pages.length+1),L,H-24,10,true,accent);
+  const b64=canvas.toDataURL('image/jpeg',.92).split(',')[1];pages.push(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));
+ }
+ function heading(name){
+  const ls=wrap(name.toUpperCase(),R-L-20,11,true),h=12+15*ls.length;
+  rect(L,y,R-L,h,accent);ls.forEach((l,n)=>txt(l,L+10,y+15+n*15,11,true,'#ffffff'));y+=h;
+ }
+ page();
+ for(const secao of r.secoes){
+  if(y+90>limite){finish();page();}
+  heading(secao.titulo);
+  let i=0;
+  for(const campo of secao.campos){
+   const ll=wrap(campo.rotulo,R-L-22,10,true),vl=wrap(campo.valor||'***',R-L-22,14,true);
+   // Campos extensos continuam na página seguinte, sem cortar o texto.
+   let cursor=0;
+   while(cursor<vl.length){
+    const caption=cursor===0?ll:wrap(campo.rotulo+' (continuação)',R-L-22,10,true);
+    const top=13+14*caption.length;
+    if(y+top+17+10>limite){finish();page();heading(secao.titulo+' (continuação)');}
+    const quant=Math.min(vl.length-cursor,Math.floor((limite-y-top-10)/17));
+    if(quant<=0)throw Error('Campo extenso');
+    const h=top+quant*17+10;
+    rect(L,y,R-L,h,i%2===0?'#f5f8fa':'#ffffff',line);
+    caption.forEach((l,n)=>txt(l,L+11,y+15+n*14,10,true,muted));
+    vl.slice(cursor,cursor+quant).forEach((l,n)=>txt(l,L+11,y+top+15+n*17,14,true));
+    y+=h;cursor+=quant;
+    if(cursor<vl.length){finish();page();heading(secao.titulo+' (continuação)');}
+   }
+   i++;
+  }
+  y+=10;
+ }
+ finish();
+ const enc=new TextEncoder(),chunks=[],offsets=[0];let pos=0;
+ const add=b=>{const x=typeof b==='string'?enc.encode(b):b;chunks.push(x);pos+=x.length;};
+ const obj=(id,parts)=>{offsets[id]=pos;add(id+' 0 obj\n');for(const p of parts)add(p);add('\nendobj\n');};
+ add('%PDF-1.4\n');obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);obj(2,['<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>']);
+ pages.forEach((jpg,i)=>{const id=3+i*3;obj(id,['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>']);obj(id+1,['<< /Type /XObject /Subtype /Image /Width '+(W*scale)+' /Height '+(H*scale)+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n',jpg,'\nendstream']);const content='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';obj(id+2,['<< /Length '+enc.encode(content).length+' >>\nstream\n'+content+'endstream']);});
+ const xref=pos;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+ for(let i=1;i<offsets.length;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ return {blob:new Blob(chunks,{type:'application/pdf'}),pages,filename:'CCV-Boa-Vista-PJ-'+protocolo+'.pdf',title:cvBoaVistaPjTitulo};
+}
+
+const cvCnhHistoricoTitulo='CNH Histórico Completo';
+
+function cvCnhHistoricoResultado(r,esperado){
+ if(r?.formato!=='ccv_cnh_historico_v1'||r.fontes_confirmadas!==3||
+    !Array.isArray(r.secoes)||r.secoes.length!==4)throw Error('Relatório inválido');
+ if(new TextEncoder().encode(JSON.stringify(r)).length>100000)throw Error('Relatório extenso');
+ let total=0,mascara=null;
+ const secoes=r.secoes.map(s=>{
+  if(typeof s?.titulo!=='string'||!s.titulo.trim()||s.titulo.length>250||!Array.isArray(s.campos))throw Error('Seção inválida');
+  return {titulo:s.titulo,campos:s.campos.map(c=>{
+   if(++total>100||typeof c?.rotulo!=='string'||!c.rotulo.trim()||c.rotulo.length>250||
+      typeof c.valor!=='string'||c.valor.length>500)throw Error('Campo inválido');
+      if(c.rotulo==='CPF consultado'){
+    if(mascara!==null||!/^(?:\d{3}\.\d{3}\.\d{3}-\d{2}|\*\*\*\.\*\*\*\.\*\*\*-\d{2})$/.test(c.valor))throw Error('CPF não confirmado');
+    mascara=c.valor;
+   }
+
+   return {rotulo:c.rotulo,valor:c.valor||'***'};
+  })};
+ });
+ if(!total||!mascara||esperado&&mascara!==esperado)throw Error('Relatório incompatível');
+ return {formato:r.formato,fontes_confirmadas:3,cpf_mascarado:mascara,secoes};
+}
+
+function cvBuildCnhHistoricoPdf(resultado,protocolo,stamp,esperado){
+ const r=cvCnhHistoricoResultado(resultado,esperado);
+ const limpo={...r,secoes:cvSecoesSemTecnicos(r.secoes)};
+ if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw Error('Protocolo inválido');
+ const report={identificador:'CPF: '+r.cpf_mascarado,protocolo,stamp,
+  secoes:limpo.secoes.map(secao=>({titulo:secao.titulo,campos:secao.campos.filter(c=>c.rotulo!=='CPF consultado')})),
+  nota:'Relatório informativo. Não substitui documento oficial. *** = dado não informado pela fonte.'};
+ return cvDocumentoLocal(cvCnhHistoricoTitulo,'CCV-CNH-Historico-'+protocolo+'.pdf',report,()=>cvBuildCnhHistoricoPdfOriginal(limpo,protocolo,stamp));
+}
+
+function cvBuildCnhHistoricoPdfOriginal(resultado,protocolo,stamp){
+ const r=cvCnhHistoricoResultado(resultado);
+ if(!cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))throw Error('Protocolo inválido');
+ const W=794,H=1123,scale=2,pages=[],L=34,R=W-34,limite=H-76;
+ const ink='#182b39',muted='#51636e',line='#d5dfe4',accent='#203a4b';
+ let canvas,ctx,y;
+ const txt=(t,x,yy,size=13,bold=false,color=ink)=>{ctx.fillStyle=color;ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';ctx.textBaseline='alphabetic';ctx.fillText(String(t),x,yy);};
+ function rect(x,yy,w,h,fill,stroke){if(fill){ctx.fillStyle=fill;ctx.fillRect(x,yy,w,h);}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.strokeRect(x+.5,yy+.5,w-1,h-1);}}
+ function wrap(t,max,size=13,bold=false){
+  ctx.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';
+  const out=[];
+  for(const paragraph of String(t).split('\n')){
+   let row='';
+   for(const word of paragraph.split(/\s+/).filter(Boolean)){
+    const next=row?row+' '+word:word;
+    if(ctx.measureText(next).width<=max){row=next;continue;}
+    if(row){out.push(row);row='';}
+    for(const ch of word){if(row&&ctx.measureText(row+ch).width>max){out.push(row);row=ch;}else row+=ch;}
+   }
+   out.push(row);
+  }
+  return out;
+ }
+ function page(){
+  canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;
+  ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas indisponível');ctx.scale(scale,scale);
+  rect(0,0,W,H,'#ffffff');rect(L,32,5,56,'#3196a8');txt('CCV VEICULAR',49,56,23,true);txt('CENTRAL DE CONSULTAS VEICULARES',49,76,10,false,muted);
+  rect(L,106,R-L,1,line);txt(cvCnhHistoricoTitulo.toUpperCase(),L,136,16,true,accent);
+  txt('CPF: '+r.cpf_mascarado,L,165,18,true);
+  txt('Protocolo: '+protocolo,L,188,11,false,muted);
+  txt('Data/hora: '+cvDateOnly(stamp)+' às '+cvTimeOnly(stamp)+' (Brasília)',L,205,11,false,muted);y=222;
+ }
+ function finish(){
+  rect(L,H-58,R-L,1,line);txt('Relatório informativo. *** = dado não informado pela fonte.',L,H-39,11,false,muted);
+  txt('CCV VEICULAR  •  '+(pages.length+1),L,H-24,10,true,accent);
+  const b64=canvas.toDataURL('image/jpeg',.92).split(',')[1];pages.push(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));
+ }
+ function heading(name){
+  const ls=wrap(name.toUpperCase(),R-L-20,11,true),h=12+15*ls.length;
+  rect(L,y,R-L,h,accent);ls.forEach((l,n)=>txt(l,L+10,y+15+n*15,11,true,'#ffffff'));y+=h;
+ }
+ page();
+ for(const secao of r.secoes){
+  if(y+90>limite){finish();page();}
+  heading(secao.titulo);
+  let i=0;
+  for(const campo of secao.campos){
+   if(campo.rotulo==='CPF consultado')continue;
+   const ll=wrap(campo.rotulo,R-L-22,10,true),vl=wrap(campo.valor||'***',R-L-22,14,true);
+   // Campos extensos continuam na página seguinte, sem cortar o texto.
+   let cursor=0;
+   while(cursor<vl.length){
+    const caption=cursor===0?ll:wrap(campo.rotulo+' (continuação)',R-L-22,10,true);
+    const top=13+14*caption.length;
+    if(y+top+17+10>limite){finish();page();heading(secao.titulo+' (continuação)');}
+    const quant=Math.min(vl.length-cursor,Math.floor((limite-y-top-10)/17));
+    if(quant<=0)throw Error('Campo extenso');
+    const h=top+quant*17+10;
+    rect(L,y,R-L,h,i%2===0?'#f5f8fa':'#ffffff',line);
+    caption.forEach((l,n)=>txt(l,L+11,y+15+n*14,10,true,muted));
+    vl.slice(cursor,cursor+quant).forEach((l,n)=>txt(l,L+11,y+top+15+n*17,14,true));
+    y+=h;cursor+=quant;
+    if(cursor<vl.length){finish();page();heading(secao.titulo+' (continuação)');}
+   }
+   i++;
+  }
+  y+=10;
+ }
+ finish();
+ const enc=new TextEncoder(),chunks=[],offsets=[0];let pos=0;
+ const add=b=>{const x=typeof b==='string'?enc.encode(b):b;chunks.push(x);pos+=x.length;};
+ const obj=(id,parts)=>{offsets[id]=pos;add(id+' 0 obj\n');for(const p of parts)add(p);add('\nendobj\n');};
+ add('%PDF-1.4\n');obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);obj(2,['<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>']);
+ pages.forEach((jpg,i)=>{const id=3+i*3;obj(id,['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>']);obj(id+1,['<< /Type /XObject /Subtype /Image /Width '+(W*scale)+' /Height '+(H*scale)+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n',jpg,'\nendstream']);const content='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';obj(id+2,['<< /Length '+enc.encode(content).length+' >>\nstream\n'+content+'endstream']);});
+ const xref=pos;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+ for(let i=1;i<offsets.length;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ return {blob:new Blob(chunks,{type:'application/pdf'}),pages,filename:'CCV-CNH-Historico-'+protocolo+'.pdf',title:cvCnhHistoricoTitulo};
+}
+
+function gruposAvisoFotosHistoricas(v,groups){
+ v.fotos_historicas_aviso='Nenhuma fotografia foi armazenada nesta consulta. Não é necessário refazer a consulta para acessar os dados existentes.';
+ groups.push(['Registros fotográficos',[['fotos_historicas_aviso','Situação']]]);
+}
+
+function cvChassiTestePermitido(){return adminDocumentoAutorizado;}
+
+function cvRelatorioFrota(r,documento,protocolo,stamp){
+ if(!cvChassiTestePermitido()||r?.formato!=='ccv_frota_v1'||!Array.isArray(r.veiculos))throw Error('Frota inválida');
+ const texto=x=>typeof x==='boolean'?(x?'Sim':'Não'):typeof x==='number'&&Number.isFinite(x)?String(x):typeof x==='string'&&x.trim()?x.trim():'Não informado';
+ const docTexto=x=>{
+  const t=texto(x),n=t.replace(/\D/g,'');
+  if(!/^[0-9.\/ -]+$/.test(t))return t;
+  return n.length===11?cvBoaVistaCpfTexto(n):n.length===14?cvBoaVistaPjCnpjTexto(n):t;
+ };
+ const secoes=[];
+ function bloco(titulo,pares,veiculo=''){
+  const campos=pares.map(([rotulo,x])=>({rotulo,valor:texto(x)}));
+  secoes.push({titulo,campos,veiculo});
+ }
+ const lista=r.veiculos.filter(v=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length);
+ const original=r.documento??r.documento_consultado??r.consulta?.documento??documento;
+ const digits=String(original??'').replace(/\D/g,'');
+ const tipo=digits.length===11?'CPF':digits.length===14?'CNPJ':r.tipo_documento??r.consulta?.tipo??(['CPF','CNPJ'].includes(documento)?documento:null);
+ const total=r.consulta?.total_veiculos??r.total_veiculos??r.quantidade_veiculos;
+ const resumo=[['Tipo de documento',tipo],['Documento consultado',digits.length===11||digits.length===14?docTexto(original):null],['Total informado',total],['Veículos detalhados',lista.length]];
+ if(lista.length!==r.veiculos.length||(total!=null&&Number(total)!==lista.length))resumo.push(['Cobertura','A quantidade recebida para detalhamento difere do total ou há registros incompletos.']);
+ bloco('Resumo da frota',resumo);
+ function pessoas(t,veiculo=''){
+  for(const [k,titulo] of [['proprietario','Proprietário'],['possuidor','Possuidor']]){
+   const p=t?.[k];if(!p||typeof p!=='object')continue;
+   const pares=[['Nome ou razão social',p.nome],['Tipo de documento',p.tipo_documento??p.documento_tipo],['CPF ou CNPJ',docTexto(p.documento)]];
+   const end=p.enderecos??p.endereco;
+   const enderecos=Array.isArray(end)?end:end?[end]:[];
+   enderecos.forEach((e,i)=>{
+    const valor=e&&typeof e==='object'?['tipo','logradouro','numero','complemento','bairro','municipio','cidade','uf','cep'].map(c=>e[c]).filter(v=>typeof v==='string'||typeof v==='number').join(' • '):e;
+    pares.push(['Endereço '+(i+1),valor]);
+   });
+   bloco(titulo,pares,veiculo);
+  }
+ }
+ pessoas(r.titularidade??r);
+ lista.forEach((v,i)=>{
+  const id=v.identificacao??{},c=v.caracteristicas??{},a=v.atualizacao??{},f=v.faturamento??{},l=v.licenciamento??{},rest=v.restricoes??{},crv=v.documentos?.crv??{},crlv=v.documentos?.crlv??{};
+  const placa=id.placa??v.placa;
+  const veiculo='Veículo '+(i+1)+(placa?' • '+texto(placa):'');
+  const sec=(nome,pares)=>bloco(nome,pares,veiculo);
+  sec('Identificação',[
+   ['Placa',placa],['Placa pré-Mercosul',id.placa_pre_mercosul],['Chassi',id.chassi],['RENAVAM',id.renavam],['Situação',id.situacao],['Município',id.municipio],['UF',id.uf],['UF de jurisdição',id.jurisdicao_uf],['Pré-cadastro de emplacamento',id.precadastro_emplacamento],['Data do emplacamento',id.data_emplacamento]
+  ]);
+  sec('Características',[
+   ['Marca e modelo',c.marca_modelo],['Grupo',c.grupo],['Tipo',c.tipo],['Espécie',c.especie],['Carroceria',c.carroceria],['Cor',c.cor],['Combustível',c.combustivel],['Categoria',c.categoria],['Montagem',c.montagem],['Ano de fabricação',c.ano_fabricacao],['Mês de fabricação',c.mes_fabricacao],['Ano modelo',c.ano_modelo],['Fabricação nacional',c.nacional],['Chassi remarcado',c.remarcacao_chassi],['Número do motor',c.numero_motor],['Potência',c.potencia],['Cilindradas',c.cilindrada??c.cilindradas],['Lotação',c.lotacao],['Eixos',c.eixos],['Peso bruto total',c.peso_bruto_total],['Capacidade de carga',c.capacidade_carga],['Capacidade de tração',c.capacidade_tracao]
+  ]);
+  sec('Faturamento',[['Tipo de documento',f.tipo_documento],['Documento',docTexto(f.documento)],['UF de faturamento',f.uf],['UF de destino',f.uf_destino]]);
+  sec('Documentos do veículo',[
+   ['Número do CRV',crv.numero],['Sequência do CRV',crv.sequencia],['Via do CRV',crv.via],['Emissão do CRV',crv.emissao],['Número do CRLV',crlv.numero],['Via do CRLV',crlv.via],['Emissão do CRLV',crlv.emissao]
+  ]);
+  sec('Licenciamento',[['Último licenciamento',l.ano_ultimo],['Validade',l.validade],['Valor do IPVA',l.valor_ipva],['Licenciado para circulação',l.licenciado_circulacao]]);
+  sec('Atualização',[['Veículo',a.veiculo],['Atualização do veículo',a.veiculo_em],['Replicação',a.replicacao],['Roubo / furto',a.roubo_furto],['Alarme',a.alarme]]);
+  const restricoes=[['Quantidade na base de emplacamento',rest.quantidade_base_emplacamento]];
+  if(Array.isArray(rest.descricoes)&&rest.descricoes.length)rest.descricoes.forEach((d,n)=>restricoes.push(['Restrição '+(n+1),typeof d==='object'?d?.descricao:d]));
+  else restricoes.push(['Restrições',Array.isArray(rest.descricoes)?'Nenhuma descrição retornada':rest.descricoes]);
+  sec('Restrições',restricoes);
+  pessoas(v.titularidade??v,veiculo);
+ });
+ const nome='Consulta de Frota Veicular',filename='CCV-Frota-'+protocolo+'.pdf';
+ const report={identificador:nome,protocolo,stamp,secoes:secoes.map(({titulo,campos,veiculo})=>({titulo:veiculo?veiculo+' — '+titulo:titulo,campos})),nota:'Relatório informativo. Não substitui documento oficial.'};
+ return cvDocumentoLocal(nome,filename,report,()=>cvPdfFrota(secoes,protocolo,stamp,filename));
+}
+
+function cvPdfFrota(secoes,protocolo,stamp,filename){
+ const W=794,H=1123,scale=1,pages=[],canvas=document.createElement('canvas');
+ canvas.width=W;canvas.height=H;
+ const ctx=canvas.getContext('2d');
+ const faixa=(y,h,cor)=>{ctx.fillStyle=cor;ctx.fillRect(32,y,730,h);};
+ const txt=(v,x,y,font,cor='#203a4b',max=720)=>{ctx.fillStyle=cor;ctx.font=font+'px Arial';ctx.fillText(String(v),x,y,max);};
+ function salvar(){
+  pages.push(Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.9).split(',')[1]),c=>c.charCodeAt(0)));
+ }
+ let y=0,atual=null;
+ function pagina(nome){
+  if(atual!==null)salvar();
+  atual=nome;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  faixa(26,41,'#173448');
+  txt('CCV   /   Frota Veicular',44,53,'bold 19','#fff');
+  txt(cvDateOnly(stamp)+'   '+cvTimeOnly(stamp),612,51,'13','#fff');
+  txt(nome||'Resumo e titularidade',34,93,'bold 18','#146864',336);
+  txt('Protocolo   '+protocolo,388,92,'12','#365769',370);
+  faixa(1076,1,'#8ca8ad');
+  txt('Relatório informativo. Não substitui documento oficial.',34,1096,'11');
+  txt('Pág. '+(pages.length+1),694,1096,'11');
+  y=108;
+ }
+ function linhas(valor,largura){
+  ctx.font='13px Arial';
+  const arr=[];let linha='';
+  for(const c of valor){
+   if(c==='\n'||ctx.measureText(linha+c).width>largura){arr.push(linha);linha='';}
+   if(c!=='\n')linha+=c;
+  }
+  arr.push(linha);return arr;
+ }
+ for(const {titulo,campos,veiculo} of secoes){
+  if(atual!==veiculo)pagina(veiculo);
+  const cols=['Proprietário','Possuidor','Resumo da frota'].includes(titulo)?1:titulo==='Restrições'?2:3;
+  const w=730/cols;
+  let cab=true;
+  for(let i=0;i<campos.length;i+=cols){
+   const itens=campos.slice(i,i+cols).map(c=>({...c,l:linhas(c.valor,w-20)}));
+   let faltam=Math.max(...itens.map(c=>c.l.length));
+   while(faltam){
+    const n=Math.min(faltam,54),h=19+n*15;
+    if(y+h+(cab?24:0)>1068){pagina(veiculo);cab=true;}
+    if(cab){faixa(y,21,'#d9eceb');txt(titulo,41,y+15,'bold 13');y+=24;cab=false;}
+    itens.forEach(({rotulo,l},j)=>{
+     if(!l.length)return;
+     const x=41+j*w;
+     txt(rotulo,x,y+11,'bold 11','#426577',w-19);
+     l.splice(0,n).forEach((v,k)=>txt(v,x,y+26+15*k,'13'));
+    });
+    y+=h;faixa(y-2,1,'#e5eaed');faltam-=n;
+   }
+  }
+  y+=2;
+ }
+ salvar();
+ const enc=new TextEncoder(),chunks=[],offsets=[0];let pos=0;const add=b=>{const x=typeof b==='string'?enc.encode(b):b;chunks.push(x);pos+=x.length;};const obj=(id,parts)=>{offsets[id]=pos;add(id+' 0 obj\n');for(const p of parts)add(p);add('\nendobj\n');};
+ add('%PDF-1.4\n');obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);obj(2,['<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>']);
+ pages.forEach((jpg,i)=>{const id=3+i*3;obj(id,['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>']);obj(id+1,['<< /Type /XObject /Subtype /Image /Width '+(W*scale)+' /Height '+(H*scale)+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n',jpg,'\nendstream']);const contents='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';obj(id+2,['<< /Length '+enc.encode(contents).length+' >>\nstream\n'+contents+'endstream']);});
+ const xref=pos;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(let i=1;i<offsets.length;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');return {blob:new Blob(chunks,{type:'application/pdf'}),pages,filename,title:'Consulta de Frota Veicular'};
+}
+
+function cvDadosAtpvPdf(r,protocolo,stamp,placa,numero){
+
+ if(r?.formato!=='ccv_dados_atpv_v1'||!cvValidPlate(placa)||
+    !/^[0-9]{15}$/.test(numero)||r.placa!==placa||r.numero_atpve!==numero||
+    r.veiculo?.placa!==placa||r.atpve?.numero_atpve!==numero||
+    !cvUuidPendente(protocolo)||!Number.isFinite(new Date(stamp).getTime()))
+  throw Error('Relatório inválido');
+
+ const veiculo=r.veiculo;
+ const atpve=r.atpve;
+ const vendedor=r.vendedor??{};
+ const comprador=r.comprador??{};
+
+ const valor=String(atpve.valor_venda_decimal??'').trim();
+
+ const v={
+  placa,
+  renavam:veiculo.renavam??r.renavam,
+  chassi:veiculo.chassi,
+  numero_crv:veiculo.numero_crv,
+  hodometro:veiculo.hodometro,
+  data_hora_medicao_hodometro:veiculo.data_hora_medicao_hodometro,
+  dt_medicao_hodometro:veiculo.dt_medicao_hodometro,
+  hora_medicao_hodometro:veiculo.hora_medicao_hodometro,
+
+  numero_atpve:numero,
+  cod_intencao_venda:atpve.cod_intencao_venda,
+  desc_intencao_venda:atpve.desc_intencao_venda,
+  uf_registro:atpve.uf_registro,
+  cod_origem_intencao_venda:atpve.cod_origem_intencao_venda,
+  origem_intencao_venda:atpve.origem_intencao_venda,
+
+  data_hora_registro:atpve.data_hora_registro,
+  dt_registro:atpve.dt_registro,
+  hora_registro:atpve.hora_registro,
+
+  data_hora_atualizacao:atpve.data_hora_atualizacao,
+  dt_atualizacao:atpve.dt_atualizacao,
+  hora_atualizacao:atpve.hora_atualizacao,
+
+  valor_venda_original:atpve.valor_venda,
+
+  valor_venda:/^[0-9]+(?:\.[0-9]{1,2})?$/.test(valor)&&Number.isFinite(Number(valor))
+   ?new Intl.NumberFormat('pt-BR',{
+     style:'currency',
+     currency:'BRL'
+    }).format(Number(valor))
+   :valor,
+
+  vendedor_tipo:vendedor.tipo_documento_descricao,
+  comprador_tipo:comprador.tipo_documento_descricao,
+  comprador_cod_municipio:comprador.cod_municipio,
+  comprador_municipio:comprador.cod_municipio_descricao,
+  comprador_uf:comprador.uf
+ };
+
+ const groups=[
+
+  ['Identificação do veículo',[
+   ['placa','Placa'],
+   ['renavam','RENAVAM'],
+   ['chassi','Chassi'],
+   ['numero_crv','Número do CRV']
+  ]],
+
+  ['Quilometragem',[
+   ['hodometro','Hodômetro (km)'],
+   ['dt_medicao_hodometro','Data da medição'],
+   ['hora_medicao_hodometro','Hora da medição'],
+   ['data_hora_medicao_hodometro','Data e hora da medição']
+  ]],
+
+  ['Dados ATPV-e',[
+   ['numero_atpve','Número ATPV-e'],
+   ['cod_intencao_venda','Código da intenção de venda'],
+   ['desc_intencao_venda','Situação da intenção de venda'],
+   ['uf_registro','UF de registro'],
+   ['cod_origem_intencao_venda','Código de origem'],
+   ['origem_intencao_venda','Origem'],
+   ['valor_venda','Valor da venda']
+  ]],
+
+  ['Registro da venda',[
+   ['dt_registro','Data do registro'],
+   ['hora_registro','Hora do registro'],
+   ['data_hora_registro','Data e hora do registro'],
+   ['dt_atualizacao','Data da atualização'],
+   ['hora_atualizacao','Hora da atualização'],
+   ['data_hora_atualizacao','Data e hora da atualização']
+  ]],
+
+  ['Dados cadastrais da operação',[
+   ['vendedor_tipo','Tipo de documento do vendedor'],
+   ['comprador_tipo','Tipo de documento do comprador'],
+   ['comprador_cod_municipio','Código do município'],
+   ['comprador_municipio','Município'],
+   ['comprador_uf','UF']
+  ]]
+
+ ];
+const endereco = r.endereco_comprador ?? {};
+
+const adicionarDadosAtpv = (titulo, campos) => {
+ const lista = [];
+
+ for (const [chave, rotulo, valor] of campos) {
+  if (valor == null || String(valor).trim() === '') continue;
+
+  v[chave] = String(valor);
+  lista.push([chave, rotulo]);
+ }
+
+ if (lista.length) groups.push([titulo, lista]);
+};
+
+adicionarDadosAtpv('Dados do vendedor', [
+ ['vendedor_documento', 'CPF/CNPJ', vendedor.numero_documento],
+ ['vendedor_email', 'E-mail', vendedor.email]
+]);
+
+adicionarDadosAtpv('Dados do comprador', [
+ ['comprador_nome', 'Nome', comprador.nome],
+ ['comprador_documento', 'CPF/CNPJ', comprador.numero_documento],
+ ['comprador_email', 'E-mail', comprador.email]
+]);
+
+adicionarDadosAtpv('Endereço do comprador', [
+ ['endereco_logradouro', 'Logradouro', endereco.logradouro],
+ ['endereco_numero', 'Número', endereco.numero],
+ ['endereco_complemento', 'Complemento', endereco.complemento],
+ ['endereco_bairro', 'Bairro', endereco.bairro],
+ ['endereco_cep', 'CEP', endereco.cep]
+]);
+ const doc=cvBuildReportPdf(
+  v,protocolo,stamp,groups,'Dados ATPV-e'
+ );
+
+ doc.forcePdf=true;
+ return doc;
+
+}
+
+function cvMotorPdf(r,protocolo,stamp,motor){
+ const numero=String(motor??'').trim().toUpperCase();
+
+ if(r?.formato!=='ccv_motor_v1'||
+ r.motor!==numero||
+ !Array.isArray(r.veiculos)||
+ !cvUuidPendente(protocolo)||
+ !Number.isFinite(new Date(stamp).getTime())){
+  throw Error('Relatório inválido');
+ }
+
+ const v={
+  placa:r.veiculos.length===1?r.veiculos[0].placa:'',
+  motor:numero,
+  quantidade:r.veiculos.length
+ };
+
+ const groups=[
+  ['Dados da consulta',[
+   ['motor','Número do motor'],
+   ['quantidade','Quantidade de veículos']
+  ]]
+ ];
+
+ const campos={
+  placa:'Placa',
+  renavam:'RENAVAM',
+  chassi:'Chassi',
+  numero_motor:'Número do motor',
+  marca_modelo:'Marca / Modelo',
+  cor:'Cor',
+  tipo:'Tipo de veículo',
+  carroceria:'Carroceria',
+  ano_fabricacao:'Ano de fabricação',
+  ano_modelo:'Ano modelo',
+  lotacao:'Lotação',
+  municipio_uf:'Município / UF',
+  combustivel:'Combustível',
+  especie:'Espécie',
+  categoria:'Categoria',
+  capacidade_carga:'Capacidade de carga',
+  restricao_1:'Restrição 1',
+  restricao_2:'Restrição 2',
+  restricao_3:'Restrição 3',
+  restricao_4:'Restrição 4',
+  roubo_furto:'Roubo / Furto',
+  restricao_judicial:'Restrição judicial',
+  possui_multa:'Possui multa',
+  emplacado:'Veículo emplacado',
+  ano_ultimo_licenciamento:'Último licenciamento',
+  placa_inutilizada:'Placa inutilizada',
+  placa_pre_mercosul:'Placa pré-Mercosul',
+  ostenta_piv:'Ostenta PIV'
+ };
+
+ r.veiculos.forEach((item,i)=>{
+  const fields=[];
+  for(const [k,label] of Object.entries(campos)){
+   const key='motor_'+i+'_'+k;
+   const valor=item[k];
+   v[key]=typeof valor==='boolean'
+    ?(valor?'Sim':'Não')
+    :(valor??'');
+   fields.push([key,label]);
+  }
+  groups.push(['Veículo '+(i+1),fields]);
+ });
+
+ const doc=cvBuildReportPdf(
+  v,protocolo,stamp,groups,'Consulta por Motor'
+ );
+
+ doc.title='Consulta por Motor — '+numero;
+ doc.filename='CCV-motor-'+numero.replace(/[^A-Z0-9]/g,'')+'.pdf';
+ doc.forcePdf=true;
+ return doc;
+}
+
+function cvDadosGravames(r,placa){
+ if(r?.formato!=='ccv_gravames_v1'||r.placa!==placa||!cvValidPlate(placa)||!Array.isArray(r.gravames))throw Error('Relatório inválido');
+ const total=Number(r.qtd_gravames);
+ if(r.qtd_gravames==null||!Number.isSafeInteger(total)||total<0||total!==r.gravames.length)throw Error('Quantidade inválida');
+ const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ if(!obj(r.veiculo))throw Error('Veículo inválido');
+ const ve=r.veiculo;
+ const valor=x=>typeof x==='string'||typeof x==='number'?x:typeof x==='boolean'?(x?'Sim':'Não'):'';
+ const formatarDocFin=val=>{
+  const n=String(val??'').replace(/\D/g,'');
+  if(!n)return '';
+  if(n.length===14&&n.startsWith('000'))return n.slice(3).replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
+  if(n.length===11)return n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
+  if(n.length===14)return n.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5');
+  return String(val??'').trim();
+ };
+ const v={placa,placa_cadastro:valor(r.placa_cadastro),placa_veiculo:valor(ve.placa),chassi:valor(r.chassi||ve.chassi),renavam:valor(r.renavam||ve.renavam),remarcacao:valor(r.remarcacao||ve.remarcacao),remarcacao_descricao:valor(r.remarcacao_descricao||ve.remarcacao_descricao),uf_placa:valor(ve.uf_placa),ano_fab:valor(ve.ano_fab),ano_modelo:valor(ve.ano_modelo),status_veiculo:valor(ve.status_veiculo),status_veiculo_descricao:valor(ve.status_veiculo_descricao),uf_licenciamento:valor(ve.uf_licenciamento),quantidade:total};
+ const groups=[['Dados do veículo',[['placa','Placa consultada'],['placa_cadastro','Placa de cadastro'],['placa_veiculo','Placa na base'],['chassi','Chassi'],['renavam','RENAVAM'],['remarcacao','Código de remarcação'],['remarcacao_descricao','Remarcação'],['uf_placa','UF da placa'],['ano_fab','Ano de fabricação'],['ano_modelo','Ano modelo'],['status_veiculo','Código da situação'],['status_veiculo_descricao','Situação na base'],['uf_licenciamento','UF de licenciamento'],['quantidade','Quantidade de gravames']]]];
+ const campos=[['numero_restricao','Número da restrição'],['status_veiculo','Código da situação'],['status_veiculo_descricao','Situação do gravame'],['uf_licenciamento','UF de licenciamento'],['nome_financiado','Nome do financiado'],['documento_financiado','CPF/CNPJ do financiado'],['codigo_agente','Código do agente financeiro'],['nome_agente','Agente financeiro'],['cnpj_agente','CNPJ do agente financeiro'],['numero_contrato','Número do contrato'],['data_contrato','Data do contrato (fonte)'],['data_contrato_iso','Data do contrato'],['informante_restricao','Código do informante'],['informante_restricao_descricao','Informante da restrição'],['indicativo_registro_contrato','Código de registro do contrato'],['indicativo_registro_contrato_descricao','Registro do contrato eletrônico'],['assinatura_eletronica','Assinatura eletrônica'],['chave_consulta','Chave de consulta'],['data_status','Data da situação (fonte)'],['data_status_iso','Data da situação'],['hora_status','Hora da situação (fonte)'],['hora_status_iso','Hora da situação'],['uf_detran_atualizacao','UF DETRAN da atualização'],['status_em_iso','Data e hora da situação']];
+ const conhecidas=new Set(campos.map(c=>c[0]));
+ r.gravames.forEach((item,i)=>{
+  if(!obj(item))throw Error('Gravame inválido');
+  const fields=[];
+  for(const [k,rotulo] of campos){
+   const key='gravame_'+i+'_'+k;
+   v[key]=k==='documento_financiado'?formatarDocFin(item[k]):valor(item[k]);
+   fields.push([key,rotulo]);
+  }
+  for(const [k,valRaw] of Object.entries(item)){
+   if(conhecidas.has(k)||valRaw===null||valRaw===undefined||typeof valRaw==='object'||String(valRaw).trim()==='')continue;
+   const key='gravame_'+i+'_extra_'+k;
+   v[key]=valor(valRaw);
+   fields.push([key,k.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())]);
+  }
+  groups.push(['Gravame '+(i+1),fields]);
+ });
+ if(total===0){v.gravames_situacao='Nenhum registro retornado pela fonte';groups.push(['Histórico de gravames',[['gravames_situacao','Situação']]]);}
+ return {v,groups};
+}
+
+function cvDadosHistoricoProprietarios(r,placa){
+ if(r?.formato!=='ccv_historico_proprietarios_v1'||r.placa!==placa||!cvValidPlate(placa)||!Array.isArray(r.historico))throw Error('Relatório inválido');
+ const total=Number(r.total);
+ if(r.total==null||!Number.isSafeInteger(total)||total<0||total!==r.historico.length)throw Error('Quantidade inválida');
+ if(r.proprietario_atual!=null&&(typeof r.proprietario_atual!=='object'||Array.isArray(r.proprietario_atual)))throw Error('Registro inválido');
+ const v={placa,renavam:r.renavam,consulta_em:r.consulta_em,total},groups=[['Dados do veículo',[['placa','Placa'],['renavam','RENAVAM'],['consulta_em','Consulta na fonte'],['total','Total de registros']]]];
+ const camposAtuais=[['nome','Nome / razão social'],['documento','CPF/CNPJ'],['tipo','Tipo de pessoa'],['evento','Evento'],['uf','UF'],['municipio','Município']];
+ const camposHistorico=[['ordem','Ordem'],...camposAtuais,['data','Data'],['hora','Horário'],['atual','Proprietário atual']];
+ const adicionar=(titulo,prefixo,item,campos)=>{
+  if(!item||typeof item!=='object'||Array.isArray(item))throw Error('Registro inválido');
+  const fields=[];
+  for(const [k,rotulo] of campos){
+   const key=prefixo+'_'+k,value=item[k];
+   v[key]=typeof value==='boolean'?(value?'Sim':'Não'):(typeof value==='string'||typeof value==='number'?value:'');
+   fields.push([key,rotulo]);
+  }
+  groups.push([titulo,fields]);
+ };
+ if(r.proprietario_atual)adicionar('Proprietário atual','prop_atual',r.proprietario_atual,camposAtuais);
+ else{v.prop_atual_situacao='Não informado pela fonte';groups.push(['Proprietário atual',[['prop_atual_situacao','Situação']]]);}
+ r.historico.forEach((item,i)=>adicionar('Registro '+(i+1),'prop_hist_'+i,item,camposHistorico));
+ if(total===0){v.historico_situacao='Sem registros retornados';groups.push(['Histórico de proprietários',[['historico_situacao','Situação']]]);}
+ return {v,groups};
+}
+
+function regCPF(c){if(!/^\d{11}$/.test(c)||/^(\d)\1{10}$/.test(c))return false;for(let i=9;i<=10;i++){let sum=0;for(let j=0;j<i;j++)sum+=Number(c[j])*(i+1-j);if((sum*10%11)%10!==Number(c[i]))return false;}return true;}
+
+  const stamp=new Date(data.consultado_em);
+  let doc;
+  switch(data.renderizador){
+    case 'cpf':doc=cvBuildLocalizaCpfPdf(data.resultado,data.protocolo,stamp);break;
+    case 'nome':doc=cvBuildLocalizaNomePdf(data.resultado,data.nome_buscado,data.protocolo,stamp);break;
+    case 'boavista_cpf':doc=cvBuildBoaVistaPdf(data.resultado,data.protocolo,stamp);break;
+    case 'boavista_pj':doc=cvBuildBoaVistaPjPdf(data.resultado,data.protocolo,stamp);break;
+    case 'cnh_historico':doc=cvBuildCnhHistoricoPdf(data.resultado,data.protocolo,stamp);break;
+    case 'independente':doc=cvPdfHistoricoIndependente(data,{servico:row.codigo,identificacao:data.identificacao});break;
+    case 'simples':
+      if(data.placa!==row.identificacao)throw Error('Placa divergente.');
+      doc=cvBuildReportPdf({...data.resultado,placa:data.placa},data.protocolo,stamp);break;
+    case 'lote':{
+      if(data.placa!==row.identificacao)throw Error('Placa divergente.');
+      const {v,groups}=cvLoteReportData(data.resultado,data.codigo);
+      if(data.codigo==='historico_veicular_premium'){
+        const fotos=Array.isArray(data.fotos)?data.fotos:[];
+        if(data.resultado.itens.some(i=>i?.tipo==='Flagrantes'&&i.codigo==='Quantidade informada'&&Number(i.descricao)>0)&&!fotos.length)gruposAvisoFotosHistoricas(v,groups);
+        doc=await cvMontarPdfLeilao(v,groups,data.protocolo,stamp,data.nome,fotos,false);
+      }else doc=cvBuildReportPdf(v,data.protocolo,stamp,groups,data.nome);
+      break;
+    }
+    default:throw Error('Formato de relatório não disponível.');
+  }
+  if(!doc)throw Error('Relatório indisponível.');
+  const blob=doc.blob;
+  if(!(blob instanceof Blob)||blob.type!=='application/pdf'||blob.size<100)throw Error('PDF inválido.');
+  return {blob,filename:doc.filename,title:doc.title||data.nome};
+}
+
+// Histórico e relatórios administrativos, usando somente as duas RPCs de leitura.
+const admHistState={seq:0,busy:false,abrindo:false,offset:0,more:false,pdfUrl:null};
+const ADM_HIST_PAGE=30;
+function admHistAllowed(d){return !!d&&['ativo','suspenso'].includes(d.status)&&d.tipo_acesso==='despachante'&&d.email_confirmado===true&&!d.modo_demo&&typeof d.id==='string';}
+function admHistCurrent(g,id,seq){return g===generation&&!!token&&detail?.id===id&&$('detaildialog').open&&!$('adm-hist').hidden&&seq===admHistState.seq;}
+function admPdfDispose(){
+ const dialog=$('adm-pdfdialog');
+ if(dialog.open)dialog.close();
+ $('adm-pdf-frame').removeAttribute('src');
+ $('adm-pdf-download').removeAttribute('href');
+ $('adm-pdf-title').textContent='Relatório';
+ if(admHistState.pdfUrl)URL.revokeObjectURL(admHistState.pdfUrl);
+ admHistState.pdfUrl=null;
+}
+function admHistReset(){
+ admHistState.seq++;admHistState.busy=false;admHistState.abrindo=false;admHistState.offset=0;admHistState.more=false;
+ admPdfDispose();
+ $('adm-hist').hidden=true;$('adm-hist-toggle').setAttribute('aria-expanded','false');
+ $('adm-hist-rows').replaceChildren();$('adm-hist-status').textContent='';$('adm-hist-page').textContent='';
+ $('detaildialog').classList.remove('adm-hist-open');
+ admHistButtons();
+}
+function admHistButtons(){
+ const busy=admHistState.busy||admHistState.abrindo;
+ $('adm-hist-refresh').disabled=busy;
+ $('adm-hist-prev').disabled=busy||admHistState.offset===0;
+ $('adm-hist-next').disabled=busy||!admHistState.more;
+ for(const b of $('adm-hist-rows').querySelectorAll('button[data-adm-pdf]'))b.disabled=busy;
+}
+function admHistStatus(v){
+ return ({concluida:'Concluída',estornada:'Estornada',processando:'Processando',pendente:'Pendente',falha:'Falha',cancelada:'Cancelada',reservada:'Reservada'})[v]||String(v||'—');
+}
+function admHistRender(rows){
+ const root=$('adm-hist-rows'),fragment=document.createDocumentFragment();
+ for(const r of rows){
+   const tr=el('tr');
+   cell(tr,'Data e hora',date(r.consultado_em));cell(tr,'Consulta',r.servico||r.codigo);
+   cell(tr,'Identificação',r.identificacao||'—');
+   cell(tr,'Valor registrado',money(r.valor_centavos));
+   cell(tr,'Situação',admHistStatus(r.status));
+   if(r.status==='concluida'&&r.documento_disponivel===true){
+     const b=el('button','Abrir PDF','btn');b.type='button';b.dataset.admPdf='1';b.onclick=()=>void admHistOpen(r);cell(tr,'Relatório',b);
+   }else cell(tr,'Relatório','Indisponível');
+   fragment.append(tr);
+ }
+ root.replaceChildren(fragment);
+ $('adm-hist-page').textContent='Página '+(Math.floor(admHistState.offset/ADM_HIST_PAGE)+1);
+ admHistButtons();
+}
+async function admHistLoad(off=0){
+ if(!token||!admHistAllowed(detail)||!$('detaildialog').open||$('adm-hist').hidden||admHistState.busy||admHistState.abrindo||detailAction)return;
+ const g=generation,id=detail.id,seq=++admHistState.seq;
+ admHistState.busy=true;admHistButtons();$('adm-hist-status').textContent='Carregando consultas…';
+ $('adm-hist-rows').replaceChildren();$('adm-hist-page').textContent='';
+ try{
+   let rows=await rpc('admin_historico_consultas_cliente',{p_cliente_id:id,p_limite:ADM_HIST_PAGE+1,p_offset:Math.max(0,off)});
+   if(!admHistCurrent(g,id,seq))return;
+   if(!Array.isArray(rows))throw Error('Histórico inválido.');
+   if(!rows.length&&off>0){off=0;rows=await rpc('admin_historico_consultas_cliente',{p_cliente_id:id,p_limite:ADM_HIST_PAGE+1,p_offset:0});if(!admHistCurrent(g,id,seq))return;if(!Array.isArray(rows))throw Error('Histórico inválido.');}
+   admHistState.offset=Math.max(0,off);admHistState.more=rows.length>ADM_HIST_PAGE;
+   admHistRender(rows.slice(0,ADM_HIST_PAGE));
+   $('adm-hist-status').textContent=rows.length?'Consultas carregadas.':'Nenhuma consulta encontrada.';
+ }catch(e){
+   if(admHistCurrent(g,id,seq)){$('adm-hist-status').textContent='Não foi possível carregar o histórico. '+safeError(e);admHistState.more=false;}
+ }finally{if(admHistCurrent(g,id,seq)){admHistState.busy=false;admHistButtons();}}
+}
+async function admHistOpen(r){
+ if(!token||!admHistAllowed(detail)||!$('detaildialog').open||$('adm-hist').hidden||admHistState.busy||admHistState.abrindo||detailAction||r?.status!=='concluida'||r.documento_disponivel!==true)return;
+ const motivo=prompt('Informe o motivo da abertura do relatório (não inclua dados pessoais).','Conferência do retorno da consulta');
+ if(motivo===null)return;
+ if(motivo.trim().length<5||motivo.trim().length>250){$('adm-hist-status').textContent='Informe um motivo entre 5 e 250 caracteres.';return;}
+ const g=generation,id=detail.id,seq=admHistState.seq;
+ admHistState.abrindo=true;admHistButtons();$('adm-hist-status').textContent='Preparando PDF arquivado…';
+ try{
+   const data=await rpc('admin_abrir_relatorio_cliente',{p_cliente_id:id,p_consulta_id:r.consulta_id,p_motivo:motivo.trim()});
+   if(!admHistCurrent(g,id,seq))return;
+   const doc=await adminBuildSavedPdf(data,r);
+   if(!admHistCurrent(g,id,seq))return;
+   admPdfDispose();
+   admHistState.pdfUrl=URL.createObjectURL(doc.blob);
+   $('adm-pdf-title').textContent=doc.title||'Relatório';
+   const link=$('adm-pdf-download');link.href=admHistState.pdfUrl;
+   link.download=String(doc.filename||'CCV-relatorio.pdf').replace(/[\/\\:*?"<>|]/g,'_').slice(0,160);
+   $('adm-pdf-frame').src=admHistState.pdfUrl;
+   $('adm-pdfdialog').showModal();
+   $('adm-hist-status').textContent='Relatório recuperado. Nenhum crédito descontado.';
+ }catch(e){
+   if(admHistCurrent(g,id,seq)){
+     admPdfDispose();
+     $('adm-hist-status').textContent='Não foi possível abrir o relatório armazenado. Nenhum crédito descontado. '+safeError(e);
+   }
+ }finally{if(admHistCurrent(g,id,seq)){admHistState.abrindo=false;admHistButtons();}}
+}
+$('adm-hist-toggle').onclick=()=>{
+ if(!admHistAllowed(detail)||!token)return;
+ if(!$('adm-hist').hidden){admHistReset();return;}
+ $('adm-hist').hidden=false;$('adm-hist-toggle').setAttribute('aria-expanded','true');$('detaildialog').classList.add('adm-hist-open');void admHistLoad(0);
+};
+$('adm-hist-refresh').onclick=()=>void admHistLoad(admHistState.offset);
+$('adm-hist-prev').onclick=()=>void admHistLoad(Math.max(0,admHistState.offset-ADM_HIST_PAGE));
+$('adm-hist-next').onclick=()=>void admHistLoad(admHistState.offset+ADM_HIST_PAGE);
+$('adm-pdf-close').onclick=()=>admPdfDispose();
+$('adm-pdfdialog').addEventListener('close',()=>{
+ // Se o usuário fechar com Esc, revogar a URL e liberar os dados.
+ if(!$('adm-pdfdialog').open&&admHistState.pdfUrl)admPdfDispose();
+});
+
+async function openDetail(id){if(!token||detailLoading||detailAction||$('detaildialog').open)return;detailLoading=true;const g=generation,request=++detailRequest;try{const d=await rpc('admin_detalhar_cliente',{p_cliente_id:id});if(g!==generation||request!==detailRequest||!token||!['clients','professional'].includes(tab))return;detail=d;admHistReset();setHidden($('adm-hist-toggle'),!admHistAllowed(d));setHidden($('reenviarconfirmacao'),tab!=='clients'||!canResendConfirmation(d));buttonBusy($('reenviarconfirmacao'),false);const fields=[['Nome',d.nome],['E-mail',d.email],['E-mail confirmado',d.email_confirmado?'Sim':'Não'],['Categoria',kinds[d.tipo_acesso]],['Situação',statusNames[d.status]],['CPF',d.cpf],['CNPJ',d.cnpj],['Telefone',d.telefone],['Razão social',d.razao_social],['Responsável',d.nome_responsavel],['Tipo de despachante',d.tipo_despachante],['Matrícula',d.matricula_profissional],['Órgão emissor',d.orgao_emissor],['UF',d.uf],['Endereço',[d.endereco,d.numero,d.complemento,d.bairro,d.cidade,d.cep].filter(Boolean).join(', ')],['Saldo',money(d.saldo_centavos)],['Criado em',date(d.criado_em)]];if(d.modo_demo)fields.push(['Demo expira em',date(d.demo_expira_em)]);const fragment=document.createDocumentFragment();for(const [k,v] of fields){const x=el('div',undefined,'detail');x.append(el('span',k),el('div',v||'—'));fragment.append(x);}$('detailcontent').replaceChildren(fragment);$('reason').value='';$('verified').checked=false;$('statusform').hidden=!!d.modo_demo||tab==='professional';const approve=d.status!=='ativo';$('reasonlabel').hidden=approve;$('reason').required=!approve;$('verifylabel').hidden=!approve;$('verified').required=approve;$('statusbtn').textContent=approve?(d.status==='suspenso'?'Reativar cliente':'Aprovar cadastro'):'Suspender cliente';$('statusbtn').className='btn '+(approve?'primary':'danger');$('statusform').hidden=$('statusform').hidden||!approve;$('suspendercliente').hidden=!!d.modo_demo||d.status==='suspenso'||tab==='professional';$('excluircliente').hidden=tab==='professional';message('detailmsg');$('detaildialog').showModal();}catch(e){if(g===generation&&request===detailRequest)message('msg',safeError(e),'error');}finally{if(request===detailRequest)detailLoading=false;}}
 $('closedetail').onclick=()=>{if(!detailAction)$('detaildialog').close();};
 $('detaildialog').addEventListener('cancel',e=>{if(detailAction)e.preventDefault();});
-$('detaildialog').onclose=()=>{if(!$('detaildialog').open){detail=null;$('detailcontent').replaceChildren();$('reason').value='';}};
+$('detaildialog').onclose=()=>{if(!$('detaildialog').open){admHistReset();detail=null;$('detailcontent').replaceChildren();$('reason').value='';}};
 async function finishDetail(g,text){if(g!==generation)return;$('detaildialog').close();await loadTab();if(g===generation)message('msg',text,'ok');}
 $('statusform').onsubmit=async e=>{e.preventDefault();if(!detail||!token||detailAction||detail.modo_demo)return;const d=detail,g=generation,newStatus=d.status==='ativo'?'suspenso':'ativo';const b=$('statusbtn');detailAction=true;buttonBusy(b,true);try{if(newStatus==='suspenso'){const v=await rpc('admin_suspender_cliente',{p_cliente_id:d.id,p_motivo:$('reason').value.trim()});if(!v?.sucesso)throw new Error('Suspensão não confirmada.');}else{await rpc('admin_alterar_status',{p_cliente_id:d.id,p_novo_status:newStatus,p_motivo:'Ativação manual pelo administrador após conferência dos dados.',p_verificacao_confirmada:$('verified').checked});}await finishDetail(g,'Situação atualizada com sucesso.');}catch(e){if(g===generation)message('detailmsg',safeError(e),'error');}finally{if(g===generation){detailAction=false;buttonBusy(b,false);}}};
 function regionalPriceForm(p,entries){
