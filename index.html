@@ -269,14 +269,14 @@
 @media(prefers-reduced-motion:reduce){#ccv-opening{display:none!important}}
 </style>
 <style id="ccv-mobile-menu-style">
-#ccv-mobile-menu-toggle,#ccv-mobile-search-submit{display:none}
+#ccv-mobile-menu-toggle{display:none}
 @media (max-width:600px){
  #client-view .cv-side[data-ccv-mobile-menu-ready="true"]{position:static;padding:9px 11px}
  #client-view #ccv-mobile-menu-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;margin:0;border:0;border-radius:8px;padding:8px 9px;background:transparent;color:#baf5ff;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
  #ccv-mobile-menu-toggle svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;flex-shrink:0}
  #ccv-mobile-menu-toggle .ccv-menu-close-icon,#ccv-mobile-menu-toggle[aria-expanded="true"] .ccv-menu-open-icon{display:none}
  #ccv-mobile-menu-toggle[aria-expanded="true"] .ccv-menu-close-icon{display:block}
- #ccv-mobile-menu-toggle:focus-visible,#ccv-mobile-search-submit:focus-visible{outline:2px solid #91dbe4;outline-offset:2px}
+ #ccv-mobile-menu-toggle:focus-visible{outline:2px solid #91dbe4;outline-offset:2px}
  #client-view .cv-side[data-ccv-mobile-menu-ready="true"][data-ccv-mobile-menu-open="false"]>.cv-menu{display:none!important}
  #client-view .cv-side[data-ccv-mobile-menu-ready="true"][data-ccv-mobile-menu-open="true"]>.cv-menu{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin-top:7px;padding-top:8px;border-top:1px solid #ffffff1c;overflow:visible}
  #client-view .cv-side[data-ccv-mobile-menu-ready="true"] .cv-menu>button{width:100%;min-height:44px;padding:10px 11px;font-size:14px;gap:10px;white-space:normal}
@@ -288,9 +288,8 @@
  #client-view .cv-side[data-ccv-mobile-menu-ready="true"] .cv-menu>[data-cv-tab="account"]{order:5}
  #client-view .cv-side[data-ccv-mobile-menu-ready="true"] .cv-menu>a{order:6;min-height:44px;box-sizing:border-box;padding:9px 11px;text-align:left;font-size:13px}
  #client-view .cv-side[data-ccv-mobile-menu-ready="true"] .cv-menu>.cv-exit{order:7;border-top:1px solid #ffffff19;color:#e3b0b0}
- #client-view #ccv-mobile-search{order:0;grid-column:1/-1;display:flex;gap:7px;padding:0;margin:0 0 4px}
- #client-view #ccv-mobile-search #cv-search{flex:1;width:0;min-width:0;max-width:none;height:44px;min-height:44px;margin:0;padding:10px 9px 10px 36px;font-size:16px}
- #client-view #ccv-mobile-search-submit{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:auto;min-height:44px;background:#223c47;border:1px solid #467383;color:#baf5ff;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+ #client-view #ccv-mobile-search{display:flex;position:relative;align-items:center;width:100%;min-width:0;padding:0;margin:0 0 8px}
+ #client-view #ccv-mobile-search #cv-search{width:100%;min-width:0;max-width:none;height:44px;min-height:44px;margin:0;padding:10px 9px 10px 36px;font-size:16px}
 }
 </style>
 </head><body>
@@ -5786,7 +5785,7 @@ if(location.hash.includes('access_token=')||location.hash.includes('error_code='
  const media=window.matchMedia('(max-width:600px)');
  const slot=document.createElement('div');slot.id='ccv-mobile-search';
  slot.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>';
- menu.appendChild(slot);
+ label.after(slot);
  function layout(){if(media.matches){slot.appendChild(input);input.setAttribute('aria-label','Pesquisar consultas');}else{label.after(input);input.removeAttribute('aria-label');}}
  input.addEventListener('focus',function(){if(media.matches&&document.querySelector('[data-cv-page="services"]').hidden)tab.click();});
  layout();media.addEventListener('change',layout);
@@ -5797,12 +5796,9 @@ if(location.hash.includes('access_token=')||location.hash.includes('error_code='
   const painel=document.getElementById('client-view');
   const menu=document.getElementById('ccv-client-menu');
   const toggle=document.getElementById('ccv-mobile-menu-toggle');
-  const input=document.getElementById('cv-search');
-  const slot=document.getElementById('ccv-mobile-search');
-  if(!painel||!menu||!toggle||!input||!slot)return;
+  if(!painel||!menu||!toggle)return;
   const side=menu.parentElement;
   const media=window.matchMedia('(max-width:600px)');
-  const buscar=document.createElement('button');buscar.id='ccv-mobile-search-submit';buscar.type='button';buscar.textContent='Buscar';slot.appendChild(buscar);
   function setOpen(open,focusToggle=false){
     const visible=Boolean(open&&media.matches&&!painel.hidden);
     side.dataset.ccvMobileMenuOpen=String(visible);
@@ -5815,15 +5811,6 @@ if(location.hash.includes('access_token=')||location.hash.includes('error_code='
     const target=event.target.closest('button[data-cv-tab],#cv-exit,a');
     if(target&&!target.disabled)setOpen(false,menu.contains(document.activeElement));
   });
-  function concluirBusca(){
-    if(!media.matches)return;
-    const pagina=painel.querySelector('[data-cv-page="services"]');
-    const tab=menu.querySelector('[data-cv-tab="services"]');
-    if(pagina&&pagina.hidden&&tab)tab.click();
-    setOpen(false,true);
-  }
-  buscar.addEventListener('click',concluirBusca);
-  input.addEventListener('keydown',event=>{if(media.matches&&event.key==='Enter'){event.preventDefault();concluirBusca();}});
   side.addEventListener('keydown',event=>{if(media.matches&&event.key==='Escape'&&toggle.getAttribute('aria-expanded')==='true'){event.preventDefault();setOpen(false,true);}});
   media.addEventListener('change',()=>setOpen(false));
   new MutationObserver(()=>{if(painel.hidden)setOpen(false);}).observe(painel,{attributes:true,attributeFilter:['hidden']});
