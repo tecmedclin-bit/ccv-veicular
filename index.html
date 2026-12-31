@@ -1557,7 +1557,19 @@ function cvOpenRelatorioHtml(doc,valid){
  const download=cvPdfButton('Baixar PDF','pdf',true,()=>{if(!valido())return;try{cvSavePdf(doc);}catch{cvMostrarErroConsulta('Não foi possível preparar o PDF. Tente novamente sem repetir a consulta.');}});
  const print=cvPdfButton('Imprimir','print',false,async()=>{if(!valido())return;print.disabled=true;try{await cvImprimirRelatorioLocal(doc,valido,pane);}finally{if(pane.isConnected)print.disabled=false;}});
  const close=cvPdfButton('Fechar',null,false,cvCloseInlineReport);
+ if(doc.filtrarNomeUf){
+   const filtro=cvSeletorUfNome(doc.ufNome);
+   filtro.style.cssText='background:#182b39;color:white;padding:8px;border:1px solid #718799;border-radius:6px;max-width:100%';
+   filtro.addEventListener('change',()=>{
+     if(!valido())return;
+     doc=doc.filtrarNomeUf(filtro.value);
+     area.replaceChildren(cvMontarRelatorioHtml(doc.report));
+     area.scrollTop=0;
+   });
+   actions.append(filtro);
+ }
  actions.append(download,print,close);toolbar.append(title,actions);pane.append(toolbar,area);
+
  host.append(pane);host.classList.add('ccv-inline-open');
  // Não muda hidden nas abas originais: mantém a origem e as validações do histórico.
  title.tabIndex=-1;
@@ -2999,7 +3011,16 @@ async function cvConsultarTelefone(row,telRaw){
   if(session===active){try{await cvLoadBalance(active,()=>session===active);}finally{if(session===active){cvConsultaOcupada=false;cvConsultaCodigoAtivo='';by('cv-refresh').disabled=false;cvAtualizarBotoesConsulta();}}}
  }
 }
- function cvBuildLocalizaNomePdf(resultado,nome,protocolo,stamp){
+function cvSeletorUfNome(valor=''){
+ const uf=document.createElement('select');
+ uf.setAttribute('aria-label','Filtrar resultados por UF');
+ uf.add(new Option('Todas as UFs',''));
+ for(const sigla of 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' '))uf.add(new Option(sigla,sigla));
+ uf.add(new Option('Sem UF','?'));
+ uf.value=valor;
+ return uf;
+}
+function cvBuildLocalizaNomePdf(resultado,nome,protocolo,stamp,uf=''){
 
  if(!Array.isArray(resultado?.secoes))
   throw Error('Relatório inválido');
@@ -3055,21 +3076,48 @@ if (/nasc/i.test(rotulo)) {
  }
 
  const titulo='LOCALIZA NOME';
- const filename='CCV-Nome-'+protocolo+'.pdf';
+ const filename='CCV-Nome-'+(uf?(uf==='?'?'Sem-UF':uf)+'-':'')+protocolo+'.pdf';
+ const registros=secoes.filter(s=>/^Registro Localizado [0-9]+$/i.test(s.titulo));
+ const estados='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+ const temUf=s=>estados.includes(String(s.campos.find(c=>c.rotulo.trim().toUpperCase()==='UF')?.valor||'').trim().toUpperCase());
+ const ufDoRegistro=s=>temUf(s)?s.campos.find(c=>c.rotulo.trim().toUpperCase()==='UF').valor.trim().toUpperCase():'?';
+ if(registros.length){
+  const lista=registros.filter(s=>!uf||ufDoRegistro(s)===uf);
+  const resumo={titulo:'Filtro por UF',campos:[
+   {rotulo:'Estado selecionado',valor:uf==='?'?'Sem UF':uf||'Todas as UFs'},
+   {rotulo:'Registros exibidos',valor:lista.length+' de '+registros.length}
+  ]};
+  const semUF=registros.filter(s=>ufDoRegistro(s)==='?').length;
+  if(semUF)resumo.campos.push({rotulo:'Registros sem UF informada',valor:String(semUF)});
+  const parametros=secoes.filter(s=>s.titulo==='Parâmetros da Pesquisa');
+  const todos=secoes.slice();
+  secoes.length=0;
+  secoes.push(resumo);
+  for(const sec of (uf?[...parametros,...lista]:todos))secoes.push(sec);
+  if(!lista.length)secoes.push({titulo:'Resultado do filtro',campos:[{rotulo:'Situação',valor:semUF===registros.length?'A fonte não informou uma UF válida. Selecione Todas as UFs para ver os registros.':'Nenhum registro corresponde ao filtro. Selecione Todas as UFs para ver todos.'}]});
+ }else if(uf){
+  secoes.unshift({titulo:'Filtro por UF',campos:[{rotulo:'Situação',valor:'Filtro não aplicado. Não há registros individuais identificados neste relatório.'}]});
+ }
 
  const report={
   identificador:'Nome: '+String(nome||'').toUpperCase(),
   protocolo,
   stamp,
   secoes:cvSecoesSemTecnicos(secoes),
-  nota:'Relatório informativo — Central de Consultas Veicular.'
+  nota:'Relatório informativo. *** = dado não informado pela fonte.'
  };
-
- return cvDocumentoLocal(titulo,filename,report,()=>{
+  const doc=cvDocumentoLocal(titulo,filename,report,()=>{
   return cvBuildLocalizaPdfOriginal(report,titulo,filename);
  });
+ if(registros.length){
+   doc.ufNome=uf;
+   doc.filtrarNomeUf=sigla=>cvBuildLocalizaNomePdf(resultado,nome,protocolo,stamp,sigla);
+ }
+ return doc;
 }
-async function cvConsultarNome(row,nomeRaw){
+
+async function cvConsultarNome(row,nomeRaw,uf=''){
+
  const active=session,nome=String(nomeRaw||'').trim().replace(/\s+/g,' '),preco=Number(row.preco_centavos),codigo='localiza_nome',root=by('cv-query-result');
  if(!active||active.perfil.tipo_acesso!=='despachante'||active.perfil.status!=='ativo'||active.perfil.administrador||active.perfil.modo_demo||active.cadastro?.matricula_validada!==true||row.codigo!==codigo||row.tipo_acesso!=='despachante'||row.habilitado!==true||row.uf_documento||nome.length<3||nome.length>120||cvConsultaOcupada||cvLoading||cvPendenteServico(codigo,active)||!Number.isSafeInteger(preco)||preco<=0||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
  if(!globalThis.crypto?.randomUUID){cvMostrarErroConsulta('Utilize HTTPS e um navegador atualizado.');return;}
@@ -3091,7 +3139,7 @@ async function cvConsultarNome(row,nomeRaw){
    if(input&&input.value.trim().replace(/\s+/g,' ')===nome)input.value='';
    try{
     const valid=()=>session===active&&!by('client-view').hidden;
-    const doc=cvBuildLocalizaNomePdf(r.resultado,nome,r.protocolo,new Date());
+    const doc=cvBuildLocalizaNomePdf(r.resultado,nome,r.protocolo,new Date(),uf);
     if(valid())cvOpenPdfViewer(doc,valid);
    }catch{cvFalhaConsulta(root,'Consulta concluída, mas o relatório não pôde ser exibido.');}
   }else if(r?.estorno_confirmado===true&&[502,503].includes(res.status)){
@@ -4244,6 +4292,11 @@ if(!uf.value){
  button.addEventListener('click',iniciar);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();iniciar();}});
 }else if(r.codigo==='localiza_nome'){
+ const ufNome=cvSeletorUfNome();
+ ufNome.className='ccv-query-input';
+ const labelUf=cvEl('label','ccv-query-label','Filtrar resultado por UF');
+ labelUf.append(ufNome);field.append(labelUf);
+ 
  const cents=Number(r.preco_centavos);
  input.maxLength=120;input.placeholder='Digite o nome completo';input.autocapitalize='words';
  input.addEventListener('input',()=>{input.value=input.value.toUpperCase();});
@@ -4253,13 +4306,13 @@ if(!uf.value){
   const outroOcupado=cvConsultaOcupada&&!selecionado;
   const pendente=cvPendenteServico(r.codigo);
   const motivo=cvLoading?'Carregando catálogo':!cvReady?'Catálogo não carregado':!autorizado?'Serviço indisponível':selecionado?'Consulta em andamento':pendente?'Consulta pendente':r.cortesia_interna===true?'':cvSaldoCentavos===null?'Saldo não confirmado':cvSaldoCentavos<cents?'Saldo insuficiente':'';
-  cvAplicarEstadoBotaoConsulta(input,button,motivo,!!motivo&&(!autorizado||cvLoading||selecionado),motivo||(outroOcupado?'Aguarde a consulta em andamento.':'Digite o nome completo e consulte'),outroOcupado);
+  cvAplicarEstadoBotaoConsulta(input,button,motivo,!!motivo&&(!autorizado||cvLoading||selecionado),motivo||(outroOcupado?'Aguarde a consulta em andamento.':'Digite o nome completo e consulte'),outroOcupado);ufNome.disabled=input.disabled;
  };
  cvAtualizadoresBotoesConsulta.set(r.codigo,atualizar);atualizar();
  const iniciar=()=>{
   if(button.disabled||cvAvisarConsultaOcupada())return;
   if(input.value.trim().replace(/\s+/g,' ').length<3){input.focus();cvMostrarErroConsulta('Informe o nome completo (mínimo 3 letras).');return;}
-  void cvConsultarNome(r,input.value);
+  void cvConsultarNome(r,input.value,ufNome.value);
  };
  button.addEventListener('click',iniciar);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();iniciar();}});
