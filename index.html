@@ -3131,6 +3131,7 @@ async function cvConsultarNome(row,nomeRaw,uf='',tipo){
  let httpConsulta=0;
  try{
  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-nome',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({codigo,nome,tipo,preco_centavos:preco,confirmar:true,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(55000)});
+  httpConsulta=res.status;
   const r=await res.json().catch(()=>null);
   if(res.ok&&r?.sucesso===true&&cvUuidPendente(r.protocolo)){
    clear();if(session!==active)return;
@@ -4332,6 +4333,7 @@ if(!uf.value){
   const pendente=cvPendenteServico(r.codigo);
   const motivo=cvLoading?'Carregando catálogo':!cvReady?'Catálogo não carregado':!autorizado?'Serviço indisponível':selecionado?'Consulta em andamento':pendente?'Consulta pendente':r.cortesia_interna===true?'':cvSaldoCentavos===null?'Saldo não confirmado':cvSaldoCentavos<cents?'Saldo insuficiente':'';
   cvAplicarEstadoBotaoConsulta(input,button,motivo,!!motivo&&(!autorizado||cvLoading||selecionado),motivo||(outroOcupado?'Aguarde a consulta em andamento.':'Digite o nome completo e consulte'),outroOcupado);parentesco.disabled=ufNome.disabled=input.disabled;
+  };
   cvAtualizadoresBotoesConsulta.set(r.codigo,atualizar);atualizar();
  const iniciar=()=>{
   if(button.disabled||cvAvisarConsultaOcupada())return;
