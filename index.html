@@ -3116,7 +3116,7 @@ if (/nasc/i.test(rotulo)) {
  return doc;
 }
 
-async function cvConsultarNome(row,nomeRaw,uf=''){
+async function cvConsultarNome(row,nomeRaw,uf='',tipo){
 
  const active=session,nome=String(nomeRaw||'').trim().replace(/\s+/g,' '),preco=Number(row.preco_centavos),codigo='localiza_nome',root=by('cv-query-result');
  if(!active||active.perfil.tipo_acesso!=='despachante'||active.perfil.status!=='ativo'||active.perfil.administrador||active.perfil.modo_demo||active.cadastro?.matricula_validada!==true||row.codigo!==codigo||row.tipo_acesso!=='despachante'||row.habilitado!==true||row.uf_documento||nome.length<3||nome.length>120||cvConsultaOcupada||cvLoading||cvPendenteServico(codigo,active)||!Number.isSafeInteger(preco)||preco<=0||(row.cortesia_interna!==true&&(cvSaldoCentavos===null||cvSaldoCentavos<preco)))return;
@@ -3130,8 +3130,7 @@ async function cvConsultarNome(row,nomeRaw,uf=''){
  cvClearReport();cvRequest++;cvConsultaOcupada=true;cvConsultaCodigoAtivo=codigo;by('cv-refresh').disabled=true;cvAtualizarBotoesConsulta();root.hidden=true;
  let httpConsulta=0;
  try{
-  const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-nome',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({codigo,nome,preco_centavos:preco,confirmar:true,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(55000)});
-  httpConsulta=res.status;
+ const res=await fetch(SUPABASE_URL+'/functions/v1/consulta-nome',{method:'POST',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+active.token,'Content-Type':'application/json'},body:JSON.stringify({codigo,nome,tipo,preco_centavos:preco,confirmar:true,chave_requisicao:chave}),cache:'no-store',signal:AbortSignal.timeout(55000)});
   const r=await res.json().catch(()=>null);
   if(res.ok&&r?.sucesso===true&&cvUuidPendente(r.protocolo)){
    clear();if(session!==active)return;
@@ -4295,7 +4294,33 @@ if(!uf.value){
  const ufNome=cvSeletorUfNome();
  ufNome.className='ccv-query-input';
  const labelUf=cvEl('label','ccv-query-label','Filtrar resultado por UF');
- labelUf.append(ufNome);field.append(labelUf);
+ const parentesco=document.createElement('select');
+ parentesco.className='ccv-query-input';
+ parentesco.setAttribute('aria-label','Buscar pelo nome de');
+ parentesco.add(new Option('Pessoa','nome'));
+ parentesco.add(new Option('Mãe','mae'));
+ parentesco.add(new Option('Pai','pai'));
+ const linha=cvEl('div');
+ linha.style.cssText='display:grid;grid-template-columns:40% 1fr;gap:4px;min-width:0;align-items:end';
+ for(const el of [parentesco,ufNome]){
+   el.style.cssText='min-width:0;font-size:10px;padding:0;letter-spacing:0';
+ }
+ const labelTipo=cvEl('label','ccv-query-label','Buscar por');
+ labelTipo.append(parentesco);
+ labelUf.style.marginTop='0';
+ labelUf.firstChild.nodeValue='Filtro de UF';
+ labelUf.append(ufNome);
+ linha.append(labelTipo,labelUf);
+ field.append(linha);
+ const ajustar=()=>{
+   const texto=parentesco.value==='nome'?'Nome da pessoa':parentesco.value==='mae'?'Nome da mãe':'Nome do pai';
+   label.firstChild.nodeValue=texto;
+   input.setAttribute('aria-label',texto);
+   input.value='';
+ };
+ parentesco.addEventListener('change',ajustar);
+ ajustar();
+
  
  const cents=Number(r.preco_centavos);
  input.maxLength=120;input.placeholder='Digite o nome completo';input.autocapitalize='words';
@@ -4306,13 +4331,12 @@ if(!uf.value){
   const outroOcupado=cvConsultaOcupada&&!selecionado;
   const pendente=cvPendenteServico(r.codigo);
   const motivo=cvLoading?'Carregando catálogo':!cvReady?'Catálogo não carregado':!autorizado?'Serviço indisponível':selecionado?'Consulta em andamento':pendente?'Consulta pendente':r.cortesia_interna===true?'':cvSaldoCentavos===null?'Saldo não confirmado':cvSaldoCentavos<cents?'Saldo insuficiente':'';
-  cvAplicarEstadoBotaoConsulta(input,button,motivo,!!motivo&&(!autorizado||cvLoading||selecionado),motivo||(outroOcupado?'Aguarde a consulta em andamento.':'Digite o nome completo e consulte'),outroOcupado);ufNome.disabled=input.disabled;
- };
- cvAtualizadoresBotoesConsulta.set(r.codigo,atualizar);atualizar();
+  cvAplicarEstadoBotaoConsulta(input,button,motivo,!!motivo&&(!autorizado||cvLoading||selecionado),motivo||(outroOcupado?'Aguarde a consulta em andamento.':'Digite o nome completo e consulte'),outroOcupado);parentesco.disabled=ufNome.disabled=input.disabled;
+  cvAtualizadoresBotoesConsulta.set(r.codigo,atualizar);atualizar();
  const iniciar=()=>{
   if(button.disabled||cvAvisarConsultaOcupada())return;
   if(input.value.trim().replace(/\s+/g,' ').length<3){input.focus();cvMostrarErroConsulta('Informe o nome completo (mínimo 3 letras).');return;}
-  void cvConsultarNome(r,input.value,ufNome.value);
+  void cvConsultarNome(r,input.value,ufNome.value,parentesco.value);
  };
  button.addEventListener('click',iniciar);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();iniciar();}});
