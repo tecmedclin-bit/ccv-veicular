@@ -4295,34 +4295,10 @@ if(!uf.value){
  const ufNome=cvSeletorUfNome();
  ufNome.className='ccv-query-input';
  const labelUf=cvEl('label','ccv-query-label','Filtrar resultado por UF');
- const parentesco=document.createElement('select');
- parentesco.className='ccv-query-input';
- parentesco.setAttribute('aria-label','Buscar pelo nome de');
- parentesco.add(new Option('Pessoa','nome'));
- parentesco.add(new Option('Mãe','mae'));
- parentesco.add(new Option('Pai','pai'));
- const linha=cvEl('div');
- linha.style.cssText='display:grid;grid-template-columns:40% 1fr;gap:4px;min-width:0;align-items:end';
- for(const el of [parentesco,ufNome]){
-   el.style.cssText='min-width:0;font-size:10px;padding:0;letter-spacing:0';
- }
- const labelTipo=cvEl('label','ccv-query-label','Buscar por');
- labelTipo.append(parentesco);
- labelUf.style.marginTop='0';
- labelUf.firstChild.nodeValue='Filtro de UF';
  labelUf.append(ufNome);
- linha.append(labelTipo,labelUf);
- field.append(linha);
- const ajustar=()=>{
-   const texto=parentesco.value==='nome'?'Nome da pessoa':parentesco.value==='mae'?'Nome da mãe':'Nome do pai';
-   label.firstChild.nodeValue=texto;
-   input.setAttribute('aria-label',texto);
-   input.value='';
- };
- parentesco.addEventListener('change',ajustar);
- ajustar();
-
- 
+field.append(labelUf);
+label.firstChild.nodeValue='Nome da pessoa';
+input.setAttribute('aria-label','Nome da pessoa');
  const cents=Number(r.preco_centavos);
  input.maxLength=120;input.placeholder='Digite o nome completo';input.autocapitalize='words';
  input.addEventListener('input',()=>{input.value=input.value.toUpperCase();});
@@ -4332,13 +4308,13 @@ if(!uf.value){
   const outroOcupado=cvConsultaOcupada&&!selecionado;
   const pendente=cvPendenteServico(r.codigo);
   const motivo=cvLoading?'Carregando catálogo':!cvReady?'Catálogo não carregado':!autorizado?'Serviço indisponível':selecionado?'Consulta em andamento':pendente?'Consulta pendente':r.cortesia_interna===true?'':cvSaldoCentavos===null?'Saldo não confirmado':cvSaldoCentavos<cents?'Saldo insuficiente':'';
-  cvAplicarEstadoBotaoConsulta(input,button,motivo,!!motivo&&(!autorizado||cvLoading||selecionado),motivo||(outroOcupado?'Aguarde a consulta em andamento.':'Digite o nome completo e consulte'),outroOcupado);parentesco.disabled=ufNome.disabled=input.disabled;
+  cvAplicarEstadoBotaoConsulta(input,button,motivo,!!motivo&&(!autorizado||cvLoading||selecionado),motivo||(outroOcupado?'Aguarde a consulta em andamento.':'Digite o nome completo e consulte'),outroOcupado);ufNome.disabled=input.disabled;
   };
   cvAtualizadoresBotoesConsulta.set(r.codigo,atualizar);atualizar();
  const iniciar=()=>{
   if(button.disabled||cvAvisarConsultaOcupada())return;
   if(input.value.trim().replace(/\s+/g,' ').length<3){input.focus();cvMostrarErroConsulta('Informe o nome completo (mínimo 3 letras).');return;}
-  void cvConsultarNome(r,input.value,ufNome.value,parentesco.value);
+  void cvConsultarNome(r,input.value,ufNome.value,'nome');
  };
  button.addEventListener('click',iniciar);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();iniciar();}});
