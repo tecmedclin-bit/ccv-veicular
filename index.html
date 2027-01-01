@@ -4292,12 +4292,7 @@ if(!uf.value){
  button.addEventListener('click',iniciar);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();iniciar();}});
 }else if(r.codigo==='localiza_nome'){
- const ufNome=cvSeletorUfNome();
- ufNome.className='ccv-query-input';
- const labelUf=cvEl('label','ccv-query-label','Filtrar resultado por UF');
- labelUf.append(ufNome);
-field.append(labelUf);
-label.firstChild.nodeValue='Nome da pessoa';
+ label.firstChild.nodeValue='Nome da pessoa';
 input.setAttribute('aria-label','Nome da pessoa');
  const cents=Number(r.preco_centavos);
  input.maxLength=120;input.placeholder='Digite o nome completo';input.autocapitalize='words';
@@ -4308,13 +4303,13 @@ input.setAttribute('aria-label','Nome da pessoa');
   const outroOcupado=cvConsultaOcupada&&!selecionado;
   const pendente=cvPendenteServico(r.codigo);
   const motivo=cvLoading?'Carregando catálogo':!cvReady?'Catálogo não carregado':!autorizado?'Serviço indisponível':selecionado?'Consulta em andamento':pendente?'Consulta pendente':r.cortesia_interna===true?'':cvSaldoCentavos===null?'Saldo não confirmado':cvSaldoCentavos<cents?'Saldo insuficiente':'';
-  cvAplicarEstadoBotaoConsulta(input,button,motivo,!!motivo&&(!autorizado||cvLoading||selecionado),motivo||(outroOcupado?'Aguarde a consulta em andamento.':'Digite o nome completo e consulte'),outroOcupado);ufNome.disabled=input.disabled;
+  cvAplicarEstadoBotaoConsulta(input,button,motivo,!!motivo&&(!autorizado||cvLoading||selecionado),motivo||(outroOcupado?'Aguarde a consulta em andamento.':'Digite o nome completo e consulte'),outroOcupado);
   };
   cvAtualizadoresBotoesConsulta.set(r.codigo,atualizar);atualizar();
  const iniciar=()=>{
   if(button.disabled||cvAvisarConsultaOcupada())return;
   if(input.value.trim().replace(/\s+/g,' ').length<3){input.focus();cvMostrarErroConsulta('Informe o nome completo (mínimo 3 letras).');return;}
-  void cvConsultarNome(r,input.value,ufNome.value,'nome');
+  void cvConsultarNome(r,input.value,'','nome');
  };
  button.addEventListener('click',iniciar);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();iniciar();}});
