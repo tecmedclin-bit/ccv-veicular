@@ -355,7 +355,7 @@ function render(){
  if(session.cadastro?.aguardando_aprovacao){by('dlg-title').textContent='Cadastro em análise';by('dlg-desc').textContent='Seu cadastro profissional foi recebido.';by('session-status').textContent='Aguardando aprovação';by('session-description').textContent='Estamos verificando sua matrícula profissional. O painel e as consultas serão liberados após aprovação. Saia e entre novamente para conferir a situação.';}
  by('enter').textContent='Minha conta';
  }else{by('dlg-title').textContent=profile<0?'Entrar na CCV':profiles[profile];by('dlg-desc').textContent=profile<0?'Acesse sua conta de cliente.':descriptions[profile];by('enter').textContent='Entrar';}
- if(reg){by('dlg-title').textContent=(regStep===1?'Criar conta • ':'Completar cadastro • ')+(profile===0?'Despachante':'Pessoa Física');by('dlg-desc').textContent=regStep===1?'Crie seu acesso à CCV VEICULAR.':'Informe seus dados para concluir o cadastro.';by('reg-progress-fixed').textContent='ETAPA 2 DE 2 • '+(profile===0?'DESPACHANTE':'PESSOA FÍSICA');regProfessional();}
+ if(reg){by('dlg-title').textContent=(regStep===1?'Criar conta • ':'Completar cadastro • ')+'Despachante';by('dlg-desc').textContent=regStep===1?'Crie seu acesso à CCV VEICULAR.':'Informe seus dados para concluir o cadastro.';by('reg-progress-fixed').textContent='ETAPA 2 DE 2 • '+'DESPACHANTE';regProfessional();}
  if(recoveryMode){by('auth-back').hidden=true;by('auth-actions').hidden=true;by('auth-form').hidden=true;by('register-note').hidden=true;by('ccv-register-form').hidden=true;by('ccv-complete-form').hidden=true;by('session-panel').hidden=true;by('dlg-title').textContent=recoveryMode==='request'?'Esqueci minha senha':'Criar nova senha';by('dlg-desc').textContent=recoveryMode==='request'?'Informe o e-mail cadastrado para receber o link de recuperação.':'Escolha uma nova senha com pelo menos 8 caracteres.';}
  by('ccv-recover-form').hidden=recoveryMode!=='request';by('ccv-reset-form').hidden=recoveryMode!=='reset';
  feedback('');
@@ -3959,7 +3959,7 @@ const cvCatalogoPrevisto=Object.freeze([{"codigo":"renainf_multas","nome":"HIST�
 const cvCamposPrevistos={placa_chassi:['Placa ou chassi','Digite a placa ou o chassi'],placa:['Placa do veículo','ABC1D23'],cpf:['CPF','000.000.000-00'],cnpj:['CNPJ','00.000.000/0000-00'],documento:['CPF ou CNPJ','CPF ou CNPJ'],nome:['Nome completo','Digite o nome completo'],motor:['Número do motor','Número do motor'],chassi:['Chassi','17 caracteres'],telefone:['Telefone com DDD','(00) 00000-0000']};
 function cvCatalogoVisivel(){
  const p=session?.perfil;
- if(!p||p.status!=='ativo'||p.administrador||p.modo_demo||!['despachante','pessoa_fisica'].includes(p.tipo_acesso))return [];
+ if(!p||p.status!=='ativo'||p.administrador||p.modo_demo||p.tipo_acesso!=='despachante')return [];
  const profissional=p.tipo_acesso==='despachante'&&session?.cadastro?.matricula_validada===true;
  if(p.tipo_acesso==='despachante'&&!profissional)return [];
  const simples=cvRows.find(r=>r.codigo==='consulta_simples'&&r.tipo_acesso===p.tipo_acesso)||{codigo:'consulta_simples',preco_centavos:null,habilitado:false,previa:true};
